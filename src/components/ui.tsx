@@ -234,6 +234,8 @@ export function Banner({
   detail?: React.ReactNode;
   onDismiss?: () => void;
   action?: React.ReactNode;
+  /** This project has no @types/react, so JSX does not strip `key` for us. */
+  key?: React.Key;
 }) {
   const { wrap, icon: Icon } = BANNER_STYLES[kind];
   return (
