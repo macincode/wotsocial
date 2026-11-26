@@ -11,7 +11,10 @@ import { logger } from './logging';
 
 export type Platform =
   | 'meta_ads' | 'instagram' | 'whatsapp' | 'facebook_page'
-  | 'google_ads' | 'tiktok' | 'youtube';
+  | 'google_ads' | 'tiktok' | 'youtube'
+  // Generation providers. They hold a key like any other connection, so they
+  // live in the same encrypted vault rather than in the browser.
+  | 'seedance' | 'heygen';
 export type ConnectionStatus = 'connected' | 'expired' | 'revoked' | 'error';
 
 export interface PlatformConnection {
@@ -571,6 +574,29 @@ const DDL = [
      published_at TEXT
    )`,
   `CREATE INDEX IF NOT EXISTS idx_videopub_brand ON video_publications (brand_id)`,
+
+  `CREATE TABLE IF NOT EXISTS video_jobs (
+     id TEXT PRIMARY KEY,
+     brand_id TEXT NOT NULL,
+     user_id TEXT,
+     provider TEXT NOT NULL,
+     external_id TEXT,
+     prompt TEXT,
+     aspect_ratio TEXT,
+     resolution TEXT,
+     duration_seconds TEXT,
+     state TEXT,
+     cursor TEXT,
+     video_url TEXT,
+     media_asset_id TEXT,
+     estimated_cost TEXT,
+     error TEXT,
+     created_at TEXT,
+     updated_at TEXT,
+     completed_at TEXT
+   )`,
+  `CREATE INDEX IF NOT EXISTS idx_videojob_brand ON video_jobs (brand_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_videojob_state ON video_jobs (state)`,
 
   `CREATE TABLE IF NOT EXISTS oauth_states (
      state TEXT PRIMARY KEY,

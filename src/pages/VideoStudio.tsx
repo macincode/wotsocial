@@ -1,373 +1,687 @@
-import React, { useState, useEffect } from 'react';
+/**
+ * AI Video Studio.
+ *
+ * This page used to offer three engines — "Google Veo 3.1", Seedance and
+ * OpenArt — and deliver none of them. The Veo option did not call Veo; it fell
+ * through to the Seedance path, which called `api.seedance.ai`, a host with no
+ * DNS record. OpenArt's was `api.openart.ai`, likewise. Keys sat in
+ * localStorage and the call went straight from the browser.
+ *
+ * It now starts a render on the server, which holds the key in the encrypted
+ * vault, polls the provider, and saves the finished file into the media
+ * library. A render survives this tab being closed.
+ */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getBrands, getBrandById, addPost, Brand, toLocalDatetimeString } from '../dbAdapter';
-import { BrandSelector } from '../components/BrandSelector';
-import { generateOpenArtVideo, generateSeedanceVideo } from '../services/mediaService';
-import { 
-  Video, Sparkles, Film, Loader2, Play, Download, Calendar, ArrowRight, Layers, FileCode, CheckCircle2, Clapperboard, Settings2
+import { getBrandById, getBrands, addPost, Brand } from '../dbAdapter';
+import {
+  PageHeader, TabNav, Card, CardHeader, Button, Banner, Badge, EmptyState,
+  SectionLabel, Field, Input, Textarea, Select, LoadingPage
+} from '../components/ui';
+import {
+  videoGenApi, watchJob, VideoProviderInfo, VideoProviderId, VideoJob,
+  JOB_STATE_LABEL
+} from '../services/videoGenApi';
+import { describeError } from '../services/integrationsApi';
+import {
+  Film, Sparkles, Clapperboard, Calendar, History, Plug, Loader2,
+  CheckCircle2, AlertTriangle, Trash2, Clock, Download, KeyRound
 } from 'lucide-react';
+
+type Tab = 'create' | 'renders' | 'engines';
+
+const STYLE_PRESETS = [
+  { id: 'cinematic', label: 'Cinematic', suffix: 'Cinematic, shallow depth of field, warm natural light, steady camera.' },
+  { id: 'documentary', label: 'Documentary', suffix: 'Observational, handheld, natural light, unglamorous and real.' },
+  { id: 'product', label: 'Product', suffix: 'Clean studio lighting, seamless backdrop, slow orbit around the product.' },
+  { id: 'energetic', label: 'Energetic', suffix: 'Fast cuts, saturated colour, dynamic camera movement, high contrast.' }
+];
+
+const DURATIONS = [4, 5, 8, 10, 15, 20, 30];
+
+const STATE_TONE = {
+  queued: 'neutral',
+  rendering: 'accent',
+  completed: 'ok',
+  failed: 'danger'
+} as const;
+
+const when = (iso: string | null | undefined) => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? String(iso)
+    : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+};
 
 export function VideoStudio() {
   const navigate = useNavigate();
   const [brand, setBrand] = useState<Brand | null>(null);
   const [loading, setLoading] = useState(true);
-  const [selectedBrandId, setSelectedBrandId] = useState<string>(localStorage.getItem('activeBrandId') || '');
+  const [noBrands, setNoBrands] = useState(false);
+  const [tab, setTab] = useState<Tab>('create');
 
-  // Video State
-  const [inputMode, setInputMode] = useState<'prompt' | 'scenes'>('prompt');
+  const [providers, setProviders] = useState<VideoProviderInfo[]>([]);
+  const [jobs, setJobs] = useState<VideoJob[]>([]);
+
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const report = useCallback((kind: 'error' | 'notice', message: string) => {
+    // One of the two is true of the last action, never both.
+    setError(kind === 'error' ? message : null);
+    setNotice(kind === 'notice' ? message : null);
+  }, []);
+
+  // Composition
+  const [providerId, setProviderId] = useState<VideoProviderId>('seedance');
   const [prompt, setPrompt] = useState('');
-  const [scenesMarkdown, setScenesMarkdown] = useState(`[
-  {
-    "scene": 1,
-    "duration": "0-3s",
-    "visualPrompt": "Cinematic aerial shot of modern city skyline at sunset with golden light reflections",
-    "voiceover": "Build the future of digital social presence with autonomous AI agents."
-  },
-  {
-    "scene": 2,
-    "duration": "3-6s",
-    "visualPrompt": "Close up futuristic glowing AI neural network nodes connecting seamlessly",
-    "voiceover": "Automate content creation, competitor tracking, and scheduling in one platform."
-  },
-  {
-    "scene": 3,
-    "duration": "6-10s",
-    "visualPrompt": "Clean modern laptop interface displaying growing analytics graphs and 5-star ratings",
-    "voiceover": "Start your free workflow today at WotSocial."
-  }
-]`);
-
-  const [videoStyle, setVideoStyle] = useState('cinematic');
-  const [engineModel, setEngineModel] = useState<'veo' | 'seedance' | 'openart'>('veo');
+  const [style, setStyle] = useState('cinematic');
   const [aspectRatio, setAspectRatio] = useState('16:9');
-  const [resolution, setResolution] = useState('1080p');
+  const [resolution, setResolution] = useState('720p');
+  const [durationSeconds, setDurationSeconds] = useState(5);
 
-  // Output State
-  const [generating, setGenerating] = useState(false);
-  const [generatedVideoUrl, setGeneratedVideoUrl] = useState('');
+  const [starting, setStarting] = useState(false);
+  const [activeJob, setActiveJob] = useState<VideoJob | null>(null);
   const [scheduling, setScheduling] = useState(false);
 
-  useEffect(() => {
-    const fetchBrand = async () => {
-      setLoading(true);
-      try {
-        if (selectedBrandId) {
-          const b = await getBrandById(selectedBrandId);
-          if (b) setBrand(b);
-        }
-      } catch (err) {
-        console.error("Error loading brand for video studio:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
+  // Renders outlive this component; aborting only stops us watching.
+  const watchAbort = useRef<AbortController | null>(null);
+  useEffect(() => () => watchAbort.current?.abort(), []);
 
-    fetchBrand();
-  }, [selectedBrandId]);
+  const provider = useMemo(
+    () => providers.find(p => p.id === providerId) || null,
+    [providers, providerId]
+  );
 
-  const handleGenerateVideo = async () => {
-    let finalPrompt = prompt;
-    if (inputMode === 'scenes') {
-      try {
-        const parsed = JSON.parse(scenesMarkdown);
-        finalPrompt = parsed.map((s: any) => `Scene ${s.scene} (${s.duration}): ${s.visualPrompt}. Voiceover: "${s.voiceover}"`).join('. ');
-      } catch (e) {
-        finalPrompt = scenesMarkdown;
-      }
-    }
+  /* ---------------------------------------------------------------- */
+  /* Loading                                                           */
+  /* ---------------------------------------------------------------- */
 
-    if (!finalPrompt) {
-      alert("Please enter a video prompt or scene script.");
-      return;
-    }
-
-    // Check API Key
-    if (!localStorage.getItem('gemini_api_key') && !localStorage.getItem('seedance_api_key') && !localStorage.getItem('openart_api_key')) {
-      alert("Please configure your API keys in the Integrations page first.");
-      navigate('/integrations');
-      return;
-    }
-
-    setGenerating(true);
-    setGeneratedVideoUrl('');
-
+  const loadForBrand = useCallback(async (brandId: string) => {
     try {
-      const fullStylePrompt = `Style: ${videoStyle}. ${brand ? `Brand Tone: ${brand.brandTone || 'Professional'}. ` : ''}${finalPrompt}`;
+      const [p, j] = await Promise.all([
+        videoGenApi.providers(brandId),
+        videoGenApi.jobs(brandId)
+      ]);
+      setProviders(p.providers);
+      setJobs(j.jobs);
 
-      if (engineModel === 'seedance') {
-        const url = await generateSeedanceVideo({ prompt: fullStylePrompt, aspectRatio, resolution });
-        setGeneratedVideoUrl(url);
-      } else if (engineModel === 'openart') {
-        const url = await generateOpenArtVideo({ prompt: fullStylePrompt, aspectRatio });
-        setGeneratedVideoUrl(url);
-      } else {
-        // Veo / Gemini Video Fallback
-        const url = await generateSeedanceVideo({ prompt: fullStylePrompt, aspectRatio, resolution });
-        setGeneratedVideoUrl(url);
-      }
+      // Land on an engine the brand can actually use.
+      const connected = p.providers.find(x => x.connected);
+      if (connected) setProviderId(prev => (p.providers.find(x => x.id === prev)?.connected ? prev : connected.id));
+    } catch (err) {
+      setError(describeError(err));
+    }
+  }, []);
 
-      alert("AI Video generated successfully!");
-    } catch (err: any) {
-      console.error("Video generation failed:", err);
-      alert(`Video generation error: ${err?.message || String(err)}`);
+  const boot = useCallback(async () => {
+    setLoading(true);
+    const list = await getBrands();
+    if (!list.length) { setNoBrands(true); setLoading(false); return; }
+
+    const activeId = localStorage.getItem('activeBrandId') || list[0].id;
+    const found = (await getBrandById(activeId)) || list[0];
+    localStorage.setItem('activeBrandId', found.id);
+    setBrand(found);
+    await loadForBrand(found.id);
+    setLoading(false);
+  }, [loadForBrand]);
+
+  useEffect(() => { boot(); }, [boot]);
+
+  useEffect(() => {
+    const onChange = () => boot();
+    window.addEventListener('activeBrandChanged', onChange);
+    return () => window.removeEventListener('activeBrandChanged', onChange);
+  }, [boot]);
+
+  // Keep the resolution legal when the engine changes under it.
+  useEffect(() => {
+    if (provider && !provider.resolutions.includes(resolution)) setResolution(provider.resolutions[0]);
+    if (provider && !provider.aspectRatios.includes(aspectRatio)) setAspectRatio(provider.aspectRatios[0]);
+  }, [provider, resolution, aspectRatio]);
+
+  // Pick up anything still rendering from a previous visit.
+  useEffect(() => {
+    if (!brand) return;
+    const inFlight = jobs.find(j => j.state === 'queued' || j.state === 'rendering');
+    if (!inFlight || activeJob) return;
+    setActiveJob(inFlight);
+    watchAbort.current = new AbortController();
+    watchJob(brand.id, inFlight.id, setActiveJob, { signal: watchAbort.current.signal })
+      .then(final => { setActiveJob(final); loadForBrand(brand.id); })
+      .catch(() => {});
+  }, [brand, jobs, activeJob, loadForBrand]);
+
+  /* ---------------------------------------------------------------- */
+  /* Actions                                                           */
+  /* ---------------------------------------------------------------- */
+
+  const composedPrompt = useMemo(() => {
+    const preset = STYLE_PRESETS.find(s => s.id === style);
+    const voice = brand?.brandTone ? ` Brand tone: ${brand.brandTone}.` : '';
+    return [prompt.trim(), preset?.suffix, voice.trim()].filter(Boolean).join(' ');
+  }, [prompt, style, brand]);
+
+  const start = async () => {
+    if (!brand || !provider) return;
+    if (!prompt.trim()) { report('error', 'Describe the shot you want before rendering.'); return; }
+
+    setStarting(true);
+    setActiveJob(null);
+    try {
+      const res = await videoGenApi.generate({
+        brandId: brand.id,
+        provider: provider.id,
+        prompt: composedPrompt,
+        aspectRatio,
+        resolution,
+        durationSeconds
+      });
+
+      report('notice', res.message);
+      setActiveJob(res.job);
+
+      watchAbort.current?.abort();
+      watchAbort.current = new AbortController();
+      const final = await watchJob(brand.id, res.job.id, setActiveJob, {
+        signal: watchAbort.current.signal
+      });
+
+      setActiveJob(final);
+      if (final.state === 'failed') report('error', final.error || 'The render failed.');
+      else report('notice', 'Render finished and saved to your media library.');
+      await loadForBrand(brand.id);
+    } catch (err) {
+      report('error', describeError(err));
     } finally {
-      setGenerating(false);
+      setStarting(false);
     }
   };
 
-  const handleSendToScheduler = async () => {
-    if (!generatedVideoUrl || !brand) return;
-
+  const sendToSchedule = async (job: VideoJob) => {
+    if (!brand || !job.videoUrl) return;
     setScheduling(true);
     try {
-      const schedDate = new Date();
-      schedDate.setDate(schedDate.getDate() + 1);
-      schedDate.setHours(10, 0, 0, 0);
+      const at = new Date();
+      at.setDate(at.getDate() + 1);
+      at.setHours(10, 0, 0, 0);
 
       await addPost({
         brandId: brand.id,
-        content: `🎬 AI Generated Video Post (${videoStyle.toUpperCase()} Style)\n\nPrompt: ${prompt || 'Scene-by-scene script'}`,
-        mediaUrl: generatedVideoUrl,
+        content: job.prompt.slice(0, 280),
+        mediaUrl: job.videoUrl,
         mediaType: 'video',
-        platforms: ['linkedin', 'youtube', 'instagram'],
+        platforms: ['instagram'],
+        // Left as a draft on purpose: a generated video should be looked at,
+        // and where the brand requires review it has to go through it.
         status: 'suggested',
-        scheduledTime: schedDate.toISOString()
+        scheduledTime: at.toISOString()
       });
 
-      alert("Video post successfully added to your Content Schedule Calendar!");
       navigate('/schedule');
-    } catch (err: any) {
-      console.error("Error scheduling video post:", err);
-      alert(`Failed to schedule video post: ${err?.message || String(err)}`);
+    } catch (err) {
+      report('error', describeError(err));
     } finally {
       setScheduling(false);
     }
   };
 
-  if (loading) return <div className="p-8 font-sans text-ink-3">Loading AI Video Studio...</div>;
+  if (loading) return <LoadingPage label="Loading the video studio…" />;
+
+  if (noBrands) {
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 p-6">
+        <PageHeader eyebrow="Video" title="AI Video Studio" />
+        <Card padded={false}>
+          <EmptyState
+            icon={Film}
+            title="No brands yet"
+            description="A render is generated against a brand's voice and saved to its media library. Create one first."
+            action={<Button variant="accent" onClick={() => navigate('/brand-setup')}>Create a brand</Button>}
+          />
+        </Card>
+      </div>
+    );
+  }
+
+  const anyConnected = providers.some(p => p.connected);
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto pb-16 font-sans">
-      {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-ink bg-sunk border border-line px-2.5 py-0.5 rounded-full flex items-center gap-1">
-              <Film className="w-3.5 h-3.5 text-accent" />
-              AI Video Generation Engine
+    <div className="mx-auto max-w-6xl space-y-6 p-6">
+      <PageHeader
+        eyebrow="Video"
+        title="AI Video Studio"
+        description={`Renders run on the server against ${brand?.name || 'your brand'}'s voice, and land in the media library ready to schedule. Closing this tab does not stop one.`}
+      />
+
+      {error && <Banner kind="error" message={error} onDismiss={() => setError(null)} />}
+      {notice && <Banner kind="success" message={notice} onDismiss={() => setNotice(null)} />}
+
+      {!anyConnected && (
+        <Banner
+          kind="warning"
+          message="No video engine is connected for this brand."
+          detail="Add a key under Engines. Each one bills you directly, so the key is yours and is stored encrypted."
+          action={
+            <Button size="sm" className="mt-2" onClick={() => setTab('engines')}>Set up an engine</Button>
+          }
+        />
+      )}
+
+      <TabNav
+        active={tab}
+        onChange={id => setTab(id as Tab)}
+        tabs={[
+          { id: 'create', label: 'Create', icon: Sparkles },
+          { id: 'renders', label: 'Renders', icon: History, count: jobs.length },
+          { id: 'engines', label: 'Engines', icon: Plug, count: providers.filter(p => p.connected).length }
+        ]}
+      />
+
+      {tab === 'create' && (
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-7">
+            <Card className="space-y-5">
+              <CardHeader
+                icon={Clapperboard}
+                title="The shot"
+                description="Describe what should be on screen. The brand's tone and your chosen style are appended automatically."
+              />
+
+              <Field label="Engine" hint={provider?.description}>
+                <Select
+                  value={providerId}
+                  onChange={e => setProviderId(e.target.value as VideoProviderId)}
+                >
+                  {providers.map(p => (
+                    <option key={p.id} value={p.id} disabled={!p.connected}>
+                      {p.label}{p.connected ? '' : ' — not connected'}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+
+              <Field label="Prompt" required hint="One scene. Say what is in frame, what moves, and how it is lit.">
+                <Textarea
+                  rows={5}
+                  value={prompt}
+                  onChange={e => setPrompt(e.target.value)}
+                  placeholder="Slow push in on a flat white being set down on a reclaimed oak counter, morning light raking across the foam."
+                />
+              </Field>
+
+              <Field label="Style">
+                <div className="flex flex-wrap gap-2">
+                  {STYLE_PRESETS.map(preset => (
+                    <button
+                      key={preset.id}
+                      onClick={() => setStyle(preset.id)}
+                      className={
+                        'rounded-lg border px-3 py-1.5 text-[11px] font-bold transition-colors ' +
+                        (style === preset.id
+                          ? 'border-accent-line bg-accent-soft text-accent-ink'
+                          : 'border-line bg-surface text-ink-3 hover:bg-sunk')
+                      }
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </Field>
+
+              <div className="grid gap-5 sm:grid-cols-3">
+                <Field label="Aspect">
+                  <Select value={aspectRatio} onChange={e => setAspectRatio(e.target.value)}>
+                    {(provider?.aspectRatios || ['16:9']).map(r => <option key={r} value={r}>{r}</option>)}
+                  </Select>
+                </Field>
+                <Field label="Resolution">
+                  <Select value={resolution} onChange={e => setResolution(e.target.value)}>
+                    {(provider?.resolutions || ['720p']).map(r => <option key={r} value={r}>{r}</option>)}
+                  </Select>
+                </Field>
+                <Field label="Duration">
+                  <Select
+                    value={String(durationSeconds)}
+                    onChange={e => setDurationSeconds(Number(e.target.value))}
+                  >
+                    {DURATIONS.filter(d => d <= (provider?.maxDurationSeconds ?? 30)).map(d => (
+                      <option key={d} value={d}>{d}s</option>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  variant="accent"
+                  icon={Sparkles}
+                  onClick={start}
+                  loading={starting}
+                  disabled={!provider?.connected || !prompt.trim()}
+                >
+                  Render
+                </Button>
+                {!provider?.connected && (
+                  <span className="text-[11px] font-semibold text-warn">
+                    {provider?.label} is not connected.
+                  </span>
+                )}
+              </div>
+            </Card>
+
+            {composedPrompt && (
+              <Card className="space-y-2">
+                <SectionLabel>What gets sent</SectionLabel>
+                <p className="whitespace-pre-wrap break-words text-xs leading-relaxed text-ink-3">
+                  {composedPrompt}
+                </p>
+              </Card>
+            )}
+          </div>
+
+          <div className="lg:col-span-5">
+            <RenderPanel
+              job={activeJob}
+              onSchedule={sendToSchedule}
+              scheduling={scheduling}
+            />
+          </div>
+        </div>
+      )}
+
+      {tab === 'renders' && (
+        <RenderHistory
+          jobs={jobs}
+          onSchedule={sendToSchedule}
+          scheduling={scheduling}
+        />
+      )}
+
+      {tab === 'engines' && (
+        <Engines
+          brandId={brand?.id || ''}
+          providers={providers}
+          onChanged={async (message) => {
+            report('notice', message);
+            if (brand) await loadForBrand(brand.id);
+          }}
+          onError={(message) => report('error', message)}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* The render in progress                                              */
+/* ------------------------------------------------------------------ */
+
+function RenderPanel({
+  job, onSchedule, scheduling
+}: {
+  job: VideoJob | null;
+  onSchedule: (job: VideoJob) => void;
+  scheduling: boolean;
+}) {
+  if (!job) {
+    return (
+      <Card padded={false} className="h-full">
+        <EmptyState
+          icon={Film}
+          title="Nothing rendering"
+          description="Describe a shot and render it. Progress shows here, and the finished file is saved to your media library."
+        />
+      </Card>
+    );
+  }
+
+  const pending = job.state === 'queued' || job.state === 'rendering';
+
+  return (
+    <Card className="space-y-4">
+      <CardHeader
+        icon={Film}
+        title="This render"
+        actions={<Badge tone={STATE_TONE[job.state]}>{JOB_STATE_LABEL[job.state]}</Badge>}
+      />
+
+      <div className="overflow-hidden rounded-xl border border-line bg-sunk">
+        {job.state === 'completed' && job.videoUrl ? (
+          <video src={job.videoUrl} controls className="aspect-video w-full bg-black object-contain" />
+        ) : (
+          <div className="flex aspect-video flex-col items-center justify-center gap-3 text-center">
+            {pending ? (
+              <>
+                <Loader2 className="h-6 w-6 animate-spin text-accent" />
+                <p className="text-xs font-bold text-ink-2">
+                  {job.state === 'queued' ? 'Waiting for the engine' : 'Rendering'}
+                </p>
+                <p className="max-w-[34ch] text-[11px] leading-relaxed text-ink-4">
+                  This takes minutes, not seconds. You can leave the page — it finishes either way.
+                </p>
+              </>
+            ) : (
+              <>
+                <AlertTriangle className="h-6 w-6 text-danger" />
+                <p className="max-w-[36ch] px-4 text-[11px] leading-relaxed text-danger">
+                  {job.error || 'The render failed.'}
+                </p>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
+        <Detail label="Engine" value={job.provider} />
+        <Detail label="Format" value={`${job.resolution} · ${job.aspectRatio} · ${job.durationSeconds}s`} />
+        <Detail label="Started" value={when(job.createdAt)} />
+        <Detail
+          label="Cost"
+          value={job.estimatedCost === null ? 'On your plan' : `~$${job.estimatedCost.toFixed(2)}`}
+        />
+      </dl>
+
+      {job.state === 'completed' && job.videoUrl && (
+        <div className="flex flex-wrap gap-2">
+          <Button variant="accent" icon={Calendar} loading={scheduling} onClick={() => onSchedule(job)}>
+            Send to schedule
+          </Button>
+          <a href={job.videoUrl} download target="_blank" rel="noreferrer">
+            <Button icon={Download}>Download</Button>
+          </a>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function Detail({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="space-y-0.5">
+      <dt className="font-bold uppercase tracking-wide text-ink-4">{label}</dt>
+      <dd className="break-words font-semibold text-ink-2">{value}</dd>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* History                                                             */
+/* ------------------------------------------------------------------ */
+
+function RenderHistory({
+  jobs, onSchedule, scheduling
+}: {
+  jobs: VideoJob[];
+  onSchedule: (job: VideoJob) => void;
+  scheduling: boolean;
+}) {
+  if (!jobs.length) {
+    return (
+      <Card padded={false}>
+        <EmptyState icon={History} title="No renders yet" description="Everything you generate is listed here." />
+      </Card>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {jobs.map(job => (
+        <Card key={job.id} className="flex flex-col gap-3">
+          <div className="overflow-hidden rounded-lg border border-line bg-sunk">
+            {job.state === 'completed' && job.videoUrl ? (
+              <video src={job.videoUrl} controls className="aspect-video w-full bg-black object-contain" />
+            ) : (
+              <div className="flex aspect-video items-center justify-center">
+                {job.state === 'failed'
+                  ? <AlertTriangle className="h-5 w-5 text-danger" />
+                  : <Loader2 className="h-5 w-5 animate-spin text-accent" />}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={STATE_TONE[job.state]}>{JOB_STATE_LABEL[job.state]}</Badge>
+            <Badge tone="neutral">{job.provider}</Badge>
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink-4">
+              <Clock className="h-3 w-3" />{when(job.createdAt)}
             </span>
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">AI Video Studio</h1>
-          <p className="text-ink-3 mt-1">Generate cinematic 4K videos, product promos, and Reel scripts aligned with {brand?.name || 'your brand'} voice.</p>
-        </div>
 
-        <div className="flex items-center gap-3">
-          <BrandSelector
-            activeBrandId={selectedBrandId}
-            onBrandChange={(selected) => {
-              setSelectedBrandId(selected.id);
-              localStorage.setItem('activeBrandId', selected.id);
-            }}
+          <p className="line-clamp-3 break-words text-[11px] leading-relaxed text-ink-3">{job.prompt}</p>
+
+          {job.error && (
+            <p className="break-words text-[11px] leading-relaxed text-danger">{job.error}</p>
+          )}
+
+          {job.state === 'completed' && job.videoUrl && (
+            <Button size="sm" icon={Calendar} loading={scheduling} onClick={() => onSchedule(job)}>
+              Schedule
+            </Button>
+          )}
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Engines                                                             */
+/* ------------------------------------------------------------------ */
+
+function Engines({
+  brandId, providers, onChanged, onError
+}: {
+  brandId: string;
+  providers: VideoProviderInfo[];
+  onChanged: (message: string) => Promise<void> | void;
+  onError: (message: string) => void;
+}) {
+  const [keys, setKeys] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const connect = async (provider: VideoProviderInfo) => {
+    const apiKey = (keys[provider.id] || '').trim();
+    if (!apiKey) { onError(`Paste your ${provider.credentialLabel} first.`); return; }
+
+    setBusy(provider.id);
+    try {
+      await videoGenApi.connect(brandId, provider.id, apiKey);
+      // Not kept in component state a moment longer than needed.
+      setKeys(k => ({ ...k, [provider.id]: '' }));
+      await onChanged(`${provider.label} connected.`);
+    } catch (err) {
+      onError(describeError(err));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const disconnect = async (provider: VideoProviderInfo) => {
+    setBusy(provider.id);
+    try {
+      await videoGenApi.disconnect(brandId, provider.id);
+      await onChanged(`${provider.label} disconnected.`);
+    } catch (err) {
+      onError(describeError(err));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {providers.map(provider => (
+        <Card key={provider.id} className="space-y-5">
+          <CardHeader
+            icon={Film}
+            title={provider.label}
+            description={provider.description}
+            actions={
+              provider.connected
+                ? <Badge tone="ok">Connected</Badge>
+                : <Badge tone="warn">Not connected</Badge>
+            }
           />
-        </div>
-      </header>
 
-      {/* Main Studio Controls Grid */}
-      <div className="grid lg:grid-cols-12 gap-8">
-        
-        {/* Left Column: Video Controls */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="bg-surface border border-line rounded-2xl p-6 shadow-sm space-y-6">
-            
-            {/* Input Mode Switcher */}
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-ink-3 uppercase tracking-wider">Video Script Mode</label>
-              <div className="grid grid-cols-2 bg-sunk p-1 rounded-xl border border-line">
-                <button
-                  type="button"
-                  onClick={() => setInputMode('prompt')}
-                  className={`py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                    inputMode === 'prompt' ? 'bg-surface text-ink shadow-xs' : 'text-ink-3 hover:text-ink'
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-warn" />
-                  Text Prompt & Voice
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInputMode('scenes')}
-                  className={`py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                    inputMode === 'scenes' ? 'bg-surface text-ink shadow-xs' : 'text-ink-3 hover:text-ink'
-                  }`}
-                >
-                  <Clapperboard className="w-3.5 h-3.5 text-accent" />
-                  Scene-by-Scene Script (JSON/MD)
-                </button>
+          {provider.connected ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1">
+                <SectionLabel>Key in use</SectionLabel>
+                <p className="font-mono text-xs text-ink-2">{provider.connection?.tokenPreview || '••••'}</p>
               </div>
+              <Button
+                variant="danger"
+                icon={Trash2}
+                loading={busy === provider.id}
+                onClick={() => disconnect(provider)}
+              >
+                Disconnect
+              </Button>
             </div>
-
-            {/* Input Form */}
-            {inputMode === 'prompt' ? (
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-ink-2">Video Prompt & Visual Concept *</label>
-                <textarea
-                  rows={4}
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="Describe your video visual scene, camera movement, lighting, subject action, and brand tone..."
-                  className="w-full p-3.5 border border-line-strong rounded-xl text-xs outline-none focus:ring-2 focus:ring-ink leading-relaxed"
+          ) : (
+            <>
+              <Field label={provider.credentialLabel} hint={provider.credentialHint} required>
+                <Input
+                  type="password"
+                  autoComplete="off"
+                  value={keys[provider.id] || ''}
+                  onChange={e => setKeys(k => ({ ...k, [provider.id]: e.target.value }))}
+                  placeholder="Paste your key"
                 />
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-ink-2">Scene Script (JSON / Markdown Format) *</label>
-                  <span className="text-[10px] text-ink-4 font-mono">3 Scenes Template</span>
-                </div>
-                <textarea
-                  rows={8}
-                  value={scenesMarkdown}
-                  onChange={(e) => setScenesMarkdown(e.target.value)}
-                  className="w-full p-3.5 border border-line-strong rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-ink leading-relaxed bg-sunk/50"
-                />
-              </div>
-            )}
+              </Field>
+              <Button
+                variant="accent"
+                icon={KeyRound}
+                loading={busy === provider.id}
+                onClick={() => connect(provider)}
+              >
+                Connect {provider.label}
+              </Button>
+            </>
+          )}
 
-            {/* AI Engine & Style Controls */}
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-ink-2">AI Video Engine</label>
-                <select
-                  value={engineModel}
-                  onChange={(e) => setEngineModel(e.target.value as any)}
-                  className="w-full p-2.5 bg-sunk border border-line rounded-xl text-xs font-medium outline-none"
-                >
-                  <option value="veo">Google Veo 3.1 AI Engine</option>
-                  <option value="seedance">SeeDance AI Hyper-Real Video</option>
-                  <option value="openart">OpenArt Cinematic Engine</option>
-                </select>
-              </div>
+          <p className="text-[11px] leading-relaxed text-ink-4">
+            Up to {provider.maxDurationSeconds}s · {provider.resolutions.join(', ')} ·{' '}
+            {provider.aspectRatios.join(', ')}
+          </p>
+        </Card>
+      ))}
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-ink-2">Visual Aesthetic Style</label>
-                <select
-                  value={videoStyle}
-                  onChange={(e) => setVideoStyle(e.target.value)}
-                  className="w-full p-2.5 bg-sunk border border-line rounded-xl text-xs font-medium outline-none"
-                >
-                  <option value="cinematic">Cinematic 4K Film</option>
-                  <option value="photorealistic">Photorealistic Commercial</option>
-                  <option value="3d-anime">3D Anime & Animation</option>
-                  <option value="vintage-35mm">Vintage 35mm Analog Film</option>
-                  <option value="corporate-motion">Corporate Motion Graphics</option>
-                  <option value="cyberpunk">Cyberpunk / Futuristic Neon</option>
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-ink-2">Aspect Ratio</label>
-                <select
-                  value={aspectRatio}
-                  onChange={(e) => setAspectRatio(e.target.value)}
-                  className="w-full p-2.5 bg-sunk border border-line rounded-xl text-xs font-medium outline-none"
-                >
-                  <option value="16:9">16:9 Widescreen (YouTube / TV)</option>
-                  <option value="9:16">9:16 Vertical (Reels / Shorts / TikTok)</option>
-                  <option value="1:1">1:1 Square (LinkedIn / Instagram Feed)</option>
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-ink-2">Resolution</label>
-                <select
-                  value={resolution}
-                  onChange={(e) => setResolution(e.target.value)}
-                  className="w-full p-2.5 bg-sunk border border-line rounded-xl text-xs font-medium outline-none"
-                >
-                  <option value="720p">720p HD</option>
-                  <option value="1080p">1080p Full HD</option>
-                  <option value="4k">4K Ultra HD</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Generate Button */}
-            <button
-              onClick={handleGenerateVideo}
-              disabled={generating}
-              className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-ink text-white font-bold rounded-xl hover:bg-ink-2 transition-all shadow-md text-sm shrink-0 disabled:opacity-50"
-            >
-              {generating ? <Loader2 className="w-5 h-5 animate-spin text-white" /> : <Film className="w-5 h-5 text-accent" />}
-              {generating ? 'Rendering AI Video Frames...' : 'Generate AI Video Post'}
-            </button>
-          </div>
-        </div>
-
-        {/* Right Column: Player & Preview Panel */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="bg-sunk border border-line rounded-2xl p-6 shadow-sm min-h-[480px] flex flex-col justify-between space-y-4">
-            <div>
-              <div className="flex items-center justify-between border-b border-line pb-3 mb-4">
-                <h3 className="font-bold text-ink text-xs uppercase tracking-wider">Video Output & Player</h3>
-                <span className="text-[10px] font-bold bg-accent-soft text-accent-ink px-2 py-0.5 rounded">{videoStyle.toUpperCase()}</span>
-              </div>
-
-              {!generatedVideoUrl && !generating ? (
-                <div className="min-h-[300px] bg-surface border border-line rounded-xl flex flex-col items-center justify-center text-center p-6 text-ink-4 space-y-3">
-                  <Film className="w-12 h-12 opacity-20 text-accent" />
-                  <p className="text-xs max-w-xs">Your rendered AI video preview will appear here in high definition.</p>
-                </div>
-              ) : generating ? (
-                <div className="min-h-[300px] bg-surface border border-line rounded-xl flex flex-col items-center justify-center text-center p-6 text-ink-3 space-y-3">
-                  <Loader2 className="w-8 h-8 animate-spin text-accent" />
-                  <p className="text-xs font-semibold">Synthesizing frames & camera motion...</p>
-                  <p className="text-[10px] text-ink-4">Rendering multi-pass video. This may take up to 30-60 seconds.</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="bg-ink rounded-xl overflow-hidden shadow-md max-h-[320px] flex items-center justify-center">
-                    <video src={generatedVideoUrl} controls autoPlay className="w-full max-h-[320px] object-contain" />
-                  </div>
-
-                  <div className="p-3 bg-surface rounded-xl border border-line space-y-1 text-xs">
-                    <div className="font-bold text-ink flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-ok" />
-                      Video Generation Complete
-                    </div>
-                    <p className="text-[11px] text-ink-3 truncate">Engine: {engineModel.toUpperCase()} • Style: {videoStyle} • {aspectRatio}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Video Action Footer */}
-            {generatedVideoUrl && (
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <a
-                  href={generatedVideoUrl}
-                  download="ai-video.mp4"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="px-4 py-2.5 bg-sunk hover:bg-line text-ink text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 border border-line"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  Download MP4
-                </a>
-
-                <button
-                  onClick={handleSendToScheduler}
-                  disabled={scheduling}
-                  className="px-4 py-2.5 bg-ink hover:bg-ink-2 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50"
-                >
-                  {scheduling ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Calendar className="w-3.5 h-3.5 text-warn" />}
-                  {scheduling ? 'Scheduling...' : 'Schedule Video'}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-      </div>
+      {/* Said here rather than left as a mystery, because this page used to
+          offer OpenArt and silently did nothing. */}
+      <Card className="space-y-2">
+        <CardHeader icon={AlertTriangle} title="About OpenArt" />
+        <p className="text-xs leading-relaxed text-ink-3">
+          OpenArt has no public generation API — it offers a web app, an OAuth MCP server and a CLI,
+          none of which takes an API key a server can use on your behalf. It is not listed above
+          because there is nothing to connect. This studio previously offered it and called a host
+          that does not exist, so no OpenArt render ever ran.
+        </p>
+      </Card>
     </div>
   );
 }

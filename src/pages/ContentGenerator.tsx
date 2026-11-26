@@ -9,7 +9,7 @@ import { ensureHostedUrl, isLocalMedia } from '../services/mediaLibrary';
 import { describeError } from '../services/integrationsApi';
 import { cn } from '../lib/utils';
 import * as geminiService from '../services/geminiService';
-import { generateOpenArtVideo, generateOpenArtImage, generateSeedanceVideo } from '../services/mediaService';
+import { videoGenApi, watchJob } from '../services/videoGenApi';
 import { publishPostToPlatforms } from '../services/socialPostingService';
 import { generatePaidAdCampaign, downloadGoogleAdsEditorCSV, PaidAdCampaignPackage } from '../services/adService';
 import { repurposeContentToMultiChannel, RepurposedMultiChannelPackage } from '../services/repurposerService';
@@ -127,7 +127,7 @@ export function ContentGenerator() {
     if (mediaType === 'image') {
       setSelectedModel('gemini-3.1-flash-image-preview');
     } else if (mediaType === 'video') {
-      setSelectedModel('veo-3.1-fast-generate-preview');
+      setSelectedModel('seedance-video');
     }
   }, [mediaType]);
 
@@ -248,10 +248,7 @@ export function ContentGenerator() {
 
       // Handle Media if requested
       if (mediaType === 'image') {
-        if (selectedModel === 'openart-image') {
-          const openArtUrl = await generateOpenArtImage({ prompt: finalTopic, aspectRatio });
-          hostAndSetMedia(openArtUrl);
-        } else if (data.mediaUrl) {
+        if (data.mediaUrl) {
           if (brand.logoUrl) {
             // Overlay logo using Canvas
             const canvas = document.createElement('canvas');
@@ -284,15 +281,26 @@ export function ContentGenerator() {
           }
         }
       } else if (mediaType === 'video') {
-        if (selectedModel === 'seedance-video') {
-          const seedanceUrl = await generateSeedanceVideo({ prompt: finalTopic, aspectRatio, resolution: videoResolution });
-          hostAndSetMedia(seedanceUrl);
-        } else if (selectedModel === 'openart-video') {
-          const openArtVidUrl = await generateOpenArtVideo({ prompt: finalTopic, aspectRatio });
-          hostAndSetMedia(openArtVidUrl);
-        } else if (data.videoDownloadLink) {
-          hostAndSetMedia(data.videoDownloadLink);
+        // Rendering runs on the server: it holds the provider key, polls the
+        // render, and saves the finished file, so what comes back here is
+        // already a durable URL rather than an expiring provider link.
+        const provider = selectedModel === 'heygen-video' ? 'heygen' : 'seedance';
+        const started = await videoGenApi.generate({
+          brandId: brand.id,
+          provider,
+          prompt: finalTopic,
+          aspectRatio,
+          resolution: videoResolution,
+          durationSeconds: 5
+        });
+
+        const finished = await watchJob(brand.id, started.job.id, () => {});
+        if (finished.state === 'failed') {
+          throw new Error(finished.error || 'The render failed.');
         }
+        // Already hosted by the server, so this just sets it: the hosting
+        // step inside recognises a URL that is ours and leaves it alone.
+        if (finished.videoUrl) hostAndSetMedia(finished.videoUrl);
       }
 
     } catch (error: any) {
@@ -1065,14 +1073,11 @@ export function ContentGenerator() {
                         <option value="gemini-3-pro-image-preview">Gemini 3 Pro Image</option>
                         <option value="gemini-3.1-flash-image-preview">Gemini 3.1 Flash Image</option>
                         <option value="gemini-2.5-flash-image">Gemini 2.5 Flash Image</option>
-                        <option value="openart-image">OpenArt Image AI</option>
                       </>
                     ) : (
                       <>
-                        <option value="veo-3.1-fast-generate-preview">Veo 3.1 Fast Video</option>
-                        <option value="veo-3.1-generate-preview">Veo 3.1 High Quality</option>
-                        <option value="seedance-video">Seedance AI Video</option>
-                        <option value="openart-video">OpenArt AI Video</option>
+                        <option value="seedance-video">Seedance — scene from a prompt</option>
+                        <option value="heygen-video">HeyGen — presenter video</option>
                       </>
                     )}
                   </select>

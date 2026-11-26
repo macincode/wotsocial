@@ -27,6 +27,7 @@ import mediaRoutes from './mediaRoutes';
 import governanceRoutes from './governanceRoutes';
 import googleAdsRoutes from './googleAdsRoutes';
 import videoPlatformRoutes from './videoPlatformRoutes';
+import videoGenRoutes from './videoGenRoutes';
 import authRoutes from './authRoutes';
 import { requireAuth } from './authMiddleware';
 import { integrationErrorHandler } from './http';
@@ -95,6 +96,7 @@ export const createApiApp = (): Express => {
   app.use('/api/google-ads/campaigns', costlyLimiter);
   app.use('/api/video/tiktok/publish', costlyLimiter);
   app.use('/api/video/youtube/publish', costlyLimiter);
+  app.use('/api/video-gen/generate', costlyLimiter);
   app.use('/api/instagram/publish', costlyLimiter);
   app.use('/api/whatsapp/broadcasts', costlyLimiter);
   app.use('/api/whatsapp/send', costlyLimiter);
@@ -116,6 +118,7 @@ export const createApiApp = (): Express => {
   app.use('/api/governance', governanceRoutes);
   app.use('/api/google-ads', googleAdsRoutes);
   app.use('/api/video', videoPlatformRoutes);
+  app.use('/api/video-gen', videoGenRoutes);
 
   // The local media driver's objects are fetched anonymously by the
   // platforms, so this sits outside the authenticated /api tree.

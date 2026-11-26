@@ -9,6 +9,7 @@
  */
 import express from "express";
 import { publishDuePosts } from "../src/server/publisher";
+import { advanceVideoJobs } from "../src/server/videoGenRoutes";
 import { logger } from "../src/server/logging";
 
 const app = express();
@@ -26,20 +27,28 @@ app.get("/api/cron", async (req, res) => {
   }
 
   try {
+    // Renders outlive the tab that started them, so the cron finishes them.
+    // It runs first: a render that completes here can be published in the
+    // same pass rather than waiting for the next one.
+    const renders = await advanceVideoJobs(25);
     const summary = await publishDuePosts({ limit: 25 });
 
-    if (summary.considered === 0) {
-      return res.status(200).json({ message: "Nothing due.", ...summary });
+    if (summary.considered === 0 && renders.considered === 0) {
+      return res.status(200).json({ message: "Nothing due.", renders, ...summary });
     }
 
-    logger.info('scheduled publishing run', {
+    logger.info('scheduled run', {
       published: summary.published,
       failed: summary.failed,
-      considered: summary.considered
+      considered: summary.considered,
+      rendersCompleted: renders.completed,
+      rendersFailed: renders.failed
     });
 
     res.status(200).json({
-      message: `Published ${summary.published} of ${summary.considered} due post(s).`,
+      message: `Published ${summary.published} of ${summary.considered} due post(s). ` +
+        `Advanced ${renders.considered} render(s).`,
+      renders,
       ...summary
     });
   } catch (error) {

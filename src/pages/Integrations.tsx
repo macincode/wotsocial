@@ -5,8 +5,6 @@ import { ContentConnections } from '../components/ContentConnections';
 export function Integrations() {
   const [geminiKey, setGeminiKey] = useState('');
   const [claudeKey, setClaudeKey] = useState('');
-  const [openartKey, setOpenartKey] = useState('');
-  const [seedanceKey, setSeedanceKey] = useState('');
   const [twitterApiKey, setTwitterApiKey] = useState('');
   const [twitterApiSecret, setTwitterApiSecret] = useState('');
   const [linkedinToken, setLinkedinToken] = useState('');
@@ -21,11 +19,7 @@ export function Integrations() {
     const cKey = localStorage.getItem('claude_api_key');
     if (cKey) setClaudeKey(cKey);
 
-    const oaKey = localStorage.getItem('openart_api_key');
-    if (oaKey) setOpenartKey(oaKey);
 
-    const sdKey = localStorage.getItem('seedance_api_key');
-    if (sdKey) setSeedanceKey(sdKey);
 
     const twKey = localStorage.getItem('twitter_api_key');
     if (twKey) setTwitterApiKey(twKey);
@@ -54,8 +48,6 @@ export function Integrations() {
 
     saveItem('gemini_api_key', geminiKey);
     saveItem('claude_api_key', claudeKey);
-    saveItem('openart_api_key', openartKey);
-    saveItem('seedance_api_key', seedanceKey);
     saveItem('twitter_api_key', twitterApiKey);
     saveItem('twitter_api_secret', twitterApiSecret);
     saveItem('linkedin_access_token', linkedinToken);
@@ -128,32 +120,15 @@ export function Integrations() {
           </div>
 
           <div className="space-y-2 max-w-2xl pt-4 border-t border-line">
-            <label className="text-sm font-medium text-ink-2">OpenArt API Key</label>
-            <input 
-              type="password" 
-              value={openartKey}
-              onChange={(e) => setOpenartKey(e.target.value)}
-              className="w-full px-4 py-2 border border-line-strong rounded-lg focus:ring-2 focus:ring-ink focus:border-transparent outline-none transition-all"
-              placeholder="openart-api-..."
-            />
-            <p className="text-xs text-ink-3 flex items-center gap-1 mt-1">
-              <AlertCircle className="w-3 h-3 flex-shrink-0" />
-              Required for OpenArt image and video generation.
-            </p>
-          </div>
-
-          <div className="space-y-2 max-w-2xl pt-4 border-t border-line">
-            <label className="text-sm font-medium text-ink-2">Seedance API Key</label>
-            <input 
-              type="password" 
-              value={seedanceKey}
-              onChange={(e) => setSeedanceKey(e.target.value)}
-              className="w-full px-4 py-2 border border-line-strong rounded-lg focus:ring-2 focus:ring-ink focus:border-transparent outline-none transition-all"
-              placeholder="seedance-api-..."
-            />
-            <p className="text-xs text-ink-3 flex items-center gap-1 mt-1">
-              <AlertCircle className="w-3 h-3 flex-shrink-0" />
-              Required for Seedance cinematic AI video generation.
+            <label className="text-sm font-medium text-ink-2">Video engines</label>
+            <p className="text-xs text-ink-3 flex items-start gap-1 mt-1">
+              <AlertCircle className="w-3 h-3 flex-shrink-0 mt-0.5" />
+              <span>
+                Seedance and HeyGen keys are set per brand in the{' '}
+                <a href="/video-studio" className="text-accent hover:underline">AI Video Studio</a>,
+                not here. They are held encrypted on the server rather than in this browser,
+                because rendering runs server-side and has to continue after you close the tab.
+              </span>
             </p>
           </div>
         </div>

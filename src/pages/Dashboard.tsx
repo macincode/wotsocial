@@ -188,7 +188,7 @@ export function Dashboard() {
                 </div>
                 <span className="text-[10px] bg-accent-soft text-accent-ink font-bold px-2 py-0.5 rounded">4K Cinematic</span>
               </div>
-              <p className="text-xs text-ink-3">Render 60s video promo scripts and Reels using Veo, SeeDance, and OpenArt engines.</p>
+              <p className="text-xs text-ink-3">Render scenes with Seedance or presenter videos with HeyGen, straight into your media library.</p>
               <button
                 onClick={() => navigate('/video-studio')}
                 className="w-full py-2.5 bg-ink hover:bg-ink-2 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm"
