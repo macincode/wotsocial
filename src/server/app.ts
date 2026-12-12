@@ -28,6 +28,7 @@ import governanceRoutes from './governanceRoutes';
 import googleAdsRoutes from './googleAdsRoutes';
 import videoPlatformRoutes from './videoPlatformRoutes';
 import videoGenRoutes from './videoGenRoutes';
+import videoPipelineRoutes from './videoPipelineRoutes';
 import authRoutes from './authRoutes';
 import { requireAuth } from './authMiddleware';
 import { integrationErrorHandler } from './http';
@@ -119,6 +120,7 @@ export const createApiApp = (): Express => {
   app.use('/api/google-ads', googleAdsRoutes);
   app.use('/api/video', videoPlatformRoutes);
   app.use('/api/video-gen', videoGenRoutes);
+  app.use('/api/video-pipeline', videoPipelineRoutes);
 
   // The local media driver's objects are fetched anonymously by the
   // platforms, so this sits outside the authenticated /api tree.

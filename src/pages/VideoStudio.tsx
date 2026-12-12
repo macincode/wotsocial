@@ -23,12 +23,13 @@ import {
   JOB_STATE_LABEL
 } from '../services/videoGenApi';
 import { describeError } from '../services/integrationsApi';
+import { FourStageVideoPipeline } from '../components/FourStageVideoPipeline';
 import {
   Film, Sparkles, Clapperboard, Calendar, History, Plug, Loader2,
-  CheckCircle2, AlertTriangle, Trash2, Clock, Download, KeyRound
+  CheckCircle2, AlertTriangle, Trash2, Clock, Download, KeyRound, Layers
 } from 'lucide-react';
 
-type Tab = 'create' | 'renders' | 'engines';
+type Tab = 'pipeline' | 'create' | 'renders' | 'engines';
 
 const STYLE_PRESETS = [
   { id: 'cinematic', label: 'Cinematic', suffix: 'Cinematic, shallow depth of field, warm natural light, steady camera.' },
@@ -59,7 +60,7 @@ export function VideoStudio() {
   const [brand, setBrand] = useState<Brand | null>(null);
   const [loading, setLoading] = useState(true);
   const [noBrands, setNoBrands] = useState(false);
-  const [tab, setTab] = useState<Tab>('create');
+  const [tab, setTab] = useState<Tab>('pipeline');
 
   const [providers, setProviders] = useState<VideoProviderInfo[]>([]);
   const [jobs, setJobs] = useState<VideoJob[]>([]);
@@ -259,7 +260,7 @@ export function VideoStudio() {
       {error && <Banner kind="error" message={error} onDismiss={() => setError(null)} />}
       {notice && <Banner kind="success" message={notice} onDismiss={() => setNotice(null)} />}
 
-      {!anyConnected && (
+      {!anyConnected && tab !== 'pipeline' && (
         <Banner
           kind="warning"
           message="No video engine is connected for this brand."
@@ -274,11 +275,14 @@ export function VideoStudio() {
         active={tab}
         onChange={id => setTab(id as Tab)}
         tabs={[
+          { id: 'pipeline', label: '4-Stage Pipeline', icon: Layers },
           { id: 'create', label: 'Create', icon: Sparkles },
           { id: 'renders', label: 'Renders', icon: History, count: jobs.length },
           { id: 'engines', label: 'Engines', icon: Plug, count: providers.filter(p => p.connected).length }
         ]}
       />
+
+      {tab === 'pipeline' && brand && <FourStageVideoPipeline brand={brand} />}
 
       {tab === 'create' && (
         <div className="grid gap-6 lg:grid-cols-12">

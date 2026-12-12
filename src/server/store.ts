@@ -14,7 +14,9 @@ export type Platform =
   | 'google_ads' | 'tiktok' | 'youtube'
   // Generation providers. They hold a key like any other connection, so they
   // live in the same encrypted vault rather than in the browser.
-  | 'seedance' | 'heygen';
+  | 'seedance' | 'heygen'
+  // 4-stage video pipeline providers (Claude, OpenAI ChatGPT, Figma).
+  | 'claude' | 'openai' | 'figma';
 export type ConnectionStatus = 'connected' | 'expired' | 'revoked' | 'error';
 
 export interface PlatformConnection {
@@ -605,7 +607,45 @@ const DDL = [
      platform TEXT,
      code_verifier TEXT,
      created_at TEXT
-   )`
+   )`,
+
+  `CREATE TABLE IF NOT EXISTS video_skills (
+     id TEXT PRIMARY KEY,
+     brand_id TEXT NOT NULL,
+     name TEXT NOT NULL,
+     description TEXT,
+     category TEXT,
+     instructions TEXT NOT NULL,
+     pacing_guide TEXT,
+     visual_style TEXT,
+     version TEXT DEFAULT '1',
+     iteration_notes TEXT,
+     created_at TEXT,
+     updated_at TEXT
+   )`,
+  `CREATE INDEX IF NOT EXISTS idx_videoskill_brand ON video_skills (brand_id)`,
+
+  `CREATE TABLE IF NOT EXISTS video_pipelines (
+     id TEXT PRIMARY KEY,
+     brand_id TEXT NOT NULL,
+     user_id TEXT,
+     title TEXT,
+     brief TEXT,
+     aspect_ratio TEXT,
+     skill_id TEXT,
+     current_stage TEXT,
+     storyboard TEXT,
+     figma_file_key TEXT,
+     figma_screens TEXT,
+     chatgpt_prompts TEXT,
+     claude_composition TEXT,
+     iterations TEXT,
+     media_asset_id TEXT,
+     video_url TEXT,
+     created_at TEXT,
+     updated_at TEXT
+   )`,
+  `CREATE INDEX IF NOT EXISTS idx_videopipeline_brand ON video_pipelines (brand_id)`
 ];
 
 /**
