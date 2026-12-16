@@ -19,6 +19,7 @@ import {
 import { asyncHandler } from './http';
 import { randomId } from './crypto';
 import { logger } from './logging';
+import { createNotification } from './notifications';
 
 const router = Router();
 
@@ -87,6 +88,22 @@ const handleWhatsAppEntry = async (entry: any) => {
         `UPDATE whatsapp_messages SET status = $1, ${column} = $2, error = $3 WHERE wamid = $4`,
         [state, ts, errorText || null, wamid]
       );
+
+      if (state === 'failed' || errorText) {
+        const msgRows = await selectRows<any>('whatsapp_messages', 'wamid = $1', [wamid]);
+        const brandId = msgRows[0]?.brand_id || null;
+        if (brandId) {
+          await createNotification({
+            brandId,
+            type: 'whatsapp.failed',
+            severity: 'error',
+            title: 'WhatsApp delivery failed',
+            message: errorText || `Delivery failed for message ${wamid}.`,
+            link: '/whatsapp-marketing',
+            metadata: { wamid }
+          });
+        }
+      }
     }
 
     // Inbound replies: a customer answering a broadcast is a lead signal.
@@ -113,6 +130,16 @@ const handleWhatsAppEntry = async (entry: any) => {
         notes: text.slice(0, 500),
         raw: stringifyJson(message),
         created_at: timestamp()
+      });
+
+      await createNotification({
+        brandId,
+        type: 'whatsapp.reply',
+        severity: 'info',
+        title: `New WhatsApp reply from ${value.contacts?.[0]?.profile?.name || from}`,
+        message: text ? text.slice(0, 180) : 'Customer replied to your WhatsApp message.',
+        link: '/leads',
+        metadata: { from, messageId: message.id }
       });
 
       // A reply to a template counts as engagement on its broadcast.
@@ -208,8 +235,28 @@ const handleInstagramEntry = async (entry: any) => {
           [String(num(rule.leads_captured) + 1), rule.id]
         );
       }
+
+      await createNotification({
+        brandId,
+        type: 'lead.captured',
+        severity: 'success',
+        title: email ? 'Instagram DM lead captured' : 'Instagram DM automation triggered',
+        message: email ? `Captured ${email} via keyword "${rule.keyword}".` : `Auto-replied for keyword "${rule.keyword}".`,
+        link: '/leads',
+        metadata: { ruleId: rule.id, email }
+      });
     } catch (err: any) {
-      logger.error(`Instagram auto-reply for rule ${rule.id} failed`, { detail: err instanceof MetaApiError ? err.toClientMessage() : err.message });
+      const detail = err instanceof MetaApiError ? err.toClientMessage() : err.message;
+      logger.error(`Instagram auto-reply for rule ${rule.id} failed`, { detail });
+      await createNotification({
+        brandId,
+        type: 'instagram.dm_error',
+        severity: 'error',
+        title: 'Instagram DM auto-reply failed',
+        message: String(detail || 'Failed to send automated DM reply.'),
+        link: '/instagram-marketing',
+        metadata: { ruleId: rule.id }
+      });
     }
   }
 
@@ -281,6 +328,15 @@ const handlePageEntry = async (entry: any) => {
         status: 'NEW',
         raw: stringifyJson(fields),
         created_at: lead.created_time || timestamp()
+      });
+      await createNotification({
+        brandId,
+        type: 'lead.captured',
+        severity: 'success',
+        title: `New Meta lead: ${fields.full_name || fields.email || 'Unknown'}`,
+        message: lead.campaign_name ? `From campaign "${lead.campaign_name}"` : 'Captured from Meta Lead Form.',
+        link: '/leads',
+        metadata: { leadId: lead.id, campaignId: lead.campaign_id }
       });
       logger.info(`📥 Lead ${lead.id} captured for brand ${brandId}.`);
     } catch (err: any) {

@@ -14,6 +14,7 @@ import {
 } from './store';
 import { asyncHandler, badRequest, notFound, requireParam, currentUserId, HttpError } from './http';
 import { requireOwnedBrand, audit } from './authMiddleware';
+import { createNotification } from './notifications';
 import { randomId, encryptSecret, decryptSecret, maskSecret } from './crypto';
 import { POSTER_TEMPLATES, templatesForIndustry, PosterTemplate } from './posterTemplates';
 
@@ -438,6 +439,16 @@ router.post('/wordpress/publish', asyncHandler(async (req: Request, res: Respons
     remote_id: String(result.body?.id || ''), remote_url: result.body?.link || '',
     status: publishLive ? 'published' : 'draft',
     created_at: timestamp(), published_at: publishLive ? timestamp() : ''
+  });
+
+  await createNotification({
+    brandId,
+    type: 'blog.published',
+    severity: 'success',
+    title: publishLive ? 'WordPress article published' : 'WordPress draft saved',
+    message: title.slice(0, 140),
+    link: '/blog-studio',
+    metadata: { articleId, remoteId: result.body?.id, url: result.body?.link }
   });
 
   res.json({

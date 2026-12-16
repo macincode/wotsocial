@@ -8,6 +8,7 @@
 import { graphGet, graphPost, MetaApiError } from './graphClient';
 import { getConnection, q, ensureStoreReady, timestamp } from './store';
 import { assertPublishable } from './governance';
+import { createNotification } from './notifications';
 import { logger } from './logging';
 
 export interface PublishOutcome {
@@ -213,10 +214,20 @@ export const publishDuePosts = async (options: { limit?: number } = {}): Promise
     } catch (err: any) {
       await q(`UPDATE posts SET status = 'failed', updated_at = $1 WHERE id = $2`, [timestamp(), post.id]);
       failed++;
+      const errMsg = err?.message || 'Not approved for publishing.';
       results.push({
         postId: post.id,
         brandId: post.brand_id,
-        outcomes: [{ platform: 'approval', ok: false, error: err?.message || 'Not approved for publishing.' }]
+        outcomes: [{ platform: 'approval', ok: false, error: errMsg }]
+      });
+      await createNotification({
+        brandId: post.brand_id,
+        type: 'post.failed',
+        severity: 'error',
+        title: 'Scheduled post blocked or failed',
+        message: errMsg,
+        link: '/schedule',
+        metadata: { postId: post.id }
       });
       continue;
     }
@@ -242,6 +253,19 @@ export const publishDuePosts = async (options: { limit?: number } = {}): Promise
 
     if (anySucceeded) published++; else failed++;
     results.push({ postId: post.id, brandId: post.brand_id, outcomes });
+
+    const succeededPlatforms = outcomes.filter(o => o.ok).map(o => o.platform);
+    await createNotification({
+      brandId: post.brand_id,
+      type: anySucceeded ? 'post.published' : 'post.failed',
+      severity: anySucceeded && !errors ? 'success' : anySucceeded ? 'warning' : 'error',
+      title: anySucceeded
+        ? `Scheduled post published (${succeededPlatforms.join(', ')})`
+        : 'Scheduled post failed to publish',
+      message: errors || String(post.content || '').slice(0, 140) || 'Post published on schedule.',
+      link: '/schedule',
+      metadata: { postId: post.id, platforms: succeededPlatforms }
+    });
 
     if (errors) logger.error(`Scheduled post ${post.id}: ${errors}`);
   }

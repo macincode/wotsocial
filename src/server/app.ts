@@ -30,11 +30,12 @@ import videoPlatformRoutes from './videoPlatformRoutes';
 import videoGenRoutes from './videoGenRoutes';
 import videoPipelineRoutes from './videoPipelineRoutes';
 import authRoutes from './authRoutes';
+import notificationRoutes from './notificationRoutes';
 import { requireAuth } from './authMiddleware';
 import { integrationErrorHandler } from './http';
 import { localMediaRoot, storageDriver, checkStorage } from './mediaStore';
 import { requestLogging, metricsSnapshot, logger } from './logging';
-import { apiLimiter, loginLimiter, costlyLimiter, uploadLimiter } from './rateLimit';
+import { apiLimiter, loginLimiter, costlyLimiter, uploadLimiter, notificationReadLimiter } from './rateLimit';
 
 /**
  * Paths that must never be served, whatever is mounted later.
@@ -121,6 +122,7 @@ export const createApiApp = (): Express => {
   app.use('/api/video', videoPlatformRoutes);
   app.use('/api/video-gen', videoGenRoutes);
   app.use('/api/video-pipeline', videoPipelineRoutes);
+  app.use('/api/notifications', notificationReadLimiter, notificationRoutes);
 
   // The local media driver's objects are fetched anonymously by the
   // platforms, so this sits outside the authenticated /api tree.
@@ -156,6 +158,12 @@ export const createApiApp = (): Express => {
         graphVersion: process.env.META_GRAPH_VERSION || 'v21.0'
       }
     });
+  });
+
+  // Unmatched /api routes must return 404 rather than falling through to
+  // Vite's middleware or the SPA catch-all (which can otherwise proxy-loop).
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
   });
 
   // Turns MetaApiError and HttpError into consistent JSON. Must sit after the

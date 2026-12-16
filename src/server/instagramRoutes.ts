@@ -15,6 +15,7 @@ import {
 } from './store';
 import { asyncHandler, badRequest, notConnected, requireParam, currentUserId, HttpError } from './http';
 import { requireOwnedBrand, audit } from './authMiddleware';
+import { createNotification } from './notifications';
 import { randomId } from './crypto';
 
 const router = Router();
@@ -325,6 +326,16 @@ router.post('/publish', asyncHandler(async (req: Request, res: Response) => {
       published_at: timestamp()
     });
 
+    await createNotification({
+      brandId,
+      type: 'instagram.published',
+      severity: 'success',
+      title: 'Published to Instagram',
+      message: permalink ? `Post live at ${permalink}` : `Published ${kind} to Instagram.`,
+      link: '/instagram-marketing',
+      metadata: { publicationId, mediaId: published.id }
+    });
+
     res.json({
       success: true,
       publicationId,
@@ -337,6 +348,15 @@ router.post('/publish', asyncHandler(async (req: Request, res: Response) => {
   } catch (err: any) {
     const message = err instanceof MetaApiError ? err.toClientMessage() : err.message;
     await record({ status: 'FAILED', error: String(message).slice(0, 500) });
+    await createNotification({
+      brandId,
+      type: 'instagram.failed',
+      severity: 'error',
+      title: 'Instagram publish failed',
+      message: String(message || 'Instagram publish failed.').slice(0, 240),
+      link: '/instagram-marketing',
+      metadata: { publicationId }
+    });
 
     if (err instanceof HttpError || err instanceof MetaApiError) throw err;
     throw new HttpError(502, message || 'Instagram publish failed.', { publicationId });

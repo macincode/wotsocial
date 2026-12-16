@@ -10,6 +10,7 @@ import { q, saveRow, selectRows, ensureStoreReady, timestamp, num } from './stor
 import { randomId } from './crypto';
 import { logger } from './logging';
 import { HttpError } from './http';
+import { createNotification, notifyApprovers } from './notifications';
 
 export interface BrandPolicy {
   brandId: string;
@@ -176,6 +177,17 @@ export const requestApproval = async (params: {
   await q(`UPDATE posts SET status = 'pending_review', updated_at = $1 WHERE id = $2`,
     [timestamp(), params.postId]);
 
+  const policy = await getPolicy(params.brandId);
+  await notifyApprovers({
+    brandId: params.brandId,
+    approverRole: policy.approverRole,
+    excludeUserId: params.requestedBy,
+    title: 'Post awaiting approval',
+    message: 'A new post was submitted for review before publishing.',
+    link: '/governance',
+    metadata: { postId: params.postId, approvalId: id }
+  });
+
   logger.info('approval requested', { postId: params.postId, brandId: params.brandId });
   return (await pendingApprovalFor(params.postId))!;
 };
@@ -218,6 +230,21 @@ export const decideApproval = async (params: {
     : 'rejected';
 
   await q(`UPDATE posts SET status = $1, updated_at = $2 WHERE id = $3`, [postStatus, now, params.postId]);
+
+  if (open.requestedBy) {
+    await createNotification({
+      userId: open.requestedBy,
+      brandId: open.brandId,
+      type: 'approval.decided',
+      severity: params.approve ? 'success' : 'warning',
+      title: params.approve ? 'Post approved' : 'Post rejected',
+      message: params.comment
+        ? `${params.reviewer.email}: ${params.comment.slice(0, 200)}`
+        : `${params.reviewer.email} ${decision} your post.`,
+      link: '/governance',
+      metadata: { postId: params.postId, decision, approvalId: open.id }
+    });
+  }
 
   logger.info('approval decided', {
     postId: params.postId, decision, reviewerId: params.reviewer.id
@@ -280,6 +307,20 @@ export const recordSpend = async (params: {
     source: 'meta',
     created_at: timestamp()
   });
+
+  const status = await spendStatus(params.brandId);
+  if (status.state !== 'ok') {
+    await createNotification({
+      brandId: params.brandId,
+      type: status.state === 'exceeded' ? 'spend.exceeded' : 'spend.warning',
+      severity: status.state === 'exceeded' ? 'error' : 'warning',
+      title: status.state === 'exceeded' ? 'Spend cap reached' : 'Approaching spend cap',
+      message: status.messages[0] || 'Brand spend crossed the configured alert threshold.',
+      link: '/governance',
+      dedupeKey: `spend:${params.brandId}:${status.state}:${dayKey()}`,
+      metadata: { state: status.state, today: status.today, month: status.month }
+    });
+  }
 };
 
 export interface SpendStatus {
@@ -365,6 +406,16 @@ export const assertSpendAllowed = async (params: {
   }
 
   if (params.activating && status.state === 'exceeded') {
+    await createNotification({
+      brandId: params.brandId,
+      type: 'spend.exceeded',
+      severity: 'error',
+      title: 'Spend cap reached',
+      message: status.messages[0] || 'Daily or monthly spend cap reached.',
+      link: '/governance',
+      dedupeKey: `spend:${params.brandId}:exceeded:${dayKey()}`,
+      metadata: { state: status.state, blocked: policy.blockOnCap }
+    });
     if (policy.blockOnCap) {
       throw new HttpError(
         403,
@@ -373,6 +424,16 @@ export const assertSpendAllowed = async (params: {
     }
     warnings.push(...status.messages);
   } else if (status.state === 'approaching') {
+    await createNotification({
+      brandId: params.brandId,
+      type: 'spend.warning',
+      severity: 'warning',
+      title: 'Approaching spend cap',
+      message: status.messages[0] || 'Spend is approaching the configured cap.',
+      link: '/governance',
+      dedupeKey: `spend:${params.brandId}:approaching:${dayKey()}`,
+      metadata: { state: status.state }
+    });
     warnings.push(...status.messages);
   }
 

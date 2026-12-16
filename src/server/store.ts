@@ -645,7 +645,25 @@ const DDL = [
      created_at TEXT,
      updated_at TEXT
    )`,
-  `CREATE INDEX IF NOT EXISTS idx_videopipeline_brand ON video_pipelines (brand_id)`
+  `CREATE INDEX IF NOT EXISTS idx_videopipeline_brand ON video_pipelines (brand_id)`,
+
+  `CREATE TABLE IF NOT EXISTS notifications (
+     id TEXT PRIMARY KEY,
+     user_id TEXT,
+     brand_id TEXT,
+     type TEXT NOT NULL,
+     severity TEXT DEFAULT 'info',
+     title TEXT NOT NULL,
+     message TEXT NOT NULL,
+     link TEXT,
+     dedupe_key TEXT,
+     metadata TEXT,
+     read_at TEXT,
+     created_at TEXT NOT NULL
+   )`,
+  `CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications (user_id, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_notif_brand ON notifications (brand_id, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_notif_read ON notifications (read_at)`
 ];
 
 /**

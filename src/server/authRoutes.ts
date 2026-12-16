@@ -13,6 +13,7 @@ import {
   listSessionsForUser, recordLoginAttempt, isLockedOut, sessionConfig
 } from './sessions';
 import { bearerToken, requireUser, clientIp, audit } from './authMiddleware';
+import { createNotification } from './notifications';
 import { asyncHandler, badRequest, HttpError, requireParam } from './http';
 
 const router = Router();
@@ -46,6 +47,18 @@ router.post('/login', asyncHandler(async (req: Request, res: Response) => {
 
   const lock = await isLockedOut(email);
   if (lock.locked) {
+    const lockedUsers = await q<any>('SELECT id FROM users WHERE LOWER(email) = $1 LIMIT 1', [email]);
+    if (lockedUsers[0]?.id) {
+      await createNotification({
+        userId: lockedUsers[0].id,
+        type: 'auth.lockout',
+        severity: 'warning',
+        title: 'Sign-in temporarily locked',
+        message: `Too many failed sign-in attempts from ${ip || 'unknown IP'}.`,
+        link: '/profile',
+        dedupeKey: `lockout:${lockedUsers[0].id}:${new Date().toISOString().slice(0, 13)}`
+      });
+    }
     throw new HttpError(
       429,
       `Too many failed sign-in attempts. Try again in ${lock.retryAfterMinutes} minute${lock.retryAfterMinutes === 1 ? '' : 's'}.`,
@@ -186,6 +199,15 @@ router.post('/change-password', asyncHandler(async (req: Request, res: Response)
   });
 
   audit(req, { action: 'auth.change_password', targetType: 'user', targetId: user.id });
+
+  await createNotification({
+    userId: user.id,
+    type: 'auth.password_changed',
+    severity: 'info',
+    title: 'Password changed',
+    message: 'Your password was updated and all other active sessions were signed out.',
+    link: '/profile'
+  });
 
   res.json({
     success: true,

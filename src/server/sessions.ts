@@ -15,6 +15,7 @@ import crypto from 'crypto';
 import { q, ensureStoreReady, timestamp, num } from './store';
 import { randomId, sha256 } from './crypto';
 import { logger } from './logging';
+import { pruneOldNotifications } from './notifications';
 
 /** Long enough to be comfortable, short enough that a stolen token expires. */
 const SESSION_TTL_HOURS = Number(process.env.SESSION_TTL_HOURS || 24 * 14);
@@ -184,6 +185,7 @@ export const pruneExpired = async (): Promise<void> => {
   try {
     await q(`DELETE FROM sessions WHERE expires_at < $1`, [timestamp()]);
     await q(`DELETE FROM login_attempts WHERE attempted_at < $1`, [minutesAgo(60 * 24)]);
+    await pruneOldNotifications(90);
   } catch (err) {
     logger.error('Session prune failed', { detail: (err as Error).message });
   }

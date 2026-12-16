@@ -16,6 +16,7 @@ import { asyncHandler, badRequest, notConnected, requireParam, currentUserId, Ht
 import { requireOwnedBrand, audit } from './authMiddleware';
 import { randomId } from './crypto';
 import { logger } from './logging';
+import { createNotification } from './notifications';
 
 const router = Router();
 
@@ -340,6 +341,15 @@ router.post('/broadcasts', asyncHandler(async (req: Request, res: Response) => {
             `UPDATE whatsapp_broadcasts SET status = 'FAILED', sent_count = $1, failed_count = $2, completed_at = $3 WHERE id = $4`,
             [String(sent), String(failed), timestamp(), broadcastId]
           );
+          await createNotification({
+            brandId,
+            type: 'whatsapp.broadcast',
+            severity: 'error',
+            title: 'WhatsApp broadcast failed',
+            message: `Stopped after authentication error (${sent} sent, ${failed} failed).`,
+            link: '/whatsapp-marketing',
+            metadata: { broadcastId, sent, failed }
+          });
           return;
         }
       }
@@ -355,6 +365,15 @@ router.post('/broadcasts', asyncHandler(async (req: Request, res: Response) => {
       `UPDATE whatsapp_broadcasts SET status = 'COMPLETED', sent_count = $1, failed_count = $2, completed_at = $3 WHERE id = $4`,
       [String(sent), String(failed), timestamp(), broadcastId]
     );
+    await createNotification({
+      brandId,
+      type: 'whatsapp.broadcast',
+      severity: failed > 0 ? 'warning' : 'success',
+      title: 'WhatsApp broadcast finished',
+      message: `${sent} sent, ${failed} failed.`,
+      link: '/whatsapp-marketing',
+      metadata: { broadcastId, sent, failed }
+    });
   })().catch(err => logger.error('WhatsApp broadcast worker failed', err));
 
   res.json({
