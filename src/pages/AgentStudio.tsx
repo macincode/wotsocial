@@ -30,7 +30,7 @@ export function AgentStudio() {
 
   // Configuration
   const [provider, setProvider] = useState<AIProvider>('gemini');
-  const [model, setModel] = useState<AIModel>('gemini-3-flash');
+  const [model, setModel] = useState<AIModel>('gemini-3-flash-preview');
 
   // Input overrides
   const [customBrandName, setCustomBrandName] = useState('');
@@ -379,7 +379,7 @@ export function AgentStudio() {
               onChange={(e) => {
                 const p = e.target.value as AIProvider;
                 setProvider(p);
-                setModel(p === 'claude' ? 'claude-3-5-sonnet' : 'gemini-3-flash');
+                setModel(p === 'claude' ? 'claude-3-5-sonnet' : 'gemini-3-flash-preview');
               }}
               className="text-xs font-medium bg-sunk border border-line rounded-lg px-2.5 py-1.5 focus:outline-none"
             >
@@ -397,7 +397,7 @@ export function AgentStudio() {
             >
               {provider === 'gemini' ? (
                 <>
-                  <option value="gemini-3-flash">Gemini 3 Flash (Fast)</option>
+                  <option value="gemini-3-flash-preview">Gemini 3 Flash (Fast)</option>
                   <option value="gemini-3.1-pro">Gemini 3.1 Pro (Reasoning)</option>
                 </>
               ) : (

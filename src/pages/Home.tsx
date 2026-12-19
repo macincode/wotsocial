@@ -1,312 +1,462 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Sparkles, Calendar, PenTool, LayoutDashboard, TrendingUp, Edit3, Clock } from 'lucide-react';
+import {
+  ArrowRight, Sparkles, Calendar, Bot, Check
+} from 'lucide-react';
 import { auth } from '../auth';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type Key, type ReactNode } from 'react';
+
+const steps = [
+  { n: '01', title: 'Read the brand', body: 'Add the brand profile and guidelines. Agents learn the voice, offer, and colors.' },
+  { n: '02', title: 'Agents create', body: 'Research, writing, design, and video agents draft the week from that brief.' },
+  { n: '03', title: 'Approve and schedule', body: 'Edit anything, then place the approved posts on the calendar.' }
+];
+
+const features = [
+  { title: 'Agent Studio', body: 'Run research, writing, design, and video agents from one brief.', sample: 'agent' },
+  { title: 'Content Studio', body: 'Turn a trend or topic into a ready-to-review post package.', sample: 'content' },
+  { title: 'Poster Studio', body: 'Design a poster with the brand colors and a clear headline.', sample: 'poster' },
+  { title: 'AI Video Studio', body: 'Turn a short scene plan into a clip you can schedule.', sample: 'video' },
+  { title: 'Blog Studio', body: 'Write a long article and send it to WordPress as a draft.', sample: 'blog' },
+  { title: 'Lead CRM', body: 'Keep incoming leads in one list and follow up from the same place.', sample: 'leads' },
+  { title: 'Meta Ads', body: 'Draft ad copy and targeting for Facebook and Instagram campaigns.', sample: 'ads' },
+  { title: 'Instagram Studio', body: 'Plan captions, carousels, and posts for Instagram.', sample: 'instagram' },
+  { title: 'WhatsApp Business', body: 'Write customer messages that stay in the brand voice.', sample: 'whatsapp' }
+] as const;
+
+const agents = [
+  { name: 'Model', result: 'Choose the AI model that fits the task.' },
+  { name: 'Instructions', result: 'Tell the agent its role, tone, and rules once. It will follow your brand voice.' },
+  { name: 'Capabilities', result: 'Give the agent the tools it needs to complete the task.' },
+  { name: 'Output', result: 'Get the output you need to schedule or publish.' }
+];
+
+const connectors = [
+  { name: 'Meta Ads', logo: '/landing/logos/meta.svg' },
+  { name: 'WhatsApp', logo: '/landing/logos/whatsapp.svg' },
+  { name: 'Instagram', logo: '/landing/logos/instagram.svg' },
+  { name: 'LinkedIn', logo: '/landing/logos/linkedin.svg' },
+  { name: 'Twitter', logo: '/landing/logos/twitter.svg' },
+  { name: 'Facebook', logo: '/landing/logos/facebook.svg' },
+  { name: 'WordPress', logo: '/landing/logos/wordpress.svg' },
+  { name: 'Shopify', logo: '/landing/logos/shopify.svg' }
+];
+
+function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number; key?: Key }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShown(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setShown(true);
+      observer.disconnect();
+    }, { threshold: 0.18, rootMargin: '0px 0px -8% 0px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`${className} ${shown ? 'rise-card' : 'rise-card-wait'}`}
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function VideoStill() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pause = () => video.pause();
+    const resume = () => {
+      if (reduced) return;
+      void video.play().catch(() => undefined);
+    };
+    if (!reduced) resume();
+    video.addEventListener('mouseenter', pause);
+    video.addEventListener('mouseleave', resume);
+    return () => {
+      video.removeEventListener('mouseenter', pause);
+      video.removeEventListener('mouseleave', resume);
+    };
+  }, []);
+
+  return (
+    <video
+      ref={videoRef}
+      src="/landing/sample.mp4"
+      muted
+      loop
+      playsInline
+      autoPlay
+      preload="auto"
+      className="h-full w-full object-cover"
+    />
+  );
+}
+
+function FeatureSample({ sample }: { sample: (typeof features)[number]['sample'] }) {
+  if (sample === 'content') {
+    return (
+      <div className="h-full bg-sunk p-4 flex flex-col justify-center gap-2">
+        <div className="flex gap-2">
+          <div className="rounded-full bg-surface border border-line px-2.5 py-1 text-[10px] font-semibold">AI trends</div>
+          <div className="rounded-full bg-surface border border-line px-2.5 py-1 text-[10px] font-semibold">Industry news</div>
+        </div>
+        <div className="rounded-xl bg-surface border border-line px-3 py-2">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-accent-ink">Trend</div>
+          <div className="mt-0.5 text-xs font-medium">Launch week, ready to review</div>
+        </div>
+        <div className="rounded-xl bg-accent px-3 py-2 text-xs font-medium text-white">Plan the week</div>
+      </div>
+    );
+  }
+  if (sample === 'blog') {
+    return (
+      <div className="h-full bg-sunk p-4 flex flex-col justify-center gap-2">
+        <div className="rounded-xl bg-surface border border-line px-3 py-2">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-4">Draft</div>
+          <div className="mt-0.5 text-xs font-medium">Why the launch needs a clear story</div>
+        </div>
+        <div className="rounded-xl bg-surface border border-line px-3 py-2 text-xs text-ink-3">Three sections, ready for WordPress.</div>
+        <div className="rounded-xl bg-ink px-3 py-2 text-xs font-medium text-white">Send as draft</div>
+      </div>
+    );
+  }
+  if (sample === 'video') return <VideoStill />;
+
+  if (sample === 'agent') {
+    return (
+      <div className="h-full bg-sunk p-4 flex flex-col justify-center gap-2">
+        <div className="rounded-xl bg-surface border border-line px-3 py-2 text-xs font-medium">Research · five topics</div>
+        <div className="rounded-xl bg-surface border border-line px-3 py-2 text-xs font-medium">Writing · launch caption</div>
+        <div className="rounded-xl bg-accent-soft px-3 py-2 text-xs font-medium text-accent-ink">Waiting for your approval</div>
+      </div>
+    );
+  }
+  if (sample === 'poster') {
+    return (
+      <div className="h-full bg-gradient-to-br from-accent-soft via-surface to-blush-soft p-4 flex items-end">
+        <div className="w-full rounded-2xl bg-ink text-white p-4">
+          <div className="text-[10px] uppercase tracking-wider text-white/60">Poster</div>
+          <div className="mt-1 text-lg font-semibold tracking-tight">Launch week</div>
+        </div>
+      </div>
+    );
+  }
+  if (sample === 'leads') {
+    return (
+      <div className="h-full bg-sunk p-4 space-y-2">
+        {['Asha · New', 'Rahul · Follow up', 'Meera · Qualified'].map((row) => (
+          <div key={row} className="rounded-xl bg-surface border border-line px-3 py-2 text-xs font-medium">{row}</div>
+        ))}
+      </div>
+    );
+  }
+  if (sample === 'ads') {
+    return (
+      <div className="h-full bg-sunk p-4 flex flex-col justify-center">
+        <div className="rounded-2xl bg-surface border border-line p-3">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-4">Meta ad</div>
+          <p className="mt-1 text-sm font-medium">A cleaner commute, planned for you.</p>
+          <div className="mt-2 h-8 rounded-lg bg-accent" />
+        </div>
+      </div>
+    );
+  }
+  if (sample === 'instagram') {
+    return (
+      <div className="h-full bg-sunk p-4 grid grid-cols-3 gap-2">
+        <div className="rounded-xl bg-accent-soft" />
+        <div className="rounded-xl bg-blush-soft" />
+        <div className="rounded-xl bg-accent/30" />
+        <div className="rounded-xl bg-ink/80 col-span-2" />
+        <div className="rounded-xl bg-ok-soft" />
+      </div>
+    );
+  }
+  return (
+    <div className="h-full bg-sunk p-4 flex flex-col justify-center gap-2">
+      <div className="self-start max-w-[80%] rounded-2xl rounded-bl-md bg-surface border border-line px-3 py-2 text-xs">Your order is ready for pickup.</div>
+      <div className="self-end max-w-[80%] rounded-2xl rounded-br-md bg-ok text-white px-3 py-2 text-xs">Thanks, I will collect it today.</div>
+    </div>
+  );
+}
+
+function ConnectorCard({ name, logo }: { name: string; logo: string; key?: Key }) {
+  return (
+    <div data-connector className="w-[210px] shrink-0 rounded-2xl border border-line bg-surface px-4 py-3.5 flex items-center gap-3.5 shadow-sm">
+      <img src={logo} alt="" width={36} height={36} className="w-9 h-9 shrink-0 object-contain" />
+      <div className="min-w-0 text-sm font-semibold truncate">{name}</div>
+    </div>
+  );
+}
 
 export function Home() {
   const navigate = useNavigate();
   const [user, setUser] = useState(auth.currentUser);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((currentUser) => {
       setUser(currentUser);
       setIsInitialLoading(false);
-      if (currentUser) {
-        navigate('/dashboard');
-      }
+      if (currentUser) navigate('/dashboard');
     });
     return () => unsubscribe();
   }, [navigate]);
 
-  const handleLogin = async () => {
-    navigate('/dashboard');
-  };
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const apply = () => setReduceMotion(media.matches);
+    apply();
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
+  }, []);
 
   if (isInitialLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f4]">
-        <div className="w-8 h-8 border-4 border-ink border-t-transparent rounded-full animate-spin"></div>
+      <div className="min-h-screen flex items-center justify-center bg-canvas">
+        <div className="w-8 h-8 border-4 border-ink border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f5f4] text-[#0a0a0a] font-sans selection:bg-ink selection:text-white">
-      {/* Header */}
-      <header className="px-6 py-4 flex items-center justify-between border-b border-ink/10">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-ink rounded-lg flex items-center justify-center">
-            <span className="text-white font-bold text-lg">W</span>
-          </div>
-          <span className="font-bold text-xl tracking-tight">WotSocial</span>
-        </div>
-        <nav className="flex items-center gap-4">
-          {user ? (
-            <Link to="/dashboard" className="text-sm font-medium hover:underline underline-offset-4">
-              Go to Dashboard
-            </Link>
-          ) : (
-            <button 
-              onClick={handleLogin}
-              disabled={isLoggingIn}
-              className="px-4 py-2 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+    <div className="min-h-screen bg-canvas text-ink">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
+          <a href="#top" className="flex items-center gap-2 shrink-0">
+            <div className="w-8 h-8 bg-ink rounded-lg flex items-center justify-center">
+              <span className="text-white font-bold text-lg">W</span>
+            </div>
+            <span className="font-bold text-lg tracking-tight">WotSocial</span>
+          </a>
+          <nav className="hidden sm:flex items-center gap-6 text-sm font-medium text-ink-2">
+            <a href="#features" className="hover:text-ink">Features</a>
+            <a href="#workflow" className="hover:text-ink">Workflow</a>
+            <a href="#connectors" className="hover:text-ink">Connectors</a>
+          </nav>
+          <div className="flex items-center gap-2">
+            {user ? (
+              <Link to="/dashboard" className="text-sm font-medium px-3 py-2">Dashboard</Link>
+            ) : (
+              <Link to="/login" className="text-sm font-medium px-3 py-2 text-ink-2 hover:text-ink">Sign in</Link>
+            )}
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink-2"
             >
-              {isLoggingIn ? 'Signing In...' : 'Sign In'}
-            </button>
-          )}
-        </nav>
+              Get started
+            </Link>
+          </div>
+        </div>
       </header>
 
-      {error && (
-        <div className="bg-danger-soft border-b border-danger-line px-6 py-3">
-          <div className="max-w-6xl mx-auto flex items-center justify-between">
-            <p className="text-sm text-danger font-medium">{error}</p>
-            <button onClick={() => setError(null)} className="text-danger hover:text-danger">
-              <Sparkles className="w-4 h-4 rotate-45" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Hero Section */}
-      <main className="max-w-6xl mx-auto px-6 py-24 md:py-32">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          <div className="space-y-8">
-            <h1 className="text-6xl md:text-7xl font-semibold tracking-tighter leading-[0.9]">
-              Your brand's <br/>
-              <span className="text-ink-3">AI social team.</span>
-            </h1>
-            <p className="text-lg text-ink-3 max-w-md leading-relaxed">
-              WotSocial reads your website, understands your brand guidelines, and generates humanized, relatable content to organically grow your audience.
-            </p>
-            <div className="flex items-center gap-4">
-              {user ? (
-                <Link 
-                  to="/dashboard"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-ink text-white font-medium rounded-xl hover:bg-ink-2 transition-colors"
+      <main id="top">
+        <section className="max-w-6xl mx-auto px-5 pt-16 pb-20 md:pt-24 md:pb-28">
+          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">
+            <div className="space-y-7">
+              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-accent-ink">
+                <span className="w-1.5 h-1.5 rounded-full bg-accent motion-safe:animate-pulse" />
+                AI social studio
+              </p>
+              <h1 className="text-5xl md:text-6xl font-semibold tracking-tighter leading-[0.95]">
+                Your brand’s<br />
+                <span className="text-ink-3">AI social team.</span>
+              </h1>
+              <p className="rise-copy text-lg text-ink-3 max-w-md leading-relaxed">
+                <strong className="rise-word font-semibold text-ink" style={{ animationDelay: '240ms' }}>AI agents</strong> learn your <strong className="rise-word font-semibold text-ink" style={{ animationDelay: '320ms' }}>brand voice</strong>, <strong className="rise-word font-semibold text-ink" style={{ animationDelay: '400ms' }}>create content</strong>, <strong className="rise-word font-semibold text-ink" style={{ animationDelay: '480ms' }}>connect your apps</strong> and <strong className="rise-word font-semibold text-ink" style={{ animationDelay: '560ms' }}>plan your calendar</strong>, with your <strong className="rise-word font-semibold text-ink" style={{ animationDelay: '640ms' }}>approval</strong>.
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-ink text-white font-medium rounded-xl hover:bg-ink-2"
                 >
-                  Open Dashboard <ArrowRight className="w-4 h-4" />
+                  Get started <ArrowRight className="w-4 h-4" />
                 </Link>
-              ) : (
-                <button 
-                  onClick={handleLogin}
-                  disabled={isLoggingIn}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-ink text-white font-medium rounded-xl hover:bg-ink-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                <a
+                  href="#features"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-surface border border-line-strong text-ink font-medium rounded-xl hover:bg-sunk"
                 >
-                  {isLoggingIn ? (
-                    <>Signing In... <div className="w-4 h-4 border-2 border-surface border-t-transparent rounded-full animate-spin"></div></>
-                  ) : (
-                    <>Get Started Free <ArrowRight className="w-4 h-4" /></>
-                  )}
-                </button>
-              )}
+                  See features
+                </a>
+              </div>
             </div>
-          </div>
-          
-          {/* Hero Graphic */}
-          <div className="relative">
-            <div className="aspect-square bg-sunk rounded-3xl shadow-lg border border-ink/5 relative overflow-hidden group">
-              {/* Background Image */}
-              <img 
-                src="https://picsum.photos/seed/social-media-marketing/800/800" 
-                alt="Social Media Marketing" 
-                className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
-              
-              {/* Floating UI Elements */}
-              <div className="absolute inset-0 p-8 flex flex-col justify-between">
-                <div className="space-y-4 relative z-10 self-end">
-                  <div className="flex items-center gap-3 bg-surface/95 backdrop-blur-sm p-3 rounded-2xl shadow-lg border border-surface/20 transform translate-x-4">
-                    <div className="w-10 h-10 bg-ok-soft rounded-full flex items-center justify-center">
-                      <Sparkles className="w-5 h-5 text-ok" />
-                    </div>
-                    <div className="pr-4">
-                      <div className="text-sm font-bold text-ink">Brand Analysis Complete</div>
-                      <div className="text-xs text-ink-3">Tone: Professional, Witty</div>
-                    </div>
-                  </div>
-                </div>
 
-                <div className="space-y-3 relative z-10 self-start w-3/4">
-                  <div className="bg-surface/95 backdrop-blur-sm rounded-2xl border border-surface/20 p-5 shadow-xl transform -translate-x-4">
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="w-6 h-6 bg-accent-soft rounded-full flex items-center justify-center">
-                        <TrendingUp className="w-3 h-3 text-accent" />
-                      </div>
-                      <span className="text-xs font-bold text-accent uppercase tracking-wider">Trending Now</span>
-                    </div>
-                    <div className="w-3/4 h-2 bg-line rounded-full mb-2"></div>
-                    <div className="w-1/2 h-2 bg-line rounded-full mb-4"></div>
-                    <div className="flex gap-2">
-                      <img src="https://picsum.photos/seed/ai-generated-1/100/100" className="w-16 h-16 rounded-lg object-cover" alt="Generated content 1" referrerPolicy="no-referrer" />
-                      <img src="https://picsum.photos/seed/ai-generated-2/100/100" className="w-16 h-16 rounded-lg object-cover" alt="Generated content 2" referrerPolicy="no-referrer" />
-                    </div>
+            <div className="relative min-h-[420px]" aria-hidden="true">
+              <div className="absolute inset-x-8 top-8 bottom-0 rounded-3xl bg-sunk border border-line" />
+              <div className="absolute left-0 right-10 top-0 rounded-3xl bg-surface border border-line shadow-lift p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-accent-ink">
+                    <Bot className="w-4 h-4" /> Agent run
                   </div>
-                  <div className="flex justify-end transform translate-x-8">
-                    <div className="px-4 py-2 bg-ink text-white text-sm font-medium rounded-full shadow-lg flex items-center gap-2">
-                      <Calendar className="w-4 h-4" />
-                      Scheduled for Tomorrow
-                    </div>
-                  </div>
+                  <span className="text-[11px] font-medium text-ok bg-ok-soft px-2 py-1 rounded-full">Live</span>
+                </div>
+                <div className="rounded-2xl bg-sunk border border-line p-4">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-4">Brand research</div>
+                  <p className="mt-1 text-sm font-medium">Voice: clear, specific, a little wry.</p>
+                  <p className="text-xs text-ink-3 mt-1">Offer: an AI team that still waits for approval.</p>
+                </div>
+                <div className="rounded-2xl border border-line p-4">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-4">Post draft</div>
+                  <p className="mt-2 text-sm leading-relaxed">
+                    The week’s plan is ready. Three posts, one poster, one short film. You still press publish.
+                  </p>
+                  <div className="mt-3 h-10 rounded-xl bg-gradient-to-r from-accent via-[#8B6CFF] to-blush text-white text-center flex items-center justify-center font-semibold">Publish Now</div>
+                </div>
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <Calendar className="w-4 h-4 text-ink-3" /> 
+                  Scheduled · Tuesday 9:00
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Feature Showcases */}
-        <div className="mt-32 space-y-32">
-          {/* Content Creation Showcase */}
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="order-2 md:order-1 relative">
-              <img 
-                src="https://picsum.photos/seed/content-creation-ai/800/600" 
-                alt="AI Content Creation" 
-                className="rounded-3xl shadow-lg object-cover w-full aspect-[4/3]"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute -bottom-6 -right-6 bg-surface p-4 rounded-2xl shadow-xl border border-line flex items-center gap-4">
-                <div className="w-12 h-12 bg-accent-soft rounded-full flex items-center justify-center">
-                  <PenTool className="w-6 h-6 text-accent" />
-                </div>
-                <div>
-                  <div className="text-sm font-bold">Multimodal AI</div>
-                  <div className="text-xs text-ink-3">Text, Images & Video</div>
-                </div>
+        
+
+        <section id="features" className="max-w-6xl mx-auto px-5 py-20 scroll-mt-20">
+          <Reveal>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-4">Features</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight">Every studio, in one place.</h2>
+          </Reveal>
+          <div className="mt-10 grid md:grid-cols-3 gap-5">
+            {features.map((feature, index) => (
+              <Reveal key={feature.title} delay={index * 60} className="h-full">
+                <article className="h-full overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
+                  <div className="h-40 bg-sunk border-b border-line overflow-hidden">
+                    <FeatureSample sample={feature.sample} />
+                  </div>
+                  <div className="p-5">
+                    <h3 className="text-lg font-semibold">{feature.title}</h3>
+                    <p className="mt-2 text-sm text-ink-3 leading-relaxed">{feature.body}</p>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section id="workflow" className="border-y border-line  bg-black scroll-mt-20">
+          <div className="max-w-6xl mx-auto px-5 py-20">
+            <h2 className="text-3xl font-semibold tracking-tight text-white">Workflow</h2>
+            <div className="mt-10 grid md:grid-cols-3 gap-10">
+              {steps.map((step, index) => (
+                <Reveal key={step.n} delay={index * 80}>
+                  <div className="text-xs font-semibold text-accent-ink text-white">{step.n}</div>
+                  <h3 className="mt-2 text-xl font-semibold text-white">{step.title}</h3>
+                  <p className="mt-2 text-sm text-ink-3 leading-relaxed text-white">{step.body}</p>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="connectors" className="pb-24 scroll-mt-20 mt-16" aria-label="Connectors">
+          <div className="max-w-6xl mx-auto px-5 mb-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-4">Connectors</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight">Apps you can connect.</h2>
+            <p className="mt-2 text-sm text-ink-3 max-w-xl">
+              Posts, ads, messages, articles, and products can go out to those apps after you approve them.
+            </p>
+          </div>
+          {reduceMotion ? (
+            <div className="max-w-6xl mx-auto px-5 flex flex-wrap gap-4">
+              {connectors.map((connector) => (
+                <ConnectorCard key={connector.name} {...connector} />
+              ))}
+            </div>
+          ) : (
+            <div className="relative overflow-hidden">
+              <div className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-20 bg-gradient-to-r from-canvas to-transparent z-10" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-20 bg-gradient-to-l from-canvas to-transparent z-10" />
+              <div className="connector-marquee flex w-max">
+                {[0, 1].map((copy) => (
+                  <div key={copy} className="flex gap-4 pr-4" aria-hidden={copy === 1}>
+                    {connectors.map((connector) => (
+                      <ConnectorCard key={`${connector.name}-${copy}`} {...connector} />
+                    ))}
+                  </div>
+                ))}
               </div>
             </div>
-            <div className="order-1 md:order-2 space-y-6">
-              <h2 className="text-4xl font-semibold tracking-tight">Create at the speed of thought.</h2>
-              <p className="text-lg text-ink-3 leading-relaxed">
-                Stop staring at a blank page. WotSocial uses advanced AI to generate high-quality text, stunning images, and cinematic videos that perfectly match your brand's unique voice and aesthetic.
-              </p>
-              <ul className="space-y-3">
-                <li className="flex items-center gap-3 text-ink-2">
-                  <div className="w-6 h-6 rounded-full bg-ok-soft flex items-center justify-center text-ok">✓</div>
-                  Humanized, relatable copywriting
-                </li>
-                <li className="flex items-center gap-3 text-ink-2">
-                  <div className="w-6 h-6 rounded-full bg-ok-soft flex items-center justify-center text-ok">✓</div>
-                  Custom image generation
-                </li>
-                <li className="flex items-center gap-3 text-ink-2">
-                  <div className="w-6 h-6 rounded-full bg-ok-soft flex items-center justify-center text-ok">✓</div>
-                  Built-in content editor for full control
-                </li>
-              </ul>
-            </div>
-          </div>
+          )}
 
-          {/* Analytics Showcase */}
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="space-y-6">
-              <h2 className="text-4xl font-semibold tracking-tight">Visualize your growth.</h2>
-              <p className="text-lg text-ink-3 leading-relaxed">
-                Don't just post into the void. Track your engagement, analyze what works, and let our AI provide actionable insights to continuously improve your social media strategy.
-              </p>
-              <ul className="space-y-3">
-                <li className="flex items-center gap-3 text-ink-2">
-                  <div className="w-6 h-6 rounded-full bg-accent-soft flex items-center justify-center text-accent">✓</div>
-                  Real-time performance tracking
-                </li>
-                <li className="flex items-center gap-3 text-ink-2">
-                  <div className="w-6 h-6 rounded-full bg-accent-soft flex items-center justify-center text-accent">✓</div>
-                  AI-powered engagement insights
-                </li>
-                <li className="flex items-center gap-3 text-ink-2">
-                  <div className="w-6 h-6 rounded-full bg-accent-soft flex items-center justify-center text-accent">✓</div>
-                  Trend analysis and suggestions
-                </li>
-              </ul>
+          <div id="agents" className="max-w-6xl mx-auto px-5 mt-16 scroll-mt-20">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-ink-4">
+              <Sparkles className="w-3.5 h-3.5" /> Agents
             </div>
-            <div className="relative">
-              <img 
-                src="https://picsum.photos/seed/analytics-dashboard/800/600" 
-                alt="Analytics Dashboard" 
-                className="rounded-3xl shadow-lg object-cover w-full aspect-[4/3]"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute -top-6 -left-6 bg-surface p-4 rounded-2xl shadow-xl border border-line flex items-center gap-4">
-                <div className="w-12 h-12 bg-accent-soft rounded-full flex items-center justify-center">
-                  <TrendingUp className="w-6 h-6 text-accent" />
-                </div>
-                <div>
-                  <div className="text-sm font-bold">+124% Growth</div>
-                  <div className="text-xs text-ink-3">This month</div>
-                </div>
-              </div>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight">A small team, already briefed.</h2>
+            <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {agents.map((agent, index) => (
+                <Reveal key={agent.name} delay={index * 70} className="h-full">
+                  <article className="h-full rounded-3xl border border-line bg-surface p-5">
+                    <div className="flex items-center gap-2 text-sm font-semibold">
+                      <Check className="w-4 h-4 text-ok" /> {agent.name}
+                    </div>
+                    <p className="mt-3 text-sm text-ink-3 leading-relaxed">{agent.result}</p>
+                  </article>
+                </Reveal>
+              ))}
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Features Grid */}
-        <div className="mt-32">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-semibold tracking-tight">Everything you need to scale.</h2>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <div className="bg-surface p-8 rounded-2xl border border-ink/5 shadow-sm">
-            <div className="w-12 h-12 bg-sunk rounded-xl flex items-center justify-center mb-6">
-              <LayoutDashboard className="w-6 h-6 text-ink-2" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">Brand Understanding</h3>
-            <p className="text-sm text-ink-3 leading-relaxed">
-              Upload your guidelines or link your website. We extract your exact tone, personality, and colors to ensure every post is perfectly aligned.
-            </p>
-          </div>
-          <div className="bg-surface p-8 rounded-2xl border border-ink/5 shadow-sm">
-            <div className="w-12 h-12 bg-sunk rounded-xl flex items-center justify-center mb-6">
-              <TrendingUp className="w-6 h-6 text-accent" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">Real-time Trends</h3>
-            <p className="text-sm text-ink-3 leading-relaxed">
-              WotSocial tracks Google Search trends in your industry. Instantly generate grounded, timely content that joins the global conversation.
-            </p>
-          </div>
-          <div className="bg-surface p-8 rounded-2xl border border-ink/5 shadow-sm">
-            <div className="w-12 h-12 bg-sunk rounded-xl flex items-center justify-center mb-6">
-              <Edit3 className="w-6 h-6 text-ok" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">Full Creative Control</h3>
-            <p className="text-sm text-ink-3 leading-relaxed">
-              Refine AI-generated posts with our built-in editor. Tweak the copy, hashtags, or media before it goes live to ensure your unique voice shines.
-            </p>
-          </div>
-          <div className="bg-surface p-8 rounded-2xl border border-ink/5 shadow-sm">
-            <div className="w-12 h-12 bg-sunk rounded-xl flex items-center justify-center mb-6">
-              <Clock className="w-6 h-6 text-accent" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">Granular Scheduling</h3>
-            <p className="text-sm text-ink-3 leading-relaxed">
-              Set your exact posting frequency—per day, week, or month. WotSocial suggests or auto-posts content based on your specific needs.
-            </p>
-          </div>
-          <div className="bg-surface p-8 rounded-2xl border border-ink/5 shadow-sm">
-            <div className="w-12 h-12 bg-sunk rounded-xl flex items-center justify-center mb-6">
-              <PenTool className="w-6 h-6 text-ink-2" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">Multimodal Assets</h3>
-            <p className="text-sm text-ink-3 leading-relaxed">
-              Generate high-quality images and cinematic videos alongside your text posts for a complete, professional social media presence.
-            </p>
-          </div>
-          <div className="bg-surface p-8 rounded-2xl border border-ink/5 shadow-sm">
-            <div className="w-12 h-12 bg-sunk rounded-xl flex items-center justify-center mb-6">
-              <Calendar className="w-6 h-6 text-ink-2" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">Content Calendar</h3>
-            <p className="text-sm text-ink-3 leading-relaxed">
-              Manage all your upcoming content in one place. Approve suggestions or reschedule posts with a single click.
-            </p>
-          </div>
-          </div>
-        </div>
       </main>
+
+      
+
+      <footer className="bg-black text-white rounded-t-3xl">
+        <div className="max-w-6xl mx-auto px-5 py-14 grid gap-10 md:grid-cols-[1.1fr_0.7fr_1.4fr]">
+          <div className="space-y-3">
+            <a href="#top" className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
+                <span className="text-black font-bold text-lg">W</span>
+              </div>
+              <span className="font-bold text-lg tracking-tight text-white">WotSocial</span>
+            </a>
+            <p className="text-sm text-white/60 leading-relaxed max-w-xs">
+              Automate your social media marketing with AI.
+            </p>
+          </div>
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-white/40">Product</div>
+            <div className="mt-4 flex flex-col gap-2 text-sm">
+              <a href="#features" className="text-white/70 hover:text-white">Features</a>
+              <a href="#workflow" className="text-white/70 hover:text-white">Workflow</a>
+              <a href="#connectors" className="text-white/70 hover:text-white">Connectors</a>
+              <Link to="/login" className="text-white/70 hover:text-white">Get started</Link>
+            </div>
+          </div>
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-white/40">Connectors</div>
+            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/70">
+              {connectors.map((connector) => (
+                <li key={connector.name}>{connector.name}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-white/10">
+          <div className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/40">
+            © 2026 WotSocial
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

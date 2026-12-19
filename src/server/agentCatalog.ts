@@ -102,7 +102,7 @@ export const BUILTIN_AGENTS: AgentDefinition[] = [
       'Reads the website and any guidelines you provide, and returns the value proposition, key offerings, voice, personality and a suggested palette. Everything downstream builds on this.',
     icon: 'Layers',
     provider: 'gemini',
-    model: 'gemini-3-flash',
+    model: 'gemini-3-flash-preview',
     temperature: 0.6,
     systemPrompt:
       'You are a Senior Brand Strategist & Site Analysis AI Agent. Analyze brand information, website content, and mission statement to extract the core brand DNA, value proposition, voice, personality, visual tone, and color palette.',
@@ -139,7 +139,7 @@ Extract the brand's positioning and identity.`,
       'Researches the main competitors in your category, reads how they position and what they publish, and recommends where your brand can credibly stand apart.',
     icon: 'Target',
     provider: 'gemini',
-    model: 'gemini-3-flash',
+    model: 'gemini-3-flash-preview',
     temperature: 0.6,
     systemPrompt:
       'You are a Competitive Intelligence & Market Research AI Agent. Conduct market analysis on top competitors in the specified industry, evaluate competitor content strategies, identify market gaps, and recommend strong brand differentiation.',
@@ -174,7 +174,7 @@ Identify the leading competitors, how they position themselves, and where the ga
       'Turns the brand and market picture into concrete audience segments — who they are, what actually frustrates them, and what makes them act.',
     icon: 'Users',
     provider: 'gemini',
-    model: 'gemini-3-flash',
+    model: 'gemini-3-flash-preview',
     temperature: 0.7,
     systemPrompt:
       'You are a Customer Psychology & Audience Profiling AI Agent. Build detailed Ideal Customer Profiles (ICPs), audience demographics, core pain points, emotional desires, and key content triggers for social media.',
@@ -211,7 +211,7 @@ Build the ideal customer profile, their pain points and what triggers them to ac
       'Synthesises everything above into the plan the content agents work from: pillars, campaign concepts, hashtag strategy and CTA frameworks.',
     icon: 'Compass',
     provider: 'gemini',
-    model: 'gemini-3-pro',
+    model: 'gemini-3-flash-preview',
     temperature: 0.7,
     systemPrompt:
       'You are a Chief Social Media Strategist AI Agent. Synthesize site analysis, competitor opportunities, and audience pain points into actionable content pillars, campaign concepts, hashtag strategy, and call-to-action frameworks.',
@@ -252,7 +252,7 @@ Produce the content pillars and campaign concepts the team will execute against.
       'Writes each post in the native voice of every platform at once, with hashtags, a call to action and a visual prompt the image generator can use directly.',
     icon: 'PenTool',
     provider: 'gemini',
-    model: 'gemini-3-flash',
+    model: 'gemini-3-flash-preview',
     temperature: 0.8,
     systemPrompt:
       'You are a Master Copywriter & Content Creator AI Agent. Using the established marketing strategy, content pillars, and audience insights, write ready-to-publish post packages for multiple platforms along with visual prompts for AI image/video generation.',
@@ -299,7 +299,7 @@ Instructions:
       'Produces a complete paid package: Meta primary text, headline and CTA with targeting suggestions, plus 15 Google headlines and 4 descriptions inside the exact character limits.',
     icon: 'Megaphone',
     provider: 'gemini',
-    model: 'gemini-3-flash',
+    model: 'gemini-3-flash-preview',
     temperature: 0.75,
     systemPrompt:
       'You are an elite Direct-Response Ad Copywriter & PPC Specialist. You create high-converting Meta Ads (Facebook & Instagram) using AIDA/PAS frameworks and Google Search Responsive Search Ads adhering strictly to character limits.',
@@ -352,7 +352,7 @@ CRITICAL RULES:
       'Given a poster template and your brand guidelines, writes the headline, subhead and body for each poster along with a precise art-direction prompt in your palette and type style. Built for batches.',
     icon: 'Image',
     provider: 'gemini',
-    model: 'gemini-3-flash',
+    model: 'gemini-3-flash-preview',
     temperature: 0.85,
     systemPrompt:
       'You are an Art Director and Poster Copywriter. You design social posters that hold a single idea, respect brand guidelines exactly, and read clearly at thumbnail size. You never write more words than the layout can hold, and your art direction is specific enough for an image model to execute without guessing.',
@@ -452,7 +452,7 @@ Requirements:
       'Reads products from a connected Shopify store and writes promo copy and poster art direction for each one — benefit-led, with the price and offer handled properly.',
     icon: 'ShoppingBag',
     provider: 'gemini',
-    model: 'gemini-3-flash',
+    model: 'gemini-3-flash-preview',
     temperature: 0.8,
     systemPrompt:
       'You are a retail copywriter who sells products by making the benefit obvious in one line. You write about what the product does for the buyer, never a spec list. You handle price and offers honestly and never invent claims, discounts or reviews that were not given to you.',
@@ -501,7 +501,7 @@ Rules:
       'Takes an article, a video transcript or a long post and cuts it into threads, carousels, short captions and hooks without losing the original argument.',
     icon: 'Recycle',
     provider: 'gemini',
-    model: 'gemini-3-flash',
+    model: 'gemini-3-flash-preview',
     temperature: 0.75,
     systemPrompt:
       'You are a content repurposing specialist. You find the strongest ideas inside a longer piece and rebuild them natively for each format. You never simply truncate the original, and you never invent facts that were not in the source.',

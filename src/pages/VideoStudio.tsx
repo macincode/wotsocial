@@ -38,7 +38,7 @@ export function VideoStudio() {
 ]`);
 
   const [videoStyle, setVideoStyle] = useState('cinematic');
-  const [engineModel, setEngineModel] = useState<'veo' | 'seedance' | 'openart'>('veo');
+  const [engineModel, setEngineModel] = useState<'veo' | 'seedance' | 'openart'>('seedance');
   const [aspectRatio, setAspectRatio] = useState('16:9');
   const [resolution, setResolution] = useState('1080p');
 
@@ -81,9 +81,18 @@ export function VideoStudio() {
       return;
     }
 
-    // Check API Key
-    if (!localStorage.getItem('gemini_api_key') && !localStorage.getItem('seedance_api_key') && !localStorage.getItem('openart_api_key')) {
-      alert("Please configure your API keys in the Integrations page first.");
+    if (engineModel === 'veo') {
+      alert('Choose SeeDance AI Hyper-Real Video. Clips are generated with your Seedance key.');
+      return;
+    }
+
+    if (engineModel === 'seedance' && !localStorage.getItem('seedance_api_key')) {
+      alert('Add your Seedance API key in Integrations, then choose SeeDance AI Hyper-Real Video.');
+      navigate('/integrations');
+      return;
+    }
+    if (engineModel === 'openart' && !localStorage.getItem('openart_api_key')) {
+      alert('Please configure your OpenArt API key in the Integrations page first.');
       navigate('/integrations');
       return;
     }
@@ -101,9 +110,7 @@ export function VideoStudio() {
         const url = await generateOpenArtVideo({ prompt: fullStylePrompt, aspectRatio });
         setGeneratedVideoUrl(url);
       } else {
-        // Veo / Gemini Video Fallback
-        const url = await generateSeedanceVideo({ prompt: fullStylePrompt, aspectRatio, resolution });
-        setGeneratedVideoUrl(url);
+        throw new Error('Choose SeeDance AI Hyper-Real Video. Clips are generated with your Seedance key.');
       }
 
       alert("AI Video generated successfully!");

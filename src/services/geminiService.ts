@@ -85,7 +85,7 @@ export const planCalendar = async (days: number, brand: any) => {
   Format: [{"day": 1, "topic": "...", "content": "...", "mediaType": "image|video|none", "platform": "linkedin|twitter|instagram|facebook"}]`;
 
   const response = await ai.models.generateContent({
-    model: 'gemini-3.1-pro-preview',
+    model: 'gemini-3-flash-preview',
     contents: prompt
   });
 
@@ -160,7 +160,7 @@ export const generateContent = async (params: {
     NO TEXT OVERLAYS. NO PLACEHOLDERS.`;
     
     const imageResponse = await ai.models.generateContent({
-      model: modelName || 'gemini-3-pro-image-preview',
+      model: modelName || 'gemini-3-pro-image',
       contents: { parts: [{ text: imagePrompt }] },
       config: {
         imageConfig: { 
@@ -355,7 +355,7 @@ export const generatePosterImage = async (params: {
 
   const ai = new GoogleGenAI({ apiKey });
   const response = await ai.models.generateContent({
-    model: params.model || 'gemini-3-pro-image-preview',
+    model: params.model || 'gemini-3-pro-image',
     contents: {
       parts: [{
         text: `${params.prompt}\n\nCRITICAL: Render no text, letters, words or numbers anywhere in the image. Leave clear negative space where a headline will be overlaid.`

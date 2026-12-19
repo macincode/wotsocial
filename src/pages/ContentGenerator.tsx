@@ -125,7 +125,7 @@ export function ContentGenerator() {
 
   useEffect(() => {
     if (mediaType === 'image') {
-      setSelectedModel('gemini-3.1-flash-image-preview');
+      setSelectedModel('gemini-3.1-flash-image');
     } else if (mediaType === 'video') {
       setSelectedModel('veo-3.1-fast-generate-preview');
     }
@@ -1062,8 +1062,8 @@ export function ContentGenerator() {
                   >
                     {mediaType === 'image' ? (
                       <>
-                        <option value="gemini-3-pro-image-preview">Gemini 3 Pro Image</option>
-                        <option value="gemini-3.1-flash-image-preview">Gemini 3.1 Flash Image</option>
+                        <option value="gemini-3-pro-image">Gemini 3 Pro Image</option>
+                        <option value="gemini-3.1-flash-image">Gemini 3.1 Flash Image</option>
                         <option value="gemini-2.5-flash-image">Gemini 2.5 Flash Image</option>
                         <option value="openart-image">OpenArt Image AI</option>
                       </>

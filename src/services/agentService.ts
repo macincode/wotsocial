@@ -2,7 +2,7 @@ import { generatePaidAdCampaign, PaidAdCampaignPackage } from "./adService";
 import { runAgent } from "./agentRuntime";
 
 export type AIProvider = 'gemini' | 'claude';
-export type AIModel = 'gemini-3-flash' | 'gemini-3.1-pro' | 'claude-3-5-sonnet' | 'claude-3-opus';
+export type AIModel = 'gemini-3-flash-preview' | 'gemini-3.1-pro' | 'claude-3-5-sonnet' | 'claude-3-opus';
 
 export interface SiteAnalysisResult {
   valueProposition: string;
@@ -204,7 +204,7 @@ export const runEndToEndAgentPipeline = async (params: {
   const competitorAnalysis = await runCompetitorAnalysisAgent({
     brandName: params.brandName,
     industry: params.industry || siteAnalysis.visualIdentitySummary || 'General',
-    category: params.category || siteAnalysis.keyOfferings[0] || 'Business',
+    category: params.category || siteAnalysis.keyOfferings?.[0] || 'Business',
     valueProp: siteAnalysis.valueProposition,
     provider: params.provider,
     model: params.model
@@ -217,7 +217,7 @@ export const runEndToEndAgentPipeline = async (params: {
     brandName: params.brandName,
     industry: params.industry || 'General',
     valueProp: siteAnalysis.valueProposition,
-    keyOfferings: siteAnalysis.keyOfferings,
+    keyOfferings: siteAnalysis.keyOfferings || [],
     provider: params.provider,
     model: params.model
   });
@@ -253,7 +253,7 @@ export const runEndToEndAgentPipeline = async (params: {
   try {
     onProgress?.('Paid Ad Specialist Agent', 'running');
     adCampaign = await generatePaidAdCampaign({
-      productOrOffer: siteAnalysis.keyOfferings[0] || siteAnalysis.valueProposition,
+      productOrOffer: siteAnalysis.keyOfferings?.[0] || siteAnalysis.valueProposition,
       brand: { name: params.brandName, industry: params.industry, brandTone: siteAnalysis.brandVoice },
       targetObjective: 'Conversions',
       destinationUrl: params.websiteUrl || 'https://example.com',

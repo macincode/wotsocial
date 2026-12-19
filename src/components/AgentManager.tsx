@@ -27,7 +27,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 const MODEL_OPTIONS: Record<string, string[]> = {
-  gemini: ['gemini-3-flash', 'gemini-3-flash-preview', 'gemini-3-pro', 'gemini-3.1-pro-preview'],
+  gemini: ['gemini-3-flash-preview', 'gemini-3.1-pro-preview'],
   claude: ['claude-sonnet-4-5', 'claude-opus-4-5', 'claude-haiku-4-5']
 };
 
@@ -37,7 +37,7 @@ const emptyDraft = (): Partial<Agent> => ({
   description: '',
   icon: 'Bot',
   provider: 'gemini',
-  model: 'gemini-3-flash',
+  model: 'gemini-3-flash-preview',
   temperature: 0.7,
   systemPrompt: '',
   userPromptTemplate: '',
