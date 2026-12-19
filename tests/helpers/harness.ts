@@ -227,6 +227,91 @@ const createGraphStub = (calls: GraphCall[]): Express => {
   app.put('/__stub/youtube-upload', express.raw({ type: '*/*', limit: '50mb' }), (_req, res) =>
     res.json({ id: 'yt_video_1', snippet: { title: 'Stub' } }));
 
+  /* ---- fal (Seedance) ------------------------------------------- */
+  // Polls progress: queued on the first look, rendering on the second,
+  // complete after that, so the tests exercise a real waiting job rather
+  // than a provider that answers instantly.
+  const falPolls = new Map<string, number>();
+
+  app.post('/bytedance/seedance-2.5/us/text-to-video', (req, res) => {
+    if (!String(req.headers.authorization || '').startsWith('Key ')) {
+      return res.status(401).json({ detail: 'Unauthorized' });
+    }
+    if (String(req.body?.prompt || '').includes('REJECT')) {
+      return res.status(422).json({ detail: [{ msg: 'prompt violates the content policy' }] });
+    }
+    const id = `fal_${Math.random().toString(36).slice(2, 10)}`;
+    const base = process.env.FAL_BASE_URL || '';
+    res.json({
+      request_id: id,
+      status_url: `${base}/bytedance/seedance-2.5/requests/${id}/status`,
+      response_url: `${base}/bytedance/seedance-2.5/requests/${id}`
+    });
+  });
+
+  app.get('/bytedance/seedance-2.5/requests/:id/status', (req, res) => {
+    const seen = (falPolls.get(req.params.id) || 0) + 1;
+    falPolls.set(req.params.id, seen);
+    if (req.params.id.includes('doomed')) return res.json({ status: 'ERROR', error: 'the renderer crashed' });
+    if (seen === 1) return res.json({ status: 'IN_QUEUE' });
+    if (seen === 2) return res.json({ status: 'IN_PROGRESS' });
+    res.json({ status: 'COMPLETED' });
+  });
+
+  app.get('/bytedance/seedance-2.5/requests/:id', (req, res) => {
+    if (req.params.id.includes('empty')) return res.json({ seed: 1 });
+    res.json({
+      video: { url: `${process.env.FAL_BASE_URL || ''}/__stub/video.mp4` },
+      seed: 42
+    });
+  });
+
+  /* ---- HeyGen ---------------------------------------------------- */
+  const heygenPolls = new Map<string, number>();
+
+  app.get('/v2/user/remaining_quota', (req, res) => {
+    if (String(req.headers['x-api-key'] || '').includes('BAD')) {
+      return res.status(401).json({ message: 'Invalid API key' });
+    }
+    res.json({ data: { remaining_quota: 1800 } });
+  });
+
+  app.post('/v3/video-agents', (req, res) => {
+    if (String(req.headers['x-api-key'] || '').includes('BAD')) {
+      return res.status(401).json({ message: 'Invalid API key' });
+    }
+    const suffix = String(req.body?.prompt || '').includes('ASKS') ? '_asks'
+      : String(req.body?.prompt || '').includes('BREAKS') ? '_breaks' : '';
+    res.json({ data: { session_id: `hg_session${suffix}_${Math.random().toString(36).slice(2, 8)}` } });
+  });
+
+  app.get('/v3/video-agents/:id', (req, res) => {
+    if (req.params.id.includes('_asks')) {
+      return res.json({ data: { status: 'waiting_for_input' } });
+    }
+    if (req.params.id.includes('_breaks')) {
+      return res.json({ data: { status: 'failed', failure_message: 'the agent could not write a script' } });
+    }
+    const seen = (heygenPolls.get(req.params.id) || 0) + 1;
+    heygenPolls.set(req.params.id, seen);
+    // No video id until the agent has finished writing.
+    if (seen === 1) return res.json({ data: { status: 'thinking', video_id: null } });
+    res.json({ data: { status: 'generating', video_id: `hg_video_${req.params.id}` } });
+  });
+
+  app.get('/v3/videos/:id', (req, res) => {
+    const seen = (heygenPolls.get(`video:${req.params.id}`) || 0) + 1;
+    heygenPolls.set(`video:${req.params.id}`, seen);
+    if (seen === 1) return res.json({ data: { status: 'processing' } });
+    res.json({
+      data: {
+        status: 'completed',
+        video_url: `${process.env.HEYGEN_BASE_URL || ''}/__stub/video.mp4`,
+        duration: 12
+      }
+    });
+  });
+
   /* ---- A hosted video the platforms can fetch ------------------- */
   app.get('/__stub/video.mp4', (_req, res) => {
     res.setHeader('content-type', 'video/mp4');
@@ -258,6 +343,8 @@ export const startHarness = async (): Promise<Harness> => {
   process.env.GOOGLE_OAUTH_BASE_URL = graphUrl;
   process.env.TIKTOK_BASE_URL = graphUrl;
   process.env.YOUTUBE_BASE_URL = graphUrl;
+  process.env.FAL_BASE_URL = graphUrl;
+  process.env.HEYGEN_BASE_URL = graphUrl;
   process.env.GOOGLE_ADS_DEVELOPER_TOKEN = 'test-developer-token';
   process.env.GOOGLE_CLIENT_ID = 'test-client-id';
   process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';

@@ -30,6 +30,7 @@ import { InstagramStudio } from './pages/InstagramStudio';
 import { WhatsAppStudio } from './pages/WhatsAppStudio';
 import { MCPConnectorStudio } from './pages/MCPConnectorStudio';
 import { LeadManagementStudio } from './pages/LeadManagementStudio';
+import { Governance } from './pages/Governance';
 import { Login } from './pages/Login';
 
 export default function App() {
@@ -67,6 +68,7 @@ export default function App() {
             <Route path="/generate" element={<ContentGenerator />} />
             <Route path="/schedule" element={<Scheduler />} />
             <Route path="/analytics" element={<Analytics />} />
+            <Route path="/governance" element={<Governance />} />
             <Route path="/integrations" element={<Integrations />} />
           </Route>
         </Routes>

@@ -25,8 +25,6 @@ export function Profile() {
   // Key Status
   const [hasGemini, setHasGemini] = useState(false);
   const [hasClaude, setHasClaude] = useState(false);
-  const [hasOpenArt, setHasOpenArt] = useState(false);
-  const [hasSeeDance, setHasSeeDance] = useState(false);
 
   useEffect(() => {
     const u = auth.currentUser;
@@ -48,8 +46,6 @@ export function Profile() {
 
         setHasGemini(!!localStorage.getItem('gemini_api_key'));
         setHasClaude(!!localStorage.getItem('claude_api_key'));
-        setHasOpenArt(!!localStorage.getItem('openart_api_key'));
-        setHasSeeDance(!!localStorage.getItem('seedance_api_key'));
       } catch (err) {
         console.error("Error loading profile stats:", err);
       } finally {
@@ -237,16 +233,9 @@ export function Profile() {
               </div>
 
               <div className="flex items-center justify-between p-3 bg-sunk rounded-xl border border-line">
-                <span className="font-semibold text-ink-2">SeeDance Video Engine</span>
-                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${hasSeeDance ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn'}`}>
-                  {hasSeeDance ? 'Connected' : 'Optional'}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between p-3 bg-sunk rounded-xl border border-line">
-                <span className="font-semibold text-ink-2">OpenArt Image Engine</span>
-                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${hasOpenArt ? 'bg-ok-soft text-ok' : 'bg-warn-soft text-warn'}`}>
-                  {hasOpenArt ? 'Connected' : 'Optional'}
+                <span className="font-semibold text-ink-2">Video engines</span>
+                <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-sunk text-ink-3 border border-line">
+                  Per brand
                 </span>
               </div>
             </div>
