@@ -65,9 +65,6 @@ export function VideoStudio() {
   const [providers, setProviders] = useState<VideoProviderInfo[]>([]);
   const [jobs, setJobs] = useState<VideoJob[]>([]);
 
-  const [videoStyle, setVideoStyle] = useState('cinematic');
-  const [engineModel, setEngineModel] = useState<'veo' | 'seedance' | 'openart'>('seedance');
-
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -81,7 +78,6 @@ export function VideoStudio() {
   const [providerId, setProviderId] = useState<VideoProviderId>('seedance');
   const [prompt, setPrompt] = useState('');
   const [style, setStyle] = useState('cinematic');
-
   const [aspectRatio, setAspectRatio] = useState('16:9');
   const [resolution, setResolution] = useState('720p');
   const [durationSeconds, setDurationSeconds] = useState(5);
@@ -98,22 +94,6 @@ export function VideoStudio() {
     () => providers.find(p => p.id === providerId) || null,
     [providers, providerId]
   );
-
-
-    if (engineModel === 'veo') {
-      alert('Choose SeeDance AI Hyper-Real Video. Clips are generated with your Seedance key.');
-      return;
-    }
-
-    if (engineModel === 'seedance' && !localStorage.getItem('seedance_api_key')) {
-      alert('Add your Seedance API key in Integrations, then choose SeeDance AI Hyper-Real Video.');
-      navigate('/integrations');
-      return;
-    }
-    if (engineModel === 'openart' && !localStorage.getItem('openart_api_key')) {
-      alert('Please configure your OpenArt API key in the Integrations page first.');
-      navigate('/integrations');
-      return;
 
   /* ---------------------------------------------------------------- */
   /* Loading                                                           */
@@ -133,7 +113,6 @@ export function VideoStudio() {
       if (connected) setProviderId(prev => (p.providers.find(x => x.id === prev)?.connected ? prev : connected.id));
     } catch (err) {
       setError(describeError(err));
-
     }
   }, []);
 
@@ -193,24 +172,6 @@ export function VideoStudio() {
     setStarting(true);
     setActiveJob(null);
     try {
-
-      const fullStylePrompt = `Style: ${videoStyle}. ${brand ? `Brand Tone: ${brand.brandTone || 'Professional'}. ` : ''}${finalPrompt}`;
-
-      if (engineModel === 'seedance') {
-        const url = await generateSeedanceVideo({ prompt: fullStylePrompt, aspectRatio, resolution });
-        setGeneratedVideoUrl(url);
-      } else if (engineModel === 'openart') {
-        const url = await generateOpenArtVideo({ prompt: fullStylePrompt, aspectRatio });
-        setGeneratedVideoUrl(url);
-      } else {
-        throw new Error('Choose SeeDance AI Hyper-Real Video. Clips are generated with your Seedance key.');
-      }
-
-      alert("AI Video generated successfully!");
-    } catch (err: any) {
-      console.error("Video generation failed:", err);
-      alert(`Video generation error: ${err?.message || String(err)}`);
-
       const res = await videoGenApi.generate({
         brandId: brand.id,
         provider: provider.id,
@@ -235,7 +196,6 @@ export function VideoStudio() {
       await loadForBrand(brand.id);
     } catch (err) {
       report('error', describeError(err));
-
     } finally {
       setStarting(false);
     }
