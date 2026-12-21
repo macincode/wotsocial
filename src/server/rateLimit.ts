@@ -32,8 +32,8 @@ setInterval(sweep, 60_000).unref();
 export interface RateLimitOptions {
   /** Window length in milliseconds. */
   windowMs: number;
-  /** Requests permitted per window. */
-  max: number;
+  /** Requests permitted per window (or getter evaluated at request time). */
+  max: number | (() => number);
   /** Distinguishes one limiter's counters from another's. */
   name: string;
   /** What to count against; defaults to the user, falling back to the IP. */
@@ -58,11 +58,13 @@ const clientKey = (req: Request): string => {
  * memory proportional to request volume for a guarantee nothing depends on.
  */
 export const rateLimit = (options: RateLimitOptions): RequestHandler => {
-  const { windowMs, max, name, keyBy = clientKey, skip, message } = options;
+  const { windowMs, max: maxOption, name, keyBy = clientKey, skip, message } = options;
 
   return (req: Request, res: Response, next: NextFunction) => {
     if (process.env.RATE_LIMIT_DISABLED === 'true') return next();
     if (skip?.(req)) return next();
+
+    const max = typeof maxOption === 'function' ? maxOption() : maxOption;
 
     const key = `${name}:${keyBy(req)}`;
     const now = Date.now();
@@ -113,7 +115,7 @@ export const rateLimit = (options: RateLimitOptions): RequestHandler => {
 export const loginLimiter = rateLimit({
   name: 'login',
   windowMs: 15 * 60_000,
-  max: Number(process.env.RATE_LIMIT_LOGIN || 30),
+  max: () => Number(process.env.RATE_LIMIT_LOGIN || 30),
   keyBy: req => `ip:${(req.header('x-forwarded-for') || '').split(',')[0].trim() || req.socket.remoteAddress}`,
   message: 'Too many sign-in attempts from this address. Try again shortly.'
 });
@@ -122,10 +124,23 @@ export const loginLimiter = rateLimit({
 export const apiLimiter = rateLimit({
   name: 'api',
   windowMs: 60_000,
-  max: Number(process.env.RATE_LIMIT_API || 300),
+  max: () => Number(process.env.RATE_LIMIT_API || 300),
   // Webhooks are called by Meta at a rate we do not control, and the cron is
   // called by the platform scheduler; throttling either breaks delivery.
-  skip: req => req.path.startsWith('/webhooks') || req.path === '/cron'
+  // Notification GET reads have their own dedicated ceiling so background
+  // bell polls do not fail when other endpoints are busy.
+  skip: req =>
+    req.path.startsWith('/webhooks') ||
+    req.path === '/cron' ||
+    (req.method === 'GET' && req.path.startsWith('/notifications'))
+});
+
+/** Dedicated generous ceiling for notification inbox polling and filtering. */
+export const notificationReadLimiter = rateLimit({
+  name: 'notifications',
+  windowMs: 60_000,
+  max: () => Number(process.env.RATE_LIMIT_NOTIFICATIONS || 600),
+  skip: req => req.method !== 'GET'
 });
 
 /**
@@ -137,7 +152,7 @@ export const apiLimiter = rateLimit({
 export const costlyLimiter = rateLimit({
   name: 'costly',
   windowMs: 60_000,
-  max: Number(process.env.RATE_LIMIT_COSTLY || 30),
+  max: () => Number(process.env.RATE_LIMIT_COSTLY || 30),
   message: 'That is a lot of requests for an operation that costs money. Slow down and try again shortly.'
 });
 
@@ -145,7 +160,7 @@ export const costlyLimiter = rateLimit({
 export const uploadLimiter = rateLimit({
   name: 'upload',
   windowMs: 60_000,
-  max: Number(process.env.RATE_LIMIT_UPLOAD || 60)
+  max: () => Number(process.env.RATE_LIMIT_UPLOAD || 60)
 });
 
 /** Clears all counters. Used between tests. */

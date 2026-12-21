@@ -140,6 +140,14 @@ describe('rate limiting', () => {
     expect(res.headers.get('RateLimit-Policy')).toContain('scope=instance');
   });
 
+  it('gives notification reads a separate generous limiter', async () => {
+    const res = await fetch(`${h.baseUrl}/api/notifications`, {
+      headers: { Authorization: `Bearer ${user.token}` }
+    });
+    expect(res.status).toBe(200);
+    expect(Number(res.headers.get('RateLimit-Limit'))).toBe(600);
+  });
+
   it('blocks sign-in flooding from one address', async () => {
     let blocked = 0;
     for (let i = 0; i < 40; i++) {

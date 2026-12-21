@@ -1,9 +1,10 @@
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { auth } from '../auth';
-import { LogOut, LayoutDashboard, Settings, PenTool, Calendar, BarChart3, Menu, X, ChevronLeft, ChevronRight, Briefcase, User, Plug, Bot, Layers, Bookmark, Film, Folder, Megaphone, Instagram, MessageSquare, Cpu, UserCheck, Image, FileText, ShieldCheck } from 'lucide-react';
+import { LogOut, LayoutDashboard, Settings, PenTool, Calendar, BarChart3, Menu, X, ChevronLeft, ChevronRight, Briefcase, User, Plug, Bot, Layers, Bookmark, Film, Folder, Megaphone, Instagram, MessageSquare, Cpu, UserCheck, Image, FileText, ShieldCheck, Bell } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useState, useEffect } from 'react';
 import { BrandSelector } from './BrandSelector';
+import { NotificationBell } from './NotificationBell';
 
 export function Layout() {
   const navigate = useNavigate();
@@ -58,6 +59,7 @@ export function Layout() {
     {
       category: 'SETTINGS',
       items: [
+        { name: 'Notifications', path: '/notifications', icon: Bell },
         { name: 'Approvals & Budgets', path: '/governance', icon: ShieldCheck },
         { name: 'Profile & Security', path: '/profile', icon: User },
       ]
@@ -204,6 +206,7 @@ export function Layout() {
             <span className="text-xs font-bold uppercase tracking-wider text-ink-3 hidden sm:inline">Active Brand Workspace</span>
           </div>
           <div className="flex items-center gap-3">
+            <NotificationBell />
             <BrandSelector />
           </div>
         </header>

@@ -31,6 +31,7 @@ import { WhatsAppStudio } from './pages/WhatsAppStudio';
 import { MCPConnectorStudio } from './pages/MCPConnectorStudio';
 import { LeadManagementStudio } from './pages/LeadManagementStudio';
 import { Governance } from './pages/Governance';
+import { Notifications } from './pages/Notifications';
 import { Login } from './pages/Login';
 
 export default function App() {
@@ -69,6 +70,7 @@ export default function App() {
             <Route path="/schedule" element={<Scheduler />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/governance" element={<Governance />} />
+            <Route path="/notifications" element={<Notifications />} />
             <Route path="/integrations" element={<Integrations />} />
           </Route>
         </Routes>

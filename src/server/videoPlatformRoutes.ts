@@ -16,6 +16,7 @@ import {
 } from './store';
 import { asyncHandler, badRequest, requireParam, currentUserId, HttpError, notConnected } from './http';
 import { requireOwnedBrand, audit } from './authMiddleware';
+import { createNotification } from './notifications';
 import { randomId } from './crypto';
 import { logger } from './logging';
 
@@ -208,6 +209,16 @@ router.post('/tiktok/publish', asyncHandler(async (req: Request, res: Response) 
   });
 
   audit(req, { action: 'tiktok.publish', targetType: 'video', targetId: publicationId, brandId });
+
+  await createNotification({
+    brandId,
+    type: 'video.published',
+    severity: 'success',
+    title: asDraft ? 'Video sent to TikTok inbox' : 'Video uploaded to TikTok',
+    message: caption ? caption.slice(0, 140) : 'TikTok upload initiated.',
+    link: '/video-studio',
+    metadata: { publicationId, platform: 'tiktok', publishId }
+  });
 
   res.json({
     success: true,
@@ -434,6 +445,15 @@ router.post('/youtube/publish', asyncHandler(async (req: Request, res: Response)
   });
 
   audit(req, { action: 'youtube.publish', targetType: 'video', targetId: publicationId, brandId, detail: { privacyStatus } });
+  await createNotification({
+    brandId,
+    type: 'video.published',
+    severity: 'success',
+    title: 'Video uploaded to YouTube',
+    message: `${title.slice(0, 100)} (${privacyStatus})`,
+    link: '/video-studio',
+    metadata: { publicationId, platform: 'youtube', videoId: uploaded.id, permalink }
+  });
   logger.info('youtube upload complete', { brandId, videoId: uploaded.id, privacyStatus });
 
   res.json({

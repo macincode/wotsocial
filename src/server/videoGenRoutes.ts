@@ -20,6 +20,7 @@ import { asyncHandler, badRequest, notFound, requireParam, currentUserId, HttpEr
 import { requireOwnedBrand, requireUser, audit } from './authMiddleware';
 import { randomId } from './crypto';
 import { logger } from './logging';
+import { createNotification } from './notifications';
 import { putMedia } from './mediaStore';
 import { recordSpend } from './governance';
 import {
@@ -214,6 +215,16 @@ router.get('/jobs', asyncHandler(async (req: Request, res: Response) => {
 const markFailed = async (row: any, reason: string) => {
   const ts = timestamp();
   await saveRow('video_jobs', { ...row, state: 'failed', error: reason.slice(0, 500), updated_at: ts });
+  await createNotification({
+    userId: row.user_id || null,
+    brandId: row.brand_id,
+    type: 'video.failed',
+    severity: 'error',
+    title: 'AI video render failed',
+    message: reason.slice(0, 240),
+    link: '/video-studio',
+    metadata: { jobId: row.id, provider: row.provider }
+  });
   logger.warn('video render failed', { jobId: row.id, provider: row.provider, reason });
   return { ...row, state: 'failed', error: reason.slice(0, 500), updated_at: ts };
 };
@@ -348,6 +359,17 @@ export const advanceJob = async (row: any): Promise<any> => {
     completed_at: ts
   };
   await saveRow('video_jobs', next);
+
+  await createNotification({
+    userId: row.user_id || null,
+    brandId: row.brand_id,
+    type: 'video.completed',
+    severity: 'success',
+    title: 'AI video render ready',
+    message: `"${String(row.prompt || 'Video render').slice(0, 100)}" finished and saved to Media Vault.`,
+    link: '/video-studio',
+    metadata: { jobId: row.id, provider: row.provider, mediaAssetId: captured.assetId }
+  });
 
   logger.info('video render completed', {
     jobId: row.id, provider: row.provider, brandId: row.brand_id, mediaAssetId: captured.assetId
