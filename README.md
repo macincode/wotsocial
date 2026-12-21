@@ -58,6 +58,9 @@ npm run dev
 **5. Add your API Keys**
 Open `http://localhost:3000` (or the port shown in your terminal), navigate to the **Integrations** page, and securely input your Gemini and social media API keys.
 
+**6. Check DB Tablesd**
+sqlite3 wotsocial.db ".tables"
+
 ---
 
 ## 🚀 Deployment & Automated Posting (Vercel)
