@@ -7,12 +7,14 @@ import {
   Folder, Image as ImageIcon, Video, Upload, Trash2, PenTool, Search, Copy, Check, Calendar, Film, Sparkles, ExternalLink 
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { useActiveBrandId } from '../hooks/useActiveBrandId';
 
 export function MediaLibrary() {
   const navigate = useNavigate();
   const [assets, setAssets] = useState<MediaAsset[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'image' | 'video'>('all');
+  const navbarBrandId = useActiveBrandId();
   const [selectedBrandId, setSelectedBrandId] = useState<string>(localStorage.getItem('activeBrandId') || '');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -24,6 +26,10 @@ export function MediaLibrary() {
   useEffect(() => {
     loadAssets();
   }, []);
+
+  useEffect(() => {
+    if (navbarBrandId) setSelectedBrandId(navbarBrandId);
+  }, [navbarBrandId]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;

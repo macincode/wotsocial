@@ -209,7 +209,9 @@ export const decideApproval = async (params: {
   if (open.requestedBy === params.reviewer.id) {
     throw new HttpError(403, 'You cannot approve a post you submitted yourself. Ask another reviewer.');
   }
-  if (policy.approverRole !== 'any' && params.reviewer.role !== policy.approverRole) {
+  const reviewerRole = params.reviewer.role === 'user' ? 'editor' : params.reviewer.role === 'owner' ? 'admin' : params.reviewer.role;
+  const requiredRole = policy.approverRole === 'owner' ? 'admin' : policy.approverRole;
+  if (requiredRole !== 'any' && reviewerRole !== requiredRole) {
     throw new HttpError(403, `Approving content needs the ${policy.approverRole} role.`);
   }
 

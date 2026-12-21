@@ -2,7 +2,9 @@ import { randomBytes } from 'crypto';
 import { Router, Request, Response, NextFunction } from 'express';
 import { queryDb, initDatabase } from './db';
 import { currentUserId } from '../server/http';
-import { assertOwnsBrand, forgetBrandOwner, audit } from '../server/authMiddleware';
+import { assertOwnsBrand, forgetBrandOwner, audit, requireWrite } from '../server/authMiddleware';
+import { publishPostNow } from '../server/publisher';
+import { HttpError } from '../server/http';
 
 const router = Router();
 
@@ -43,7 +45,7 @@ router.get('/brands', async (req: Request, res: Response, next: NextFunction) =>
   }
 });
 
-router.post('/brands', async (req: Request, res: Response, next: NextFunction) => {
+router.post('/brands', requireWrite, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = req.body;
     const id = `brand-${Date.now()}-${randomBytes(4).toString('hex')}`;
@@ -82,7 +84,7 @@ router.post('/brands', async (req: Request, res: Response, next: NextFunction) =
   }
 });
 
-router.put('/brands/:id', async (req: Request, res: Response, next: NextFunction) => {
+router.put('/brands/:id', requireWrite, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const data = req.body;
@@ -133,7 +135,7 @@ router.put('/brands/:id', async (req: Request, res: Response, next: NextFunction
   }
 });
 
-router.delete('/brands/:id', async (req: Request, res: Response, next: NextFunction) => {
+router.delete('/brands/:id', requireWrite, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const userId = currentUserId(req);
@@ -206,7 +208,7 @@ router.get('/posts', async (req: Request, res: Response, next: NextFunction) => 
   }
 });
 
-router.post('/posts', async (req: Request, res: Response, next: NextFunction) => {
+router.post('/posts', requireWrite, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const data = req.body;
     const id = `post-${Date.now()}-${randomBytes(4).toString('hex')}`;
@@ -239,7 +241,23 @@ router.post('/posts', async (req: Request, res: Response, next: NextFunction) =>
   }
 });
 
-router.put('/posts/:id', async (req: Request, res: Response, next: NextFunction) => {
+router.post('/posts/:id/publish', requireWrite, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { id } = req.params;
+    const rows = await queryDb('SELECT id, brand_id, user_id FROM posts WHERE id = $1 LIMIT 1', [id]);
+    if (!rows.length) return res.status(404).json({ error: 'That post does not exist.' });
+    await assertOwnsBrand(req, rows[0].brand_id);
+    const result = await publishPostNow(id);
+    res.json({ success: result.status === 'published', ...result });
+  } catch (err: any) {
+    if (err instanceof HttpError) {
+      return res.status(err.status).json({ error: err.message, details: err.details });
+    }
+    next(err);
+  }
+});
+
+router.put('/posts/:id', requireWrite, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const data = req.body;
@@ -268,7 +286,7 @@ router.put('/posts/:id', async (req: Request, res: Response, next: NextFunction)
   }
 });
 
-router.delete('/posts/:id', async (req: Request, res: Response, next: NextFunction) => {
+router.delete('/posts/:id', requireWrite, async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const userId = currentUserId(req);

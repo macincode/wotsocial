@@ -34,7 +34,7 @@ export interface Post {
   mediaUrl?: string;
   mediaType?: 'image' | 'video' | 'none';
   scheduledTime?: any;
-  status: 'suggested' | 'scheduled' | 'published' | 'failed';
+  status: 'suggested' | 'pending_review' | 'approved' | 'rejected' | 'scheduled' | 'publishing' | 'published' | 'failed';
   platforms?: string[];
   visualPrompt?: string;
   isAgentGenerated?: boolean;

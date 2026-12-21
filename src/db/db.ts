@@ -51,6 +51,9 @@ const initPostgresSchema = async () => {
         name VARCHAR(255) NOT NULL,
         role VARCHAR(32) DEFAULT 'user',
         must_change_password VARCHAR(1) DEFAULT '0',
+        organization VARCHAR(255) DEFAULT '',
+        photo_url TEXT DEFAULT '',
+        disabled VARCHAR(1) DEFAULT '0',
         created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       );
 
@@ -123,6 +126,9 @@ const initSqliteSchema = () => {
       name TEXT NOT NULL,
       role TEXT DEFAULT 'user',
       must_change_password TEXT DEFAULT '0',
+      organization TEXT DEFAULT '',
+      photo_url TEXT DEFAULT '',
+      disabled TEXT DEFAULT '0',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
@@ -243,7 +249,12 @@ const seedDefaultAdmin = async () => {
 
 /** Adds columns to a users table created before they existed. */
 const migrateUsersTable = async () => {
-  const additions = [{ name: 'must_change_password', sqlite: "TEXT DEFAULT '0'", postgres: "VARCHAR(1) DEFAULT '0'" }];
+  const additions = [
+    { name: 'must_change_password', sqlite: "TEXT DEFAULT '0'", postgres: "VARCHAR(1) DEFAULT '0'" },
+    { name: 'organization', sqlite: "TEXT DEFAULT ''", postgres: "VARCHAR(255) DEFAULT ''" },
+    { name: 'photo_url', sqlite: "TEXT DEFAULT ''", postgres: "TEXT DEFAULT ''" },
+    { name: 'disabled', sqlite: "TEXT DEFAULT '0'", postgres: "VARCHAR(1) DEFAULT '0'" }
+  ];
 
   for (const column of additions) {
     try {

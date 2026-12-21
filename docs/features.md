@@ -95,10 +95,10 @@
 
 ## 3. Auth, Security & Team Accounts (`src/pages/Profile.tsx`, `src/pages/Login.tsx`, `src/server/authRoutes.ts`)
 
-- [ ] **[P0] Build Change Password UI & enforce `mustChangePassword`** — `Status: Open`
+- [x] **[P0] Build Change Password UI & enforce `mustChangePassword`** — `Status: Done`
   - `authRoutes.ts` implements `POST /api/auth/change-password`, `GET /api/auth/password-policy`, and returns `mustChangePassword: true` for the auto-generated first-boot admin password — and `Login.tsx` promises users must change it — yet **no UI calls these endpoints**.
   - Add a password-change form in `Profile.tsx` and a blocking/prompting banner or modal immediately after login when `mustChangePassword` is true.
-- [ ] **[P0] Make `Profile.tsx` actually persist profile edits** — `Status: Open`
+- [x] **[P0] Make `Profile.tsx` actually persist profile edits** — `Status: Done`
   - `handleSave()` currently runs a fake `setTimeout` and discards `displayName`, `organization`, and avatar `photoURL`. Add a backend `PATCH /api/auth/profile` endpoint + DB columns and wire `Profile.tsx` to persist changes and refresh `auth.currentUser`.
 - [ ] **[P1] Add Active Sessions & "Sign out everywhere" UI** — `Status: Open`
   - Wire `GET /api/auth/sessions` and `POST /api/auth/sessions/revoke-all` (already built in `authRoutes.ts`) into `Profile.tsx` so users can inspect devices/IPs/expiry and revoke sessions.
@@ -121,7 +121,7 @@
 
 ## 4. Core Platform, Deployment & Ops (`api/`, `server.ts`, `src/server/`)
 
-- [ ] **[P0] Wire `createApiApp()` into Vercel serverless entrypoint (`api/index.ts`)** — `Status: Open`
+- [x] **[P0] Wire `createApiApp()` into Vercel serverless entrypoint (`api/index.ts`)** — `Status: Done`
   - `vercel.json` rewrites `/api/(.*)` to `/api/index`, but `api/index.ts` only mounts `cronApp` (`/api/cron`). All other `/api/*` endpoints will 404 on Vercel until `api/index.ts` mounts `createApiApp()` (and handles serverless DB/media constraints).
 - [ ] **[P1] Add built-in scheduler tick for local & self-hosted deployments** — `Status: Open`
   - `server.ts` only runs `pruneExpired()` daily; `publishDuePosts()` and `advanceVideoJobs()` only run when `/api/cron` is hit externally. Add an opt-in interval (e.g., `ENABLE_LOCAL_CRON=true`, every 1–5 min) so scheduled posts and video renders progress automatically outside Vercel.
@@ -157,11 +157,11 @@
 
 ## 6. Data Consistency, Persistence & Token Vault
 
-- [ ] **[P0] Unify `Integrations.tsx` with server-side encrypted token vault** — `Status: Open`
+- [x] **[P0] Unify `Integrations.tsx` with server-side encrypted token vault** — `Status: Done`
   - `Integrations.tsx` tells users that Twitter, LinkedIn, Facebook, and Instagram tokens are saved "to enable automatic publishing for your connected brands", yet it writes them only to browser `localStorage`.
   - Meanwhile `publisher.ts` reads Facebook/Instagram from per-brand DB `platform_connections`, and reads Twitter/LinkedIn only from server **env vars** (`TWITTER_API_KEY`, `LINKEDIN_ACCESS_TOKEN`, `LINKEDIN_PERSON_URN`) — completely ignoring what users enter in the UI.
   - Move all social platform tokens into per-brand encrypted `platform_connections` with connection-test buttons and clear masked status indicators.
-- [ ] **[P0] Switch `Scheduler.tsx` "Publish Now" to server-side `publisher.ts`** — `Status: Open`
+- [x] **[P0] Switch `Scheduler.tsx` "Publish Now" to server-side `publisher.ts`** — `Status: Done`
   - `Scheduler.tsx` calls client-side `socialPostingService.ts` (uses `localStorage` tokens, fails on CORS, and bypasses server-side `assertPublishable()` governance approvals). Route manual "Publish Now" through an authenticated server endpoint sharing `publisher.ts` logic.
 - [ ] **[P1] Wire `MediaLibrary.tsx` to server `/api/media` (`media_assets` + `mediaStore.ts`)** — `Status: Open`
   - `MediaLibrary.tsx` currently persists uploads only in browser IndexedDB/`localStorage` as base64 data URLs. Those assets are lost across devices and **cannot be fetched by Instagram, Meta Ads, or WhatsApp** (which require HTTP URLs). Migrate uploads/reads/deletes to `/api/media` with real progress bars, tags, folders, and size validation.
@@ -178,7 +178,7 @@
 
 ## 7. Studio & Channel Feature Enhancements
 
-- [ ] **[P0] Integrate Governance approval status directly into `Scheduler.tsx`** — `Status: Open`
+- [x] **[P0] Integrate Governance approval status directly into `Scheduler.tsx`** — `Status: Done`
   - `Scheduler.tsx`'s `handleApprove()` sets `status: 'scheduled'` directly via `updatePost()` without checking or updating `/api/governance/approvals`. Display pending/approved/rejected badges, rejection reasons, "Submit for review" actions, and block direct scheduling when brand policy requires approval.
 - [ ] **[P1] Persist publish errors, remote IDs & permalinks on `posts`** — `Status: Open`
   - `publisher.ts` logs failures to the server console and sets `status = 'failed'`, discarding the error reason. Store per-platform outcomes (JSON or join table) so `Scheduler.tsx` shows *why* a post failed and offers a 1-click **Retry** button.
@@ -205,9 +205,9 @@
 
 ## 8. UI/UX Consistency, Accessibility & Bugs
 
-- [ ] **[P0] Guard `new URL()` calls in `Brands.tsx` and `BlogStudio.tsx`** — `Status: Open`
+- [x] **[P0] Guard `new URL()` calls in `Brands.tsx` and `BlogStudio.tsx`** — `Status: Done`
   - `Brands.tsx:121` (`new URL(brand.websiteUrl).hostname`) and `BlogStudio.tsx:196` (`new URL(wordpress.siteUrl).hostname`) throw uncaught exceptions if a URL lacks `https://`, crashing the entire page into `ErrorBoundary`. Reuse the safe `try { ... } catch` pattern from `MetaAdsStudio.tsx`.
-- [ ] **[P0] Sync `activeBrandChanged` across all workspace pages** — `Status: Open`
+- [x] **[P0] Sync `activeBrandChanged` across all workspace pages** — `Status: Done`
   - Switching brands in the top navbar `BrandSelector` does **not** update: `Scheduler.tsx`, `ContentGenerator.tsx`, `AgentStudio.tsx`, `TrendsVault.tsx`, `MediaLibrary.tsx`, `BrandStrategy.tsx`, and `Integrations.tsx`. Add listeners or lift `activeBrandId` into a shared React Context (`BrandContext`).
 - [ ] **[P1] Replace 58 native browser `alert()` / `confirm()` / `prompt()` dialogs** — `Status: Open`
   - Replace raw browser dialogs across `Brands`, `BrandSetup`, `ContentGenerator`, `Scheduler`, `MediaLibrary`, `TrendsVault`, `InstagramStudio`, `WhatsAppStudio`, and `MCPConnectorStudio` with accessible toast notifications and confirmation modal components in `src/components/ui.tsx`.

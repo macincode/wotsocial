@@ -712,7 +712,7 @@ function PolicyEditor({
         >
           <Select value={approverRole} onChange={(e) => setApproverRole(e.target.value)}>
             <option value="admin">Admin</option>
-            <option value="owner">Owner</option>
+            <option value="reviewer">Reviewer</option>
             <option value="editor">Editor</option>
             <option value="any">Anyone with brand access</option>
           </Select>

@@ -14,7 +14,7 @@ import {
   stringifyJson, timestamp, num, ensureStoreReady
 } from './store';
 import { asyncHandler, badRequest, notConnected, requireParam, currentUserId, HttpError } from './http';
-import { requireOwnedBrand, audit } from './authMiddleware';
+import { requireOwnedBrand, audit, assertCanWrite } from './authMiddleware';
 import { createNotification } from './notifications';
 import { randomId } from './crypto';
 
@@ -206,6 +206,7 @@ router.delete('/connection', asyncHandler(async (req: Request, res: Response) =>
  * than reported as a success.
  */
 router.post('/publish', asyncHandler(async (req: Request, res: Response) => {
+  assertCanWrite(req);
   const brandId = await requireOwnedBrand(req);
   const conn = await requireIgConnection(brandId);
   const token = conn.accessToken;

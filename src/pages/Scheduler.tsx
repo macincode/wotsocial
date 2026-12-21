@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { getPosts, updatePost, deletePost, getBrandById, Brand, getSafeDate } from '../dbAdapter';
-import { auth } from '../auth';
 import { BrandSelector } from '../components/BrandSelector';
 import { 
   format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, 
@@ -10,9 +9,11 @@ import {
   Calendar as CalendarIcon, Clock, Trash2, Image as ImageIcon, Video, 
   Type as TypeIcon, CheckCircle2, Send, Eye, ChevronLeft, ChevronRight, LayoutGrid, List, Plus, Search, Filter
 } from 'lucide-react';
-import { publishPostToPlatforms } from '../services/socialPostingService';
 import { PostPreviewModal } from '../components/PostPreviewModal';
 import { useNavigate } from 'react-router-dom';
+import { useActiveBrandId } from '../hooks/useActiveBrandId';
+import { governanceApi, Approval } from '../services/governanceApi';
+import { authFetch } from '../apiClient';
 
 export function Scheduler() {
   const [posts, setPosts] = useState<any[]>([]);
@@ -20,6 +21,7 @@ export function Scheduler() {
   const [loading, setLoading] = useState(true);
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [editingContent, setEditingContent] = useState('');
+  const navbarBrandId = useActiveBrandId();
   const [selectedBrandId, setSelectedBrandId] = useState<string>(localStorage.getItem('activeBrandId') || '');
 
   // View Mode & Navigation
@@ -38,6 +40,8 @@ export function Scheduler() {
   
   // Preview Modal State
   const [previewPost, setPreviewPost] = useState<any | null>(null);
+  const [requireApproval, setRequireApproval] = useState(false);
+  const [approvalsByPost, setApprovalsByPost] = useState<Record<string, Approval>>({});
 
   const navigate = useNavigate();
 
@@ -50,12 +54,33 @@ export function Scheduler() {
       }
       const postsData = await getPosts(brandId || undefined);
       setPosts(postsData);
+      if (brandId) {
+        const [policyRes, approvalRes] = await Promise.all([
+          governanceApi.getPolicy(brandId).catch(() => null),
+          governanceApi.listApprovals(brandId).catch(() => null)
+        ]);
+        setRequireApproval(Boolean(policyRes?.policy.requireApproval));
+        const latest: Record<string, Approval> = {};
+        for (const approval of approvalRes?.approvals || []) {
+          if (!latest[approval.postId]) latest[approval.postId] = approval;
+        }
+        setApprovalsByPost(latest);
+      } else {
+        setRequireApproval(false);
+        setApprovalsByPost({});
+      }
     } catch (error) {
       console.error("Error fetching posts:", error);
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (navbarBrandId && navbarBrandId !== selectedBrandId) {
+      setSelectedBrandId(navbarBrandId);
+    }
+  }, [navbarBrandId, selectedBrandId]);
 
   useEffect(() => {
     loadBrandPosts(selectedBrandId);
@@ -74,13 +99,44 @@ export function Scheduler() {
 
   const handleApprove = async (id: string) => {
     try {
+      if (requireApproval) {
+        if (!selectedBrandId) throw new Error('Select a brand before submitting for review.');
+        await governanceApi.submit(selectedBrandId, id);
+        await loadBrandPosts(selectedBrandId);
+        alert('Sent for review. A reviewer can approve it from Approvals & Budgets.');
+        return;
+      }
       await updatePost(id, { status: 'scheduled' });
       setPosts(posts.map(p => p.id === id ? { ...p, status: 'scheduled' } : p));
-      alert("Post approved and scheduled!");
-    } catch (error) {
+      alert("Post scheduled.");
+    } catch (error: any) {
       console.error("Error approving post:", error);
-      alert("Failed to approve post.");
+      alert(error?.message || "Failed to approve post.");
     }
+  };
+
+  const handlePublishNow = async (post: any) => {
+    try {
+      const res = await authFetch(`/api/posts/${encodeURIComponent(post.id)}/publish`, { method: 'POST' });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body?.error || `Publish failed with HTTP ${res.status}`);
+      const summary = (body.outcomes || []).map((o: any) =>
+        `${o.platform}: ${o.ok ? 'published' : (o.error || 'failed')}`
+      ).join('\n');
+      alert(`Publishing Results:\n\n${summary || body.status}`);
+      await loadBrandPosts(selectedBrandId);
+    } catch (err: any) {
+      alert(`Publishing failed: ${err.message || String(err)}`);
+    }
+  };
+
+  const approvalLabel = (post: any) => {
+    const approval = approvalsByPost[post.id];
+    if (post.status === 'pending_review' || approval?.decision === 'pending') return 'Pending review';
+    if (post.status === 'rejected' || approval?.decision === 'rejected') return 'Rejected';
+    if (approval?.decision === 'approved') return 'Approved';
+    if (post.status === 'suggested') return requireApproval ? 'Needs review' : 'Awaiting schedule';
+    return post.status;
   };
 
   const handleUpdate = async (id: string) => {
@@ -373,7 +429,7 @@ export function Scheduler() {
                             post.status === 'scheduled' ? 'bg-ok-soft text-ok' :
                             'bg-sunk text-ink-2'
                           }`}>
-                            {post.status}
+                            {approvalLabel(post)}
                           </div>
                         </div>
 
@@ -388,31 +444,27 @@ export function Scheduler() {
                             Preview Post
                           </button>
 
-                          {post.status === 'suggested' && (
+                          {(post.status === 'suggested' || post.status === 'rejected') && (
                             <button
                               onClick={() => handleApprove(post.id)}
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-ink hover:bg-ink-2 text-white text-xs font-medium rounded-lg transition-colors"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5 text-ok" />
-                              Approve
+                              {requireApproval ? 'Submit for review' : 'Approve'}
+                            </button>
+                          )}
+                          {post.status === 'pending_review' && (
+                            <button
+                              onClick={() => navigate('/governance')}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sunk hover:bg-line text-ink-2 text-xs font-medium rounded-lg transition-colors"
+                            >
+                              Open review
                             </button>
                           )}
                           <button
-                            onClick={async () => {
-                              try {
-                                const results = await publishPostToPlatforms({
-                                  content: post.content,
-                                  mediaUrl: post.mediaUrl,
-                                  platforms: post.platforms || ['twitter', 'linkedin']
-                                });
-                                const summary = results.map(r => `${r.platform}: ${r.message}`).join('\n');
-                                alert(`Publishing Results:\n\n${summary}`);
-                                setPosts(posts.map(p => p.id === post.id ? { ...p, status: 'published' } : p));
-                              } catch (err: any) {
-                                alert(`Publishing failed: ${err.message || String(err)}`);
-                              }
-                            }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent text-white text-xs font-medium rounded-lg transition-colors"
+                            onClick={() => handlePublishNow(post)}
+                            disabled={requireApproval && approvalsByPost[post.id]?.decision !== 'approved'}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-50"
                           >
                             <Send className="w-3.5 h-3.5" />
                             Publish Now
@@ -472,9 +524,10 @@ export function Scheduler() {
                           ))}
                         </div>
                       </div>
-                      {post.status === 'suggested' && (
+                      {(post.status === 'suggested' || post.status === 'pending_review' || post.status === 'rejected') && (
                         <span className="text-[10px] font-medium text-warn uppercase tracking-widest bg-warn-soft px-2 py-0.5 rounded border border-warn-line">
-                          Awaiting Approval
+                          {approvalLabel(post)}
+                          {approvalsByPost[post.id]?.comment ? ` · ${approvalsByPost[post.id].comment}` : ''}
                         </span>
                       )}
                     </div>

@@ -6,10 +6,12 @@ import {
   Bot, Target, Users, Layers, Sparkles, AlertTriangle, CheckCircle2, 
   ArrowRight, Globe, ShieldCheck, PenTool, ExternalLink, RefreshCw, ChevronRight, Settings
 } from 'lucide-react';
+import { useActiveBrandId } from '../hooks/useActiveBrandId';
 
 export function BrandStrategy() {
   const navigate = useNavigate();
   const { brandId } = useParams();
+  const navbarBrandId = useActiveBrandId();
   const [brand, setBrand] = useState<Brand | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'site' | 'competitors' | 'audience' | 'pillars'>('site');
@@ -43,6 +45,26 @@ export function BrandStrategy() {
 
     fetchBrand();
   }, [brandId]);
+
+  useEffect(() => {
+    if (!navbarBrandId || brand?.id === navbarBrandId) return;
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      try {
+        const next = await getBrandById(navbarBrandId);
+        if (!cancelled && next) {
+          setBrand(next);
+          if (brandId && brandId !== next.id) navigate(`/brand-strategy/${next.id}`, { replace: true });
+        }
+      } catch (err) {
+        console.error('Error switching brand strategy:', err);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [navbarBrandId, brand?.id, brandId, navigate]);
 
   if (loading) return <div className="p-8 font-sans text-ink-3">Loading Brand Strategy & Intelligence...</div>;
 

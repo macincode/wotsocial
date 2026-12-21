@@ -14,9 +14,9 @@ export const authHeaders = (extra: Record<string, string> = {}): Record<string, 
 /**
  * `fetch` with the session attached.
  *
- * On a 401 the local session is cleared, so an expired or revoked token sends
- * the user back to sign-in instead of leaving the app showing stale data it
- * can no longer refresh.
+ * A WotSocial 401 (missing or invalid session) clears the local session so
+ * the user is sent back to sign-in. Platform 401s from Meta or Instagram
+ * stay on the page as integration errors.
  */
 export const authFetch = async (input: string, init: RequestInit = {}): Promise<Response> => {
   const res = await fetch(input, {
@@ -25,7 +25,13 @@ export const authFetch = async (input: string, init: RequestInit = {}): Promise<
   });
 
   if (res.status === 401) {
-    auth.handleUnauthorized();
+    // Meta and Instagram also return 401 when their own tokens expire.
+    // Those are integration failures, not a WotSocial sign-out.
+    const body = await res.clone().json().catch(() => ({} as { details?: { code?: string } }));
+    const code = body?.details?.code;
+    if (code === 'UNAUTHENTICATED' || code === 'SESSION_INVALID') {
+      auth.handleUnauthorized();
+    }
   }
   return res;
 };

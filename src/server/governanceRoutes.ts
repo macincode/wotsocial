@@ -8,7 +8,7 @@ import {
   pendingApprovalFor, latestApprovalFor, spendStatus
 } from './governance';
 import { asyncHandler, badRequest, notFound, requireParam, currentUserId, HttpError } from './http';
-import { requireOwnedBrand, requireUser, audit } from './authMiddleware';
+import { requireOwnedBrand, requireUser, audit, canApprove, assertCanWrite } from './authMiddleware';
 
 const router = Router();
 
@@ -23,6 +23,7 @@ router.get('/policy', asyncHandler(async (req: Request, res: Response) => {
 }));
 
 router.put('/policy', asyncHandler(async (req: Request, res: Response) => {
+  assertCanWrite(req);
   const brandId = await requireOwnedBrand(req);
   const user = requireUser(req);
 
@@ -89,6 +90,7 @@ router.get('/approvals', asyncHandler(async (req: Request, res: Response) => {
 }));
 
 router.post('/approvals', asyncHandler(async (req: Request, res: Response) => {
+  assertCanWrite(req);
   const brandId = await requireOwnedBrand(req);
   const userId = currentUserId(req);
   const postId = requireParam(req.body.postId, 'postId');
@@ -107,6 +109,9 @@ router.post('/approvals', asyncHandler(async (req: Request, res: Response) => {
 
 router.post('/approvals/:postId/decide', asyncHandler(async (req: Request, res: Response) => {
   const user = requireUser(req);
+  if (!canApprove(user.role)) {
+    throw new HttpError(403, 'Viewers cannot approve or reject content.', { code: 'FORBIDDEN' });
+  }
   const postId = req.params.postId;
 
   const post = await postOr404(postId);

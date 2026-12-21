@@ -6,6 +6,7 @@ import { TabNav, LoadingPage } from '../components/ui';
 import { AgentManager } from '../components/AgentManager';
 import { Loader2, Bot, Sparkles, Target, Users, Search, ShieldCheck, ArrowRight, CheckCircle2, RefreshCw, Send, AlertTriangle, Layers, Calendar, ChevronDown, ChevronUp, Megaphone, Download, Play, Settings2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useActiveBrandId } from '../hooks/useActiveBrandId';
 import { 
   runEndToEndAgentPipeline, 
   AgentPipelineResult, 
@@ -23,6 +24,7 @@ import { cn } from '../lib/utils';
 
 export function AgentStudio() {
   const navigate = useNavigate();
+  const navbarBrandId = useActiveBrandId();
   const [brands, setBrands] = useState<any[]>([]);
   const [selectedBrandId, setSelectedBrandId] = useState<string>('');
   const [activeBrand, setActiveBrand] = useState<any>(null);
@@ -92,6 +94,12 @@ export function AgentStudio() {
       setPipelineResult(null);
     }
   };
+
+  useEffect(() => {
+    if (!navbarBrandId || selectedBrandId === navbarBrandId) return;
+    const found = brands.find(b => b.id === navbarBrandId);
+    if (found) handleSelectBrand(found);
+  }, [navbarBrandId, selectedBrandId, brands]);
 
   // Individual agent statuses & voice crawler state
   const [agentStatuses, setAgentStatuses] = useState<Record<string, { status: 'idle' | 'running' | 'completed' | 'failed'; error?: string }>>({});

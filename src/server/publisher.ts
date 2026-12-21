@@ -10,6 +10,7 @@ import { getConnection, q, ensureStoreReady, timestamp } from './store';
 import { assertPublishable } from './governance';
 import { createNotification } from './notifications';
 import { logger } from './logging';
+import { HttpError } from './http';
 
 export interface PublishOutcome {
   platform: string;
@@ -84,8 +85,9 @@ const publishInstagram = async (brandId: string, post: any): Promise<PublishOutc
 
 /** Publishes to the Facebook Page behind the brand's Meta connection. */
 const publishFacebook = async (brandId: string, post: any): Promise<PublishOutcome> => {
-  const conn = (await getConnection(brandId, 'meta_ads')) || (await getConnection(brandId, 'instagram'));
-  const pageId = conn?.metadata?.pageId;
+  const pageConn = await getConnection(brandId, 'facebook_page');
+  const conn = pageConn || (await getConnection(brandId, 'meta_ads')) || (await getConnection(brandId, 'instagram'));
+  const pageId = pageConn?.externalId || conn?.metadata?.pageId;
   if (!conn || !pageId) {
     return { platform: 'facebook', ok: false, error: 'No Facebook Page is linked to this brand.' };
   }
@@ -101,15 +103,11 @@ const publishFacebook = async (brandId: string, post: any): Promise<PublishOutco
   return { platform: 'facebook', ok: true, remoteId: data.data?.id || data.data?.post_id };
 };
 
-/**
- * Twitter and LinkedIn still authenticate from environment credentials.
- *
- * Neither has a per-brand connection in the vault yet, so these are workspace
- * wide and will post as whichever account the token belongs to.
- */
-const publishTwitter = async (post: any): Promise<PublishOutcome> => {
-  const token = process.env.TWITTER_API_KEY;
-  if (!token) return { platform: 'twitter', ok: false, error: 'TWITTER_API_KEY is not configured on the server.' };
+/** Brand vault first, then the workspace env var used before Integrations wrote tokens. */
+const publishTwitter = async (brandId: string, post: any): Promise<PublishOutcome> => {
+  const conn = await getConnection(brandId, 'twitter');
+  const token = conn?.accessToken || process.env.TWITTER_API_KEY;
+  if (!token) return { platform: 'twitter', ok: false, error: 'No Twitter token is stored for this brand.' };
 
   const res = await fetch('https://api.twitter.com/2/tweets', {
     method: 'POST',
@@ -121,11 +119,12 @@ const publishTwitter = async (post: any): Promise<PublishOutcome> => {
   return { platform: 'twitter', ok: true, remoteId: body?.data?.id };
 };
 
-const publishLinkedIn = async (post: any): Promise<PublishOutcome> => {
-  const token = process.env.LINKEDIN_ACCESS_TOKEN;
-  const urn = process.env.LINKEDIN_PERSON_URN;
+const publishLinkedIn = async (brandId: string, post: any): Promise<PublishOutcome> => {
+  const conn = await getConnection(brandId, 'linkedin');
+  const token = conn?.accessToken || process.env.LINKEDIN_ACCESS_TOKEN;
+  const urn = conn?.metadata?.personUrn || conn?.externalId || process.env.LINKEDIN_PERSON_URN;
   if (!token || !urn) {
-    return { platform: 'linkedin', ok: false, error: 'LINKEDIN_ACCESS_TOKEN and LINKEDIN_PERSON_URN are not configured.' };
+    return { platform: 'linkedin', ok: false, error: 'No LinkedIn token and person URN are stored for this brand.' };
   }
 
   const res = await fetch('https://api.linkedin.com/v2/ugcPosts', {
@@ -157,8 +156,8 @@ const publishOne = async (brandId: string, platform: string, post: any): Promise
   try {
     if (name.includes('instagram')) return await publishInstagram(brandId, post);
     if (name.includes('facebook')) return await publishFacebook(brandId, post);
-    if (name.includes('twitter') || name === 'x') return await publishTwitter(post);
-    if (name.includes('linkedin')) return await publishLinkedIn(post);
+    if (name.includes('twitter') || name === 'x') return await publishTwitter(brandId, post);
+    if (name.includes('linkedin')) return await publishLinkedIn(brandId, post);
     return { platform: name, ok: false, error: `${platform} is not supported for scheduled publishing.` };
   } catch (err: any) {
     return {
@@ -167,6 +166,90 @@ const publishOne = async (brandId: string, platform: string, post: any): Promise
       error: err instanceof MetaApiError ? err.toClientMessage() : (err?.message || String(err))
     };
   }
+};
+
+const platformsOf = (post: any): string[] => {
+  try {
+    const platforms = typeof post.platforms === 'string' ? JSON.parse(post.platforms || '[]') : (post.platforms || []);
+    return platforms.length ? platforms : ['instagram'];
+  } catch {
+    return ['instagram'];
+  }
+};
+
+const deliverPost = async (post: any): Promise<PublishOutcome[]> => {
+  const outcomes: PublishOutcome[] = [];
+  for (const platform of platformsOf(post)) {
+    outcomes.push(await publishOne(post.brand_id, platform, post));
+  }
+  return outcomes;
+};
+
+const finishPublish = async (post: any, outcomes: PublishOutcome[], scheduled: boolean) => {
+  const anySucceeded = outcomes.some(o => o.ok);
+  const errors = outcomes.filter(o => !o.ok).map(o => `${o.platform}: ${o.error}`).join(' | ');
+
+  await q(
+    `UPDATE posts SET status = $1, updated_at = $2 WHERE id = $3`,
+    [anySucceeded ? 'published' : 'failed', timestamp(), post.id]
+  );
+
+  const succeededPlatforms = outcomes.filter(o => o.ok).map(o => o.platform);
+  await createNotification({
+    brandId: post.brand_id,
+    type: anySucceeded ? 'post.published' : 'post.failed',
+    severity: anySucceeded && !errors ? 'success' : anySucceeded ? 'warning' : 'error',
+    title: anySucceeded
+      ? `${scheduled ? 'Scheduled post' : 'Post'} published (${succeededPlatforms.join(', ')})`
+      : scheduled ? 'Scheduled post failed to publish' : 'Post failed to publish',
+    message: errors || String(post.content || '').slice(0, 140) || 'Post published.',
+    link: '/schedule',
+    metadata: { postId: post.id, platforms: succeededPlatforms }
+  });
+
+  if (errors) logger.error(`Post ${post.id}: ${errors}`);
+  return { anySucceeded, errors };
+};
+
+/**
+ * Publishes one post immediately, used by Scheduler "Publish Now".
+ *
+ * Approval is checked before the claim so a blocked post stays in its current
+ * status instead of being marked failed by a button click.
+ */
+export const publishPostNow = async (postId: string): Promise<{
+  postId: string;
+  brandId: string;
+  status: string;
+  outcomes: PublishOutcome[];
+}> => {
+  await ensureStoreReady();
+  const rows = await q<any>(`SELECT * FROM posts WHERE id = $1`, [postId]);
+  const post = rows[0];
+  if (!post) throw new HttpError(404, 'That post does not exist.');
+  if (post.status === 'published' || post.status === 'publishing') {
+    throw new HttpError(409, 'That post has already gone out.');
+  }
+
+  await assertPublishable(post);
+
+  await q(
+    `UPDATE posts SET status = 'publishing', updated_at = $1 WHERE id = $2 AND status = $3`,
+    [timestamp(), post.id, post.status]
+  );
+  const claimed = await q<any>(`SELECT status FROM posts WHERE id = $1`, [post.id]);
+  if (claimed[0]?.status !== 'publishing') {
+    throw new HttpError(409, 'That post is already being published.');
+  }
+
+  const outcomes = await deliverPost(post);
+  const { anySucceeded } = await finishPublish(post, outcomes, false);
+  return {
+    postId: post.id,
+    brandId: post.brand_id,
+    status: anySucceeded ? 'published' : 'failed',
+    outcomes
+  };
 };
 
 /**
@@ -232,42 +315,11 @@ export const publishDuePosts = async (options: { limit?: number } = {}): Promise
       continue;
     }
 
-    let platforms: string[] = [];
-    try {
-      platforms = typeof post.platforms === 'string' ? JSON.parse(post.platforms || '[]') : (post.platforms || []);
-    } catch { platforms = []; }
-    if (!platforms.length) platforms = ['instagram'];
-
-    const outcomes: PublishOutcome[] = [];
-    for (const platform of platforms) {
-      outcomes.push(await publishOne(post.brand_id, platform, post));
-    }
-
-    const anySucceeded = outcomes.some(o => o.ok);
-    const errors = outcomes.filter(o => !o.ok).map(o => `${o.platform}: ${o.error}`).join(' | ');
-
-    await q(
-      `UPDATE posts SET status = $1, updated_at = $2 WHERE id = $3`,
-      [anySucceeded ? 'published' : 'failed', timestamp(), post.id]
-    );
+    const outcomes = await deliverPost(post);
+    const { anySucceeded } = await finishPublish(post, outcomes, true);
 
     if (anySucceeded) published++; else failed++;
     results.push({ postId: post.id, brandId: post.brand_id, outcomes });
-
-    const succeededPlatforms = outcomes.filter(o => o.ok).map(o => o.platform);
-    await createNotification({
-      brandId: post.brand_id,
-      type: anySucceeded ? 'post.published' : 'post.failed',
-      severity: anySucceeded && !errors ? 'success' : anySucceeded ? 'warning' : 'error',
-      title: anySucceeded
-        ? `Scheduled post published (${succeededPlatforms.join(', ')})`
-        : 'Scheduled post failed to publish',
-      message: errors || String(post.content || '').slice(0, 140) || 'Post published on schedule.',
-      link: '/schedule',
-      metadata: { postId: post.id, platforms: succeededPlatforms }
-    });
-
-    if (errors) logger.error(`Scheduled post ${post.id}: ${errors}`);
   }
 
   return { considered: due.length, published, failed, results };

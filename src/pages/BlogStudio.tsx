@@ -21,6 +21,7 @@ import { contentApi } from '../services/studioApi';
 import { runAgent, availableProviders, AgentRunError } from '../services/agentRuntime';
 import { describeError } from '../services/integrationsApi';
 import { AgentCredit } from '../components/AgentCredit';
+import { hostnameOf } from '../lib/url';
 
 interface Article {
   title: string;
@@ -193,7 +194,7 @@ export function BlogStudio() {
             {wordpress ? (
               <span className="inline-flex items-center gap-2 rounded-xl border border-ok-line bg-ok-soft px-3 py-2 text-xs font-bold text-ok">
                 <Globe className="h-3.5 w-3.5" />
-                {new URL(wordpress.siteUrl).hostname}
+                {hostnameOf(wordpress.siteUrl)}
               </span>
             ) : (
               <Button variant="secondary" icon={Globe} onClick={() => navigate('/integrations')}>

@@ -11,6 +11,7 @@ import { logger } from './logging';
 
 export type Platform =
   | 'meta_ads' | 'instagram' | 'whatsapp' | 'facebook_page'
+  | 'twitter' | 'linkedin'
   | 'google_ads' | 'tiktok' | 'youtube'
   // Generation providers. They hold a key like any other connection, so they
   // live in the same encrypted vault rather than in the browser.

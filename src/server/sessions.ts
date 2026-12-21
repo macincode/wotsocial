@@ -80,7 +80,7 @@ export const resolveSession = async (token: string): Promise<ActiveSession | nul
 
   const rows = await q<any>(
     `SELECT s.id AS session_id, s.expires_at, s.revoked,
-            u.id AS user_id, u.email, u.name, u.role
+            u.id AS user_id, u.email, u.name, u.role, u.disabled
        FROM sessions s
        JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = $1
@@ -91,6 +91,7 @@ export const resolveSession = async (token: string): Promise<ActiveSession | nul
 
   const row = rows[0];
   if (row.revoked === '1') return null;
+  if (row.disabled === '1') return null;
   if (row.expires_at && new Date(row.expires_at).getTime() < Date.now()) return null;
 
   // Best-effort activity stamp; never fail a request over it.

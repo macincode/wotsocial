@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { ensureHostedUrl, isLocalMedia } from '../services/mediaLibrary';
 import { describeError } from '../services/integrationsApi';
 import { cn } from '../lib/utils';
+import { useActiveBrandId } from '../hooks/useActiveBrandId';
 import * as geminiService from '../services/geminiService';
 import { videoGenApi, watchJob } from '../services/videoGenApi';
 import { publishPostToPlatforms } from '../services/socialPostingService';
@@ -25,6 +26,7 @@ declare global {
 }
 
 export function ContentGenerator() {
+  const navbarBrandId = useActiveBrandId();
   const [brand, setBrand] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   
@@ -103,7 +105,23 @@ export function ContentGenerator() {
     };
 
     fetchBrand();
+  }, []);
 
+  useEffect(() => {
+    if (!navbarBrandId || brand?.id === navbarBrandId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const brandData = await getBrandById(navbarBrandId);
+        if (!cancelled && brandData) setBrand(brandData);
+      } catch (error) {
+        console.error('Error switching brand:', error);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [navbarBrandId, brand?.id]);
+
+  useEffect(() => {
     const draft = localStorage.getItem('draftTopic');
     if (draft) {
       setTopic(draft);

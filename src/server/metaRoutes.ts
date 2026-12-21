@@ -16,7 +16,7 @@ import {
   parseJson, stringifyJson, timestamp, num, ensureStoreReady
 } from './store';
 import { asyncHandler, badRequest, notFound, notConnected, requireParam, currentUserId, HttpError } from './http';
-import { requireOwnedBrand, audit } from './authMiddleware';
+import { requireOwnedBrand, audit, assertCanWrite } from './authMiddleware';
 import { randomId } from './crypto';
 import { assertSpendAllowed, recordSpend } from './governance';
 import { logger } from './logging';
@@ -628,6 +628,7 @@ export const launchMetaCampaign = async (brandId: string, input: CampaignLaunchI
 };
 
 router.post('/campaigns', asyncHandler(async (req: Request, res: Response) => {
+  assertCanWrite(req);
   const brandId = await requireOwnedBrand(req);
   const result = await launchMetaCampaign(brandId, req.body as CampaignLaunchInput);
   res.json(result);
@@ -740,6 +741,7 @@ router.get('/campaigns', asyncHandler(async (req: Request, res: Response) => {
  * the campaign, otherwise an "active" campaign delivers nothing.
  */
 router.post('/campaigns/:id/status', asyncHandler(async (req: Request, res: Response) => {
+  assertCanWrite(req);
   const brandId = await requireOwnedBrand(req);
   const status = String(requireParam(req.body.status, 'status')).toUpperCase();
   if (!['ACTIVE', 'PAUSED', 'ARCHIVED', 'DELETED'].includes(status)) {

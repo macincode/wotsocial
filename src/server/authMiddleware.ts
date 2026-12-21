@@ -104,13 +104,45 @@ export const requireUser = (req: Request): SessionUser => {
 export const requireRole = (...roles: string[]): RequestHandler => (req, res, next) => {
   const user = req.user;
   if (!user) return res.status(401).json({ error: 'Sign in to continue.' });
-  if (!roles.includes(user.role)) {
+  if (!roles.includes(user.role) && !roles.includes(canonicalRole(user.role))) {
     return res.status(403).json({
       error: `This action needs the ${roles.join(' or ')} role.`,
       details: { code: 'FORBIDDEN' }
     });
   }
   next();
+};
+
+/** Legacy `user` accounts keep write access; new invites use the named roles. */
+export const canonicalRole = (role?: string): string => {
+  if (!role || role === 'user' || role === 'owner') return role === 'owner' ? 'admin' : 'editor';
+  return role;
+};
+
+export const canWrite = (role?: string): boolean => {
+  const resolved = canonicalRole(role);
+  return resolved === 'admin' || resolved === 'reviewer' || resolved === 'editor';
+};
+
+export const canApprove = (role?: string): boolean => canonicalRole(role) !== 'viewer';
+
+export const assertCanWrite = (req: Request): void => {
+  const user = requireUser(req);
+  if (!canWrite(user.role)) {
+    throw new HttpError(403, 'This action needs the editor, reviewer, or admin role.', { code: 'FORBIDDEN' });
+  }
+};
+
+export const requireWrite: RequestHandler = (req, res, next) => {
+  try {
+    assertCanWrite(req);
+    next();
+  } catch (err) {
+    if (err instanceof HttpError) {
+      return res.status(err.status).json({ error: err.message, details: err.details });
+    }
+    next(err);
+  }
 };
 
 /* ------------------------------------------------------------------ */

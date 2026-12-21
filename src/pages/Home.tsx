@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, Sparkles, Calendar, Bot, Check
+  ArrowRight, Sparkles, Calendar, Bot, Check, Menu, X
 } from 'lucide-react';
 import { auth } from '../auth';
 import { useEffect, useRef, useState, type Key, type ReactNode } from 'react';
@@ -28,6 +28,12 @@ const agents = [
   { name: 'Instructions', result: 'Tell the agent its role, tone, and rules once. It will follow your brand voice.' },
   { name: 'Capabilities', result: 'Give the agent the tools it needs to complete the task.' },
   { name: 'Output', result: 'Get the output you need to schedule or publish.' }
+];
+
+const landingLinks = [
+  { href: '#features', label: 'Features' },
+  { href: '#workflow', label: 'Workflow' },
+  { href: '#connectors', label: 'Connectors' } 
 ];
 
 const connectors = [
@@ -209,6 +215,7 @@ export function Home() {
   const [user, setUser] = useState(auth.currentUser);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((currentUser) => {
@@ -245,12 +252,12 @@ export function Home() {
             </div>
             <span className="font-bold text-lg tracking-tight">WotSocial</span>
           </a>
-          <nav className="hidden sm:flex items-center gap-6 text-sm font-medium text-ink-2">
-            <a href="#features" className="hover:text-ink">Features</a>
-            <a href="#workflow" className="hover:text-ink">Workflow</a>
-            <a href="#connectors" className="hover:text-ink">Connectors</a>
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-ink-2">
+            {landingLinks.map((link) => (
+              <a key={link.href} href={link.href} className="hover:text-ink">{link.label}</a>
+            ))}
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             {user ? (
               <Link to="/dashboard" className="text-sm font-medium px-3 py-2">Dashboard</Link>
             ) : (
@@ -258,12 +265,45 @@ export function Home() {
             )}
             <Link
               to="/login"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink-2"
+              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink-2"
             >
               Get started
             </Link>
+            <button
+              type="button"
+              className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink hover:bg-sunk"
+              aria-expanded={menuOpen}
+              aria-controls="landing-menu"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
+        {menuOpen && (
+          <nav id="landing-menu" className="md:hidden border-t border-line bg-surface px-5 py-3">
+            <div className="flex flex-col">
+              {landingLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="rounded-lg px-2 py-3 text-sm font-medium text-ink-2 hover:bg-sunk hover:text-ink"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {link.label}
+                </a>
+              ))}
+              <Link
+                to="/login"
+                className="mt-2 inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink px-3.5 py-2.5 text-sm font-medium text-white hover:bg-ink-2"
+                onClick={() => setMenuOpen(false)}
+              >
+                Get started
+              </Link>
+            </div>
+          </nav>
+        )}
       </header>
 
       <main id="top">

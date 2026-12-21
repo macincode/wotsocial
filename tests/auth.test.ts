@@ -249,6 +249,80 @@ describe('audit trail', () => {
   });
 });
 
+describe('profile, team, and role checks', () => {
+  it('saves display name, organization, and avatar', async () => {
+    const fresh = await createUser(h, { email: `profile-${Date.now()}@example.com` });
+    const saved = await api(h, '/api/auth/profile', {
+      method: 'PATCH',
+      token: fresh.token,
+      body: { displayName: 'Priya Shah', organization: 'Northwind', photoURL: '' }
+    });
+    expect(saved.status).toBe(200);
+    expect(saved.body.user.displayName).toBe('Priya Shah');
+    expect(saved.body.user.organization).toBe('Northwind');
+
+    const session = await api(h, '/api/auth/session', { token: fresh.token });
+    expect(session.body.user.displayName).toBe('Priya Shah');
+    expect(session.body.user.organization).toBe('Northwind');
+  });
+
+  it('lets an admin invite a user who must change the temporary password', async () => {
+    const admin = await createUser(h, { email: `admin-${Date.now()}@example.com`, role: 'admin' });
+    const invited = await api(h, '/api/auth/users', {
+      method: 'POST',
+      token: admin.token,
+      body: { email: `invitee-${Date.now()}@example.com`, displayName: 'Invitee', role: 'viewer' }
+    });
+    expect(invited.status).toBe(200);
+    expect(invited.body.temporaryPassword).toBeTruthy();
+    expect(invited.body.user.role).toBe('viewer');
+
+    const login = await api(h, '/api/auth/login', {
+      method: 'POST',
+      body: { email: invited.body.user.email, password: invited.body.temporaryPassword }
+    });
+    expect(login.status).toBe(200);
+    expect(login.body.mustChangePassword).toBe(true);
+  });
+
+  it('blocks a deactivated account from signing in', async () => {
+    const admin = await createUser(h, { email: `disabler-${Date.now()}@example.com`, role: 'admin' });
+    const member = await createUser(h, { email: `disabled-${Date.now()}@example.com`, role: 'editor' });
+
+    const disabled = await api(h, `/api/auth/users/${member.id}`, {
+      method: 'PATCH',
+      token: admin.token,
+      body: { disabled: true }
+    });
+    expect(disabled.status).toBe(200);
+
+    const login = await api(h, '/api/auth/login', {
+      method: 'POST',
+      body: { email: member.email, password: member.password }
+    });
+    expect(login.status).toBe(403);
+    expect((await api(h, '/api/brands', { token: member.token })).status).toBe(401);
+  });
+
+  it('refuses writes from a viewer', async () => {
+    const viewer = await createUser(h, { email: `viewer-${Date.now()}@example.com`, role: 'viewer' });
+    const created = await api(h, '/api/posts', {
+      method: 'POST',
+      token: viewer.token,
+      body: { content: 'Should not save', brandId: 'none' }
+    });
+    expect(created.status).toBe(403);
+  });
+
+  it('filters the audit log by action', async () => {
+    const fresh = await createUser(h, { email: `audit-filter-${Date.now()}@example.com` });
+    const res = await api(h, '/api/auth/audit?action=auth.login', { token: fresh.token });
+    expect(res.status).toBe(200);
+    expect(res.body.entries.length).toBeGreaterThan(0);
+    expect(res.body.entries.every((e: { action: string }) => e.action === 'auth.login')).toBe(true);
+  });
+});
+
 describe('sensitive files', () => {
   it.each([
     '/.env',

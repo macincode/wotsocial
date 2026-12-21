@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { getBrands, deleteBrand } from '../dbAdapter';
 import { auth } from '../auth';
 import { Plus, Globe, Settings, Trash2, ExternalLink, Briefcase, Bot, Layers } from 'lucide-react';
+import { hostnameOf } from '../lib/url';
 
 export function Brands() {
   const navigate = useNavigate();
@@ -118,7 +119,7 @@ export function Brands() {
                     rel="noopener noreferrer"
                     className="hover:text-ink hover:underline inline-flex items-center gap-1"
                   >
-                    {new URL(brand.websiteUrl).hostname}
+                    {hostnameOf(brand.websiteUrl)}
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 ) : (

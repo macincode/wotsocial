@@ -12,7 +12,7 @@
 import express, { Express } from 'express';
 import path from 'path';
 
-import apiApp from '../../api/index';
+import cronApp from '../../api/cron';
 import dbApiRoutes from '../db/apiRoutes';
 import metaRoutes from './metaRoutes';
 import instagramRoutes from './instagramRoutes';
@@ -31,6 +31,7 @@ import videoGenRoutes from './videoGenRoutes';
 import videoPipelineRoutes from './videoPipelineRoutes';
 import authRoutes from './authRoutes';
 import notificationRoutes from './notificationRoutes';
+import socialConnectionRoutes from './socialConnectionRoutes';
 import { requireAuth } from './authMiddleware';
 import { integrationErrorHandler } from './http';
 import { localMediaRoot, storageDriver, checkStorage } from './mediaStore';
@@ -100,16 +101,18 @@ export const createApiApp = (): Express => {
   app.use('/api/video/youtube/publish', costlyLimiter);
   app.use('/api/video-gen/generate', costlyLimiter);
   app.use('/api/instagram/publish', costlyLimiter);
+  app.use('/api/posts/:id/publish', costlyLimiter);
   app.use('/api/whatsapp/broadcasts', costlyLimiter);
   app.use('/api/whatsapp/send', costlyLimiter);
   app.use('/api/content/wordpress/publish', costlyLimiter);
   app.use('/api/media', uploadLimiter);
 
-  app.use(apiApp);
+  app.use(cronApp);
   app.use('/api', dbApiRoutes);
 
   app.use('/api/meta', metaRoutes);
   app.use('/api/instagram', instagramRoutes);
+  app.use('/api/social', socialConnectionRoutes);
   app.use('/api/whatsapp', whatsappRoutes);
   app.use('/api/oauth', oauthRoutes);
   app.use('/api/mcp', mcpRoutes);

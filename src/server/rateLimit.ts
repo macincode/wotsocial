@@ -132,6 +132,7 @@ export const apiLimiter = rateLimit({
   skip: req =>
     req.path.startsWith('/webhooks') ||
     req.path === '/cron' ||
+    req.path === '/auth/session' ||
     (req.method === 'GET' && req.path.startsWith('/notifications'))
 });
 

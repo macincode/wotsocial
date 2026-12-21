@@ -13,7 +13,7 @@ import {
   q, saveRow, selectRows, ensureStoreReady, parseJson, stringifyJson, timestamp, num
 } from './store';
 import { asyncHandler, badRequest, notFound, requireParam, currentUserId, HttpError } from './http';
-import { requireOwnedBrand, audit } from './authMiddleware';
+import { requireOwnedBrand, audit, assertCanWrite } from './authMiddleware';
 import { createNotification } from './notifications';
 import { randomId, encryptSecret, decryptSecret, maskSecret } from './crypto';
 import { POSTER_TEMPLATES, templatesForIndustry, PosterTemplate } from './posterTemplates';
@@ -389,6 +389,7 @@ router.post('/connections/wordpress', asyncHandler(async (req: Request, res: Res
 
 /** Publishes an article. Defaults to a draft so nothing goes live unreviewed. */
 router.post('/wordpress/publish', asyncHandler(async (req: Request, res: Response) => {
+  assertCanWrite(req);
   const brandId = await requireOwnedBrand(req);
   const conn = await loadContentConnection(brandId, 'wordpress');
   if (!conn) throw new HttpError(409, 'No WordPress site is connected for this brand.', { code: 'NOT_CONNECTED' });

@@ -383,6 +383,28 @@ export const webhookApi = {
     }>('/api/webhooks/events')
 };
 
+export type SocialPlatform = 'twitter' | 'linkedin' | 'facebook_page' | 'instagram';
+
+export const socialApi = {
+  list: (brandId: string) =>
+    get<{ connections: { platform: SocialPlatform; connected: boolean; connection: PublicConnection | null }[] }>(
+      `/api/social/connections?brandId=${encodeURIComponent(brandId)}`
+    ),
+  save: (body: {
+    brandId: string;
+    platform: SocialPlatform;
+    accessToken: string;
+    accessSecret?: string;
+    personUrn?: string;
+    pageId?: string;
+    instagramAccountId?: string;
+  }) => post<{ success: true; connection: PublicConnection }>('/api/social/connections', body),
+  test: (brandId: string, platform: SocialPlatform) =>
+    post<{ success: true; ok: true }>(`/api/social/connections/${platform}/test`, { brandId }),
+  disconnect: (brandId: string, platform: SocialPlatform) =>
+    del<{ success: true }>(`/api/social/connections/${platform}?brandId=${encodeURIComponent(brandId)}`)
+};
+
 /** Turns any thrown error into a sentence suitable for a UI banner. */
 export const describeError = (err: unknown): string => {
   if (err instanceof IntegrationError) return err.message;

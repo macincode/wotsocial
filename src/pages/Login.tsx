@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { auth } from '../auth';
-import { Mail, Lock, ArrowRight, ShieldCheck, AlertCircle, Loader2, Sparkles, Bot } from 'lucide-react';
+import { Mail, Lock, ArrowRight, AlertCircle, Loader2, Bot, EyeOff, Eye } from 'lucide-react';
 
 export function Login() {
   const navigate = useNavigate();
@@ -12,23 +12,26 @@ export function Login() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
+  const [showPassword, setShowPassword] = useState(false);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
 
     try {
-      await auth.login(email, password);
-      navigate(from, { replace: true });
+      const user = await auth.login(email, password);
+      navigate(user.mustChangePassword ? '/profile' : from, { replace: true });
     } catch (err: any) {
       console.error("Login error:", err);
-      setError(err.message || "Invalid email or password. Please try again.");
+      setError("Invalid email or password. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
+  const togglePasswordVisibility = () => {
+    setShowPassword(visible => !visible);
+  };
   return (
     <div className="min-h-screen bg-[#f5f5f4] text-[#0a0a0a] font-sans flex flex-col justify-between p-4 md:p-8">
       {/* Navigation Header */}
@@ -87,13 +90,26 @@ export function Login() {
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-4" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-sunk border border-line focus:bg-surface focus:border-ink focus:ring-2 focus:ring-ink/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-ink outline-none transition-all placeholder:text-ink-4 font-medium"
+                  className="w-full bg-sunk border border-line focus:bg-surface focus:border-ink focus:ring-2 focus:ring-ink/10 rounded-xl pl-10 pr-10 py-2.5 text-sm text-ink outline-none transition-all placeholder:text-ink-4 font-medium"
                   placeholder="••••••••••••"
                 />
+
+                <button
+                  type="button"
+                  onClick={togglePasswordVisibility}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-4 hover:text-ink"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
               </div>
             </div>
 

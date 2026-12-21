@@ -13,6 +13,9 @@ export interface User {
   email: string;
   displayName: string;
   role: string;
+  organization?: string;
+  photoURL?: string;
+  mustChangePassword?: boolean;
 }
 
 const TOKEN_KEY = 'wotsocial_token';
@@ -50,6 +53,13 @@ class AuthManager {
     }
   }
 
+  private persist(user: User, token = this.token) {
+    this.currentUserState = user;
+    this.token = token;
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+  }
+
   private clearLocal() {
     this.currentUserState = null;
     this.token = null;
@@ -65,6 +75,10 @@ class AuthManager {
     return this.token;
   }
 
+  get mustChangePassword(): boolean {
+    return Boolean(this.currentUserState?.mustChangePassword);
+  }
+
   onAuthStateChanged(callback: (user: User | null) => void) {
     this.listeners.push(callback);
     callback(this.currentUserState);
@@ -75,6 +89,16 @@ class AuthManager {
 
   private notify() {
     this.listeners.forEach(l => l(this.currentUserState));
+  }
+
+  applySession(token: string, user: User) {
+    this.persist(user, token);
+    this.notify();
+  }
+
+  applyUser(user: User) {
+    this.persist({ ...this.currentUserState, ...user });
+    this.notify();
   }
 
   async login(email: string, password: string): Promise<User & { mustChangePassword?: boolean }> {
@@ -92,13 +116,11 @@ class AuthManager {
       throw new Error(body?.error || 'Could not sign in. Please try again.');
     }
 
-    this.token = body.token;
-    this.currentUserState = body.user;
-    localStorage.setItem(TOKEN_KEY, body.token);
-    localStorage.setItem(USER_KEY, JSON.stringify(body.user));
+    const user: User = { ...body.user, mustChangePassword: Boolean(body.mustChangePassword) };
+    this.persist(user, body.token);
     this.notify();
 
-    return { ...body.user, mustChangePassword: Boolean(body.mustChangePassword) };
+    return user;
   }
 
   /** Confirms a stored token is still valid, e.g. on a page reload. */
@@ -108,16 +130,19 @@ class AuthManager {
       const res = await fetch('/api/auth/session', {
         headers: { Authorization: `Bearer ${this.token}` }
       });
-      if (!res.ok) {
+      // Only a rejected session should sign the user out. A 429 or a brief
+      // server error is not proof that the stored token is invalid.
+      if (res.status === 401) {
         this.clearLocal();
         this.notify();
         return null;
       }
+      if (!res.ok) return this.currentUserState;
       const body = await res.json();
-      this.currentUserState = body.user;
-      localStorage.setItem(USER_KEY, JSON.stringify(body.user));
+      const user: User = { ...body.user, mustChangePassword: Boolean(body.mustChangePassword) };
+      this.persist(user);
       this.notify();
-      return body.user;
+      return user;
     } catch {
       // A network blip should not sign someone out; keep what we have.
       return this.currentUserState;

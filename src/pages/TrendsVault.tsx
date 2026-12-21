@@ -6,12 +6,14 @@ import {
   TrendingUp, Bookmark, Trash2, PenTool, Repeat, Search, Sparkles, PartyPopper, Calendar, ArrowRight, Layers 
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { useActiveBrandId } from '../hooks/useActiveBrandId';
 
 export function TrendsVault() {
   const navigate = useNavigate();
   const [trends, setTrends] = useState<SavedTrend[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
+  const navbarBrandId = useActiveBrandId();
   const [selectedBrandId, setSelectedBrandId] = useState<string>(localStorage.getItem('activeBrandId') || '');
 
   const loadTrends = () => {
@@ -22,6 +24,10 @@ export function TrendsVault() {
   useEffect(() => {
     loadTrends();
   }, []);
+
+  useEffect(() => {
+    if (navbarBrandId) setSelectedBrandId(navbarBrandId);
+  }, [navbarBrandId]);
 
   const handleRemove = (id: string, title: string) => {
     if (!window.confirm(`Remove "${title}" from your Saved Trends Vault?`)) return;

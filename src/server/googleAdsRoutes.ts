@@ -15,7 +15,7 @@ import {
   saveRow, selectRows, q, stringifyJson, timestamp, num, ensureStoreReady
 } from './store';
 import { asyncHandler, badRequest, requireParam, currentUserId, HttpError, notConnected } from './http';
-import { requireOwnedBrand, audit } from './authMiddleware';
+import { requireOwnedBrand, audit, assertCanWrite } from './authMiddleware';
 import { assertSpendAllowed } from './governance';
 import { logger } from './logging';
 
@@ -172,6 +172,7 @@ const resourceId = (resourceName: string): string => resourceName.split('/').pop
  * string being three characters long.
  */
 router.post('/campaigns', asyncHandler(async (req: Request, res: Response) => {
+  assertCanWrite(req);
   const brandId = await requireOwnedBrand(req);
   const conn = await requireGoogleConnection(brandId);
   const customerId = conn.externalId;
@@ -393,6 +394,7 @@ router.get('/campaigns', asyncHandler(async (req: Request, res: Response) => {
 }));
 
 router.post('/campaigns/:id/status', asyncHandler(async (req: Request, res: Response) => {
+  assertCanWrite(req);
   const brandId = await requireOwnedBrand(req);
   const conn = await requireGoogleConnection(brandId);
 
