@@ -14,12 +14,12 @@
 | --- | ---: | --- |
 | 1. Landing Page, Legal & Public Site | 15 | Missing Terms, Privacy, Cancellation/Refund, Cookie & Data Deletion pages; missing studios/connectors & FAQ; hardcoded year; no 404 |
 | 2. SEO, AEO & Core Landing Files | 11 | No `public/robots.txt`, `sitemap.xml`, `llms.txt`, `og-image.png`, favicons, `site.webmanifest`, `security.txt`, JSON-LD, or meta tags |
-| 3. Auth, Security & Team Accounts | 10 | No UI for password change (even on first-boot forced change), sessions, or audit log; no signup/invites/RBAC |
-| 4. Core Platform & Deployment | 8 | `api/index.ts` doesn't mount `createApiApp()` (Vercel API 404s); no in-process scheduler for local/self-hosted runs |
+| 3. Auth, Security & Team Accounts | 4 | Forgot/reset password, cookie sessions, server-side AI keys, and optional 2FA |
+| 4. Core Platform & Deployment | 7 | No in-process scheduler for local/self-hosted runs |
 | 5. Backend-Without-UI Features | 5 | Google Ads API, TikTok publish, and YouTube publish have full backends + tests but no UI |
-| 6. Data Consistency & Persistence | 7 | Media Library & Trends Vault use browser storage instead of server DB; `Integrations.tsx` splits state from token vault |
-| 7. Studio & Channel Enhancements | 10 | Scheduler bypasses server publisher & governance approvals; Twitter/LinkedIn drop media; missing bulk actions & DnD |
-| 8. UI/UX, Consistency & Bugs | 9 | 58 raw `alert()`/`confirm()` dialogs; 7 pages ignore `activeBrandChanged`; unguarded `new URL()`; contrast & icon bugs |
+| 6. Data Consistency & Persistence | 5 | Media Library & Trends Vault use browser storage instead of server DB; `Integrations.tsx` splits state from token vault |
+| 7. Studio & Channel Enhancements | 9 | Scheduler bypasses server publisher & governance approvals; Twitter/LinkedIn drop media; missing bulk actions & DnD |
+| 8. UI/UX, Consistency & Bugs | 7 | 58 raw `alert()`/`confirm()` dialogs; 7 pages ignore `activeBrandChanged`; unguarded `new URL()`; contrast & icon bugs |
 | 9. Docs, Testing & DX | 5 | `README.md` still references Firebase & port `3000`; missing E2E tests & Node `engines` field |
 
 ---
@@ -100,15 +100,15 @@
   - Add a password-change form in `Profile.tsx` and a blocking/prompting banner or modal immediately after login when `mustChangePassword` is true.
 - [x] **[P0] Make `Profile.tsx` actually persist profile edits** — `Status: Done`
   - `handleSave()` currently runs a fake `setTimeout` and discards `displayName`, `organization`, and avatar `photoURL`. Add a backend `PATCH /api/auth/profile` endpoint + DB columns and wire `Profile.tsx` to persist changes and refresh `auth.currentUser`.
-- [ ] **[P1] Add Active Sessions & "Sign out everywhere" UI** — `Status: Open`
+- [x] **[P1] Add Active Sessions & "Sign out everywhere" UI** — `Status: Done`
   - Wire `GET /api/auth/sessions` and `POST /api/auth/sessions/revoke-all` (already built in `authRoutes.ts`) into `Profile.tsx` so users can inspect devices/IPs/expiry and revoke sessions.
-- [ ] **[P1] Add Audit Log viewer page / tab** — `Status: Open`
+- [x] **[P1] Add Audit Log viewer page / tab** — `Status: Done`
   - Wire `GET /api/auth/audit` (already built in `authRoutes.ts`, workspace-scoped for admins and self-scoped for users) with filtering by action, actor, brand, and date.
-- [ ] **[P1] Add User Registration / Admin Invite & Team Management** — `Status: Open`
+- [x] **[P1] Add User Registration / Admin Invite & Team Management** — `Status: Done`
   - Only the single seeded admin account exists. Add invite/create/deactivate user flows, workspace member list, and role assignment (`admin`, `reviewer`, `editor`, `viewer`) to power `Governance` approval roles in multi-user teams.
 - [ ] **[P1] Add Forgot / Reset Password flow** — `Status: Open`
   - Provide password reset tokens (via configurable SMTP/email provider or CLI fallback for self-hosters) and `/forgot-password` / `/reset-password` routes.
-- [ ] **[P1] Fix hardcoded role/AI labels in `Profile.tsx`** — `Status: Open`
+- [x] **[P1] Fix hardcoded role/AI labels in `Profile.tsx`** — `Status: Done`
   - Replace static `"Enterprise Admin Active"` / `"Workspace Owner"` badges with the actual `user.role`, and stop hardcoding `"Google Gemini 3.1 AI"`.
 - [ ] **[P2] Evaluate `httpOnly` cookie sessions + CSRF protection** — `Status: Open`
   - `src/auth.ts` stores bearer tokens in `localStorage`. Provide an optional/default `httpOnly; SameSite=Lax; Secure` cookie session mode to reduce XSS token theft risk.
