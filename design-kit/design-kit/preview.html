@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Design kit preview</title>
+  <script>(function(){try{var p=localStorage.getItem('reinforx.theme')||'system';var d=p==='dark'||(p==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();</script>
+  <link rel="stylesheet" href="css/kit.css" />
+  <style>
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .sw { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; font-size: 12px; background: var(--surface); }
+    .sw i { display: block; height: 48px; }
+    .sw div { padding: 6px 8px; }
+    .type-row { display: grid; grid-template-columns: 140px 1fr; gap: 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .type-row:last-child { border-bottom: 0; }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="mobile-bar">
+    <button class="icon-btn" type="button" aria-label="Open navigation" onclick="document.getElementById('app').classList.add('drawer-open')">☰</button>
+    <div class="brand-mark" aria-hidden="true">RX</div>
+    <span class="mobile-title">Design kit</span>
+    <button class="icon-btn" type="button" aria-label="Toggle theme" onclick="toggleTheme()">◐</button>
+  </header>
+  <div class="drawer-backdrop" onclick="document.getElementById('app').classList.remove('drawer-open')"></div>
+  <aside class="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">RX</div>
+      <div class="brand-text"><div class="brand-name">Reinforx AI</div><div class="brand-sub">Design kit preview</div></div>
+    </div>
+    <nav class="nav-scroll" aria-label="Primary">
+      <div class="nav-group"><a class="nav-item active" href="#" aria-current="page"><span class="nav-text">Overview</span></a></div>
+      <div class="nav-group"><div class="nav-label">Build</div>
+        <a class="nav-item" href="#"><span class="nav-text">Studio</span></a>
+        <a class="nav-item" href="#"><span class="nav-text">Knowledge</span><span class="nav-badge">3</span></a></div>
+      <div class="nav-group"><div class="nav-label">Govern</div>
+        <a class="nav-item" href="#"><span class="nav-text">Policies</span></a></div>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="avatar" aria-hidden="true">JD</div>
+      <div class="foot-text"><div class="who">Jordan Doe</div><div class="foot-sub">Owner</div></div>
+      <button class="icon-btn" type="button" aria-label="Toggle theme" onclick="toggleTheme()">◐</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">Design kit</div>
+        <h1 class="page-title">Warm editorial theme</h1>
+        <p class="page-sub">Cream canvas, terracotta accent, serif headings, system sans for UI. Toggle the theme from the sidebar footer.</p>
+      </div>
+      <div class="toolbar"><button class="btn" type="button">Secondary</button><button class="btn btn-primary" type="button">Primary action</button></div>
+    </div>
+
+    <div class="content">
+      <div class="grid g4">
+        <div class="card stat"><div class="stat-l">Monthly spend</div><div class="stat-v">$12,480</div><div class="stat-d">62% of budget</div></div>
+        <div class="card stat"><div class="stat-l">Active agents</div><div class="stat-v">21</div><div class="stat-d">3 awaiting approval</div></div>
+        <div class="card stat"><div class="stat-l">Blocked calls</div><div class="stat-v">1.2%</div><div class="stat-d">last 30 days</div></div>
+        <div class="card stat"><div class="stat-l">Eval score</div><div class="stat-v">0.91</div><div class="stat-d">+0.04 vs last run</div></div>
+      </div>
+
+      <section class="card">
+        <div class="card-h"><h2 class="card-t">Typography</h2><span class="card-s">System fonts, no downloads</span></div>
+        <div class="card-b">
+          <div class="type-row"><span class="muted">Display · serif</span><span style="font-family:var(--serif);font-size:34px;line-height:1.1">The governed home for every agent</span></div>
+          <div class="type-row"><span class="muted">Page title · serif 28</span><span class="page-title">Agent registry</span></div>
+          <div class="type-row"><span class="muted">Card title · sans 14.5/600</span><span class="card-t">Recent violations</span></div>
+          <div class="type-row"><span class="muted">Body · sans 14</span><span>Every model call and tool call runs through the same policies, budgets and audit trail.</span></div>
+          <div class="type-row"><span class="muted">Assistant reply · serif 15.5</span><span style="font-family:var(--serif);font-size:15.5px">Order 4821 is inside the 30-day refund window [1].</span></div>
+          <div class="type-row"><span class="muted">Mono · 12.5</span><code>orders.lookup_order({"order_id":"4821"})</code></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2 class="card-t">Colour tokens</h2></div>
+        <div class="card-b swatches" id="swatches"></div>
+      </section>
+
+      <div class="grid g2">
+        <section class="card">
+          <div class="card-h"><h2 class="card-t">Controls</h2></div>
+          <div class="card-b stack">
+            <div class="row wrap">
+              <button class="btn btn-primary" type="button">Primary</button>
+              <button class="btn" type="button">Default</button>
+              <button class="btn btn-ghost" type="button">Ghost</button>
+              <button class="btn btn-dark" type="button">Dark</button>
+              <button class="btn btn-danger" type="button">Delete</button>
+              <button class="btn btn-sm" type="button">Small</button>
+            </div>
+            <div class="seg" role="tablist" aria-label="Range"><button class="on" type="button">7 days</button><button type="button">30 days</button><button type="button">90 days</button></div>
+            <div class="form-grid">
+              <div class="field"><label for="n">Name</label><input id="n" class="input" placeholder="Support Copilot" /><span class="hint">Shown in the catalog</span></div>
+              <div class="field"><label for="r">Risk tier</label><select id="r" class="select"><option>Medium</option></select></div>
+              <div class="field full"><label for="d">Instructions</label><textarea id="d" class="textarea prose">You help support agents apply refund rules.</textarea></div>
+            </div>
+            <div class="chip-list"><span class="chip on">orders.lookup_order</span><span class="chip">tickets.search</span></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-h"><h2 class="card-t">Status and feedback</h2></div>
+          <div class="card-b stack">
+            <div class="row wrap">
+              <span class="badge b-good">Active</span><span class="badge b-info">Pending</span><span class="badge b-warning">Near limit</span>
+              <span class="badge b-serious">High risk</span><span class="badge b-critical">Blocked</span><span class="badge b-accent">New</span><span class="badge">Retired</span>
+            </div>
+            <div class="meter" role="meter" aria-label="Budget" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100"><span style="width:62%;background:var(--good)"></span></div>
+            <div class="info-box">Approval grants expire after 15 minutes.</div>
+            <div class="notice">This agent is close to its monthly budget.</div>
+            <div class="error-box">The request was blocked by policy “PII guard”.</div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-h"><h2 class="card-t">Table</h2></div>
+        <div class="table-wrap"><table class="t">
+          <thead><tr><th>Agent</th><th>Status</th><th class="r">Spend</th></tr></thead>
+          <tbody>
+            <tr><td><div class="cell-main">Support Copilot</div><div class="cell-sub">Customer Support</div></td><td><span class="badge b-good">Active</span></td><td class="r num">$1,284</td></tr>
+            <tr><td><div class="cell-main">Purchase Reviewer</div><div class="cell-sub">Finance</div></td><td><span class="badge b-info">Pending</span></td><td class="r num">$96</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="card chat">
+        <div class="card-h"><h2 class="card-t">Chat</h2></div>
+        <div class="chat-scroll">
+          <div class="msg user"><div class="msg-bubble">Refund $300 on order #4821</div></div>
+          <div class="msg assistant">
+            <div class="tool-calls"><details class="tool-call blocked"><summary><span class="mono">orders.issue_refund</span><span class="tool-status">blocked by policy</span></summary><div class="tool-io"><b>Reason</b><pre>Requires human approval</pre></div></details></div>
+            <div class="msg-bubble">I have asked a support lead to approve the $300 refund. The order is inside the 30-day window [1].</div>
+            <div class="cites"><span class="cite">[1] Refund policy</span></div>
+          </div>
+        </div>
+        <div class="chat-input"><textarea class="textarea" rows="1" aria-label="Message" placeholder="Ask anything…"></textarea><button class="btn btn-primary" type="button">Send</button></div>
+      </section>
+
+      <div class="tiles">
+        <article class="card tile"><div class="tile-h"><div class="tile-icon">SC</div><div><h3 class="tile-t">Support Copilot</h3><span class="badge b-good">Published</span></div></div><p>Helps support agents apply refund rules, SLAs and escalation paths.</p><div class="tile-foot">v3 · Customer Support</div></article>
+        <article class="card tile"><div class="tile-h"><div class="tile-icon">PR</div><div><h3 class="tile-t">Purchase Reviewer</h3><span class="badge b-info">Draft</span></div></div><p>Checks purchase orders against vendor and spend policy.</p><div class="tile-foot">v1 · Finance</div></article>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+  function toggleTheme() { var d = document.documentElement; var n = d.dataset.theme === 'dark' ? 'light' : 'dark'; d.dataset.theme = n; try { localStorage.setItem('reinforx.theme', n); } catch (e) {} }
+  var names = ['bg','surface','surface-2','border','text','text-2','text-3','accent','accent-hover','accent-soft','good','warning','serious','critical','series-1','series-2','series-3','series-4','series-5','series-6','series-7','series-8'];
+  var host = document.getElementById('swatches');
+  function paint() {
+    var cs = getComputedStyle(document.documentElement);
+    host.innerHTML = names.map(function (n) {
+      return '<div class="sw"><i style="background:var(--' + n + ')"></i><div><b>--' + n + '</b><br><span class="mono muted">' + cs.getPropertyValue('--' + n).trim() + '</span></div></div>';
+    }).join('');
+  }
+  paint();
+  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+</body>
+</html>
