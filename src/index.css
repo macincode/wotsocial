@@ -1,72 +1,49 @@
 @import "tailwindcss";
+@import "./design-kit/css/tokens.css";
+@import "./design-kit/tailwind/theme.css";
+@import "./design-kit/css/public-controls.css";
+@import "./design-kit/css/components.css";
+@import "./design-kit/css/marketing.css";
 
 /* ==========================================================================
-   WotSocial design tokens
-
-   A black-and-white product with violet/pink used only where something is
-   live, selected, or asking for attention. Neutrals carry a slight violet
-   bias so greys sit with the accent instead of fighting it.
+   WotSocial aliases on top of the design-kit tokens.
+   Existing pages keep using canvas / sunk / ink-4 / ok / warn / danger / blush.
    ========================================================================== */
 
-@theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
-    "Cascadia Mono", monospace;
+@theme inline {
+  --color-canvas: var(--bg);
+  --color-sunk: var(--surface-2);
+  --color-ink-4: var(--text-3);
+  --color-accent-line: color-mix(in srgb, var(--accent) 28%, var(--border));
 
-  /* Surfaces, light to dark */
-  --color-canvas: #FAFAFB;
-  --color-surface: #FFFFFF;
-  --color-sunk: #F5F4F8;
-  --color-line: #E8E6EC;
-  --color-line-strong: #D6D3DE;
+  --color-blush: var(--serious);
+  --color-blush-ink: var(--serious-ink);
+  --color-blush-soft: var(--serious-soft);
+  --color-blush-line: color-mix(in srgb, var(--serious) 28%, var(--border));
 
-  /* Ink, strongest to faintest */
-  --color-ink: #17161A;
-  --color-ink-2: #45424D;
-  --color-ink-3: #6F6B7A;
-  --color-ink-4: #9B97A6;
-
-  /* Accent — violet leading, pink as the second note */
-  --color-accent: #6D4AFF;
-  --color-accent-hover: #5A35F0;
-  --color-accent-ink: #4A2ED0;
-  --color-accent-soft: #F1EDFF;
-  --color-accent-line: #DDD3FF;
-
-  --color-blush: #DB4F9E;
-  --color-blush-ink: #B33379;
-  --color-blush-soft: #FDEEF6;
-  --color-blush-line: #F8D6E8;
-
-  /* Semantic — separate from the accent, never used decoratively */
-  --color-ok: #0F7A56;
-  --color-ok-soft: #E7F5EF;
-  --color-ok-line: #C4E6D8;
-  --color-warn: #8F5D0C;
-  --color-warn-soft: #FCF3E1;
-  --color-warn-line: #F0DDB6;
-  --color-danger: #BE3128;
-  --color-danger-soft: #FDECEA;
-  --color-danger-line: #F6CFCB;
+  --color-ok: var(--good);
+  --color-ok-soft: var(--good-soft);
+  --color-ok-line: color-mix(in srgb, var(--good) 28%, var(--border));
+  --color-warn: var(--warning-ink);
+  --color-warn-soft: var(--warning-soft);
+  --color-warn-line: color-mix(in srgb, var(--warning) 35%, var(--border));
+  --color-danger: var(--critical);
+  --color-danger-soft: var(--critical-soft);
+  --color-danger-line: color-mix(in srgb, var(--critical) 28%, var(--border));
 
   --radius-xs: 6px;
   --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-md: var(--radius);
   --radius-lg: 16px;
   --radius-xl: 20px;
 
-  /* Shadows stay soft and low — nothing floats far off the page */
-  --shadow-xs: 0 1px 2px rgba(23, 22, 26, 0.05);
-  --shadow-sm: 0 1px 2px rgba(23, 22, 26, 0.05), 0 2px 8px -4px rgba(23, 22, 26, 0.08);
-  --shadow-md: 0 1px 2px rgba(23, 22, 26, 0.04), 0 8px 24px -12px rgba(23, 22, 26, 0.16);
-  --shadow-lift: 0 2px 4px rgba(23, 22, 26, 0.04), 0 16px 40px -20px rgba(23, 22, 26, 0.24);
-  --shadow-accent: 0 2px 6px rgba(109, 74, 255, 0.18), 0 12px 28px -14px rgba(109, 74, 255, 0.32);
+  --shadow-xs: var(--shadow);
+  --shadow-sm: var(--shadow);
+  --shadow-md: var(--shadow);
+  --shadow-lift: var(--shadow-lg);
+  --shadow-accent: 0 2px 6px color-mix(in srgb, var(--accent) 22%, transparent),
+    0 12px 28px -14px color-mix(in srgb, var(--accent) 36%, transparent);
 }
-
-/* ==========================================================================
-   Base
-   ========================================================================== */
 
 @layer base {
   html {
@@ -74,38 +51,35 @@
   }
 
   body {
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
-    font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Headings run tight; Jakarta has enough width to carry it. */
   h1, h2, h3, h4 {
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
-  /* Figures that sit in columns should line up. */
   th, td, .tabular {
     font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
     border-radius: 4px;
   }
 
   ::selection {
-    background: var(--color-accent-soft);
-    color: var(--color-accent-ink);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
   }
 
   ::placeholder {
-    color: var(--color-ink-4);
+    color: var(--text-3);
   }
 
   input, textarea, select, button {
@@ -122,36 +96,65 @@
   }
 }
 
-/* ==========================================================================
-   Utilities used across studios
-   ========================================================================== */
+/* Dark mode: bg-ink becomes light, so white labels on ink surfaces need the canvas color. */
+:root[data-theme='dark'] .bg-ink.text-white,
+:root[data-theme='dark'] .bg-ink .text-white,
+:root[data-theme='dark'] .bg-ink [class*='text-white'],
+:root[data-theme='dark'] .hover\:bg-ink-2:hover {
+  color: var(--bg);
+}
+
+.bg-accent.text-white,
+.bg-accent .text-white {
+  color: var(--accent-contrast);
+}
+
+/* Kit base sets unlayered a { color: inherit; text-decoration: none }, which would hide Tailwind link styles. */
+a.underline,
+a.hover\:underline:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+a.text-accent-ink { color: var(--accent-ink); }
+
+/* Unlayered .btn { display: inline-flex } would otherwise beat Tailwind hidden. */
+.btn.hidden { display: none; }
+@media (min-width: 768px) {
+  .btn.md\:inline-flex { display: inline-flex; }
+}
+
+/* Kit .grid sets unlayered gap: 16px, which would override Tailwind gap-* on studio pages. */
+.grid { gap: revert-layer; }
+.grid[class*="gap-x-"] { column-gap: revert-layer; }
+.grid[class*="gap-y-"] { row-gap: revert-layer; }
+
+/* Keep the existing Layout collapse/drawer. Kit .nav-item still supplies the look. */
+.nav-item { width: 100%; }
+.nav-label { padding-left: 10px; }
 
 @layer utilities {
-  /* Scrollbars inside panels, kept out of the way. */
   .scroll-slim {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-line-strong) transparent;
+    scrollbar-color: var(--border-strong) transparent;
   }
   .scroll-slim::-webkit-scrollbar { width: 8px; height: 8px; }
   .scroll-slim::-webkit-scrollbar-track { background: transparent; }
   .scroll-slim::-webkit-scrollbar-thumb {
-    background: var(--color-line-strong);
+    background: var(--border-strong);
     border-radius: 999px;
   }
 
-  /* The one place the two accent hues are used together: a live signal. */
   .accent-thread {
-    background-image: linear-gradient(90deg, var(--color-accent), var(--color-blush));
+    background-image: linear-gradient(90deg, var(--accent), var(--serious));
   }
 
   .text-accent-thread {
-    background-image: linear-gradient(90deg, var(--color-accent), var(--color-blush));
+    background-image: linear-gradient(90deg, var(--accent), var(--serious));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  /* A quiet dot that pulses only while something is genuinely in flight. */
   .pulse-live::before {
     content: "";
     display: inline-block;
@@ -168,16 +171,9 @@
     50% { opacity: 0.35; }
   }
 
-  /* Device mockups: a real phone aspect, so previews stop guessing. */
-  .device-portrait {
-    aspect-ratio: 9 / 19.5;
-  }
-  .device-square {
-    aspect-ratio: 1 / 1;
-  }
-  .device-feed {
-    aspect-ratio: 4 / 5;
-  }
+  .device-portrait { aspect-ratio: 9 / 19.5; }
+  .device-square { aspect-ratio: 1 / 1; }
+  .device-feed { aspect-ratio: 4 / 5; }
 
   .connector-marquee {
     animation: connector-scroll 28s linear infinite;
@@ -193,9 +189,7 @@
   to { transform: translateX(-50%); }
 }
 
-.rise-card-wait {
-  opacity: 0;
-}
+.rise-card-wait { opacity: 0; }
 
 .rise-card {
   animation: rise-word 640ms cubic-bezier(0.22, 1, 0.36, 1) both;

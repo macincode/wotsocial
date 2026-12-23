@@ -62,7 +62,7 @@ export function BrandSelector({ activeBrandId, onBrandChange, className = '' }: 
     return (
       <button
         onClick={() => navigate('/brand-setup')}
-        className={`inline-flex items-center gap-2 px-3 py-2 bg-sunk text-ink-2 hover:bg-ink hover:text-white rounded-xl text-xs font-semibold border border-line transition-colors ${className}`}
+        className={`inline-flex items-center gap-2 px-3 py-2 bg-sunk text-ink-2 hover:bg-accent hover:text-accent-contrast rounded-xl text-xs font-semibold border border-line transition-colors ${className}`}
       >
         <Plus className="w-3.5 h-3.5" />
         Create Brand First
@@ -102,19 +102,19 @@ export function BrandSelector({ activeBrandId, onBrandChange, className = '' }: 
                 onClick={() => handleSelect(b)}
                 className={`w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition-colors ${
                   selectedBrand?.id === b.id 
-                    ? 'bg-ink text-white font-medium' 
+                    ? 'bg-accent-soft text-accent-ink font-medium' 
                     : 'text-ink-2 hover:bg-sunk'
                 }`}
               >
                 <div className="flex items-center gap-2 truncate">
                   <div className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0 ${
-                    selectedBrand?.id === b.id ? 'bg-ink-2 text-white' : 'bg-sunk text-ink-3'
+                    selectedBrand?.id === b.id ? 'bg-accent text-accent-contrast' : 'bg-sunk text-ink-3'
                   }`}>
                     {b.name.charAt(0)}
                   </div>
                   <span className="truncate">{b.name}</span>
                 </div>
-                {selectedBrand?.id === b.id && <Check className="w-3.5 h-3.5 shrink-0 text-white" />}
+                {selectedBrand?.id === b.id && <Check className="w-3.5 h-3.5 shrink-0 text-accent" />}
               </button>
             ))}
           </div>

@@ -398,7 +398,7 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
   const savedLocalClaude = typeof window !== 'undefined' ? (localStorage.getItem('claude_api_key') || '').trim() : '';
 
   if (loading) {
-    return <div className="py-12 text-center text-sm text-zinc-500">Loading 4-stage pipeline…</div>;
+    return <div className="py-12 text-center text-sm text-ink-3">Loading 4-stage pipeline…</div>;
   }
 
   return (
@@ -410,7 +410,7 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Pipeline Engines:</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-ink-3">Pipeline Engines:</span>
             {providers.map(p => (
               <Badge key={p.id} tone={p.connected ? 'ok' : 'neutral'}>
                 {p.label}: {p.connected ? 'Connected' : 'Not connected'}
@@ -424,17 +424,17 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
         </div>
 
         {showConnections && (
-          <div className="mt-4 grid gap-4 border-t border-zinc-200 pt-4 md:grid-cols-3">
+          <div className="mt-4 grid gap-4 border-t border-line pt-4 md:grid-cols-3">
             {providers.map(p => (
-              <div key={p.id} className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50/60 p-3">
+              <div key={p.id} className="space-y-2 rounded-lg border border-line bg-sunk p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-zinc-900">{p.label}</span>
+                  <span className="text-sm font-semibold text-ink">{p.label}</span>
                   {p.connected && <Badge tone="ok">Connected</Badge>}
                 </div>
-                <p className="text-xs text-zinc-500">{p.stageLabel}</p>
+                <p className="text-xs text-ink-3">{p.stageLabel}</p>
                 {p.connected ? (
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-xs text-zinc-600">{p.connection?.name || p.connection?.tokenPreview}</span>
+                    <span className="text-xs text-ink-2">{p.connection?.name || p.connection?.tokenPreview}</span>
                     <Button
                       size="sm"
                       variant="ghost"
@@ -489,8 +489,8 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
                 onClick={() => selectPipeline(p)}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                   activePipelineId === p.id
-                    ? 'border-zinc-900 bg-zinc-900 text-white'
-                    : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
+                    ? 'border-accent bg-accent text-accent-contrast'
+                    : 'border-line bg-surface text-ink-2 hover:border-line-strong'
                 }`}
               >
                 {p.title}
@@ -498,7 +498,7 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
               <button
                 onClick={() => deletePipeline(p.id)}
                 title="Delete pipeline"
-                className="rounded p-1 text-zinc-400 hover:text-rose-600"
+                className="rounded p-1 text-ink-4 hover:text-danger"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -527,20 +527,20 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
               onClick={() => setActiveStage(st.id)}
               className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition ${
                 isCurrent
-                  ? 'border-indigo-500 bg-indigo-50/50 ring-1 ring-indigo-500'
-                  : 'border-zinc-200 bg-white hover:border-zinc-300'
+                  ? 'border-accent bg-accent-soft ring-1 ring-accent'
+                  : 'border-line bg-surface hover:border-line-strong'
               }`}
             >
               <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                isDone ? 'bg-emerald-100 text-emerald-700' : isCurrent ? 'bg-indigo-600 text-white' : 'bg-zinc-100 text-zinc-600'
+                isDone ? 'bg-ok-soft text-ok' : isCurrent ? 'bg-accent text-accent-contrast' : 'bg-sunk text-ink-2'
               }`}>
                 {isDone ? <CheckCircle2 className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
               </div>
               <div>
-                <div className="text-xs font-semibold text-zinc-900">
+                <div className="text-xs font-semibold text-ink">
                   {st.num}. {st.label}
                 </div>
-                <div className="text-[11px] text-zinc-500">{st.sub}</div>
+                <div className="text-[11px] text-ink-3">{st.sub}</div>
               </div>
             </button>
           );
@@ -577,15 +577,15 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
               </Field>
 
               {activeSkill && (
-                <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-xs text-zinc-700 space-y-1">
-                  <div className="flex items-center justify-between font-semibold text-zinc-900">
+                <div className="rounded-lg border border-line bg-sunk p-3 text-xs text-ink-2 space-y-1">
+                  <div className="flex items-center justify-between font-semibold text-ink">
                     <span>{activeSkill.name}</span>
                     <Badge tone="accent">v{activeSkill.version}</Badge>
                   </div>
                   <p>{activeSkill.instructions}</p>
-                  {activeSkill.pacingGuide && <p className="text-zinc-500">Pacing: {activeSkill.pacingGuide}</p>}
+                  {activeSkill.pacingGuide && <p className="text-ink-3">Pacing: {activeSkill.pacingGuide}</p>}
                   {activeSkill.iterationNotes.length > 0 && (
-                    <div className="pt-1 text-[11px] text-indigo-700">
+                    <div className="pt-1 text-[11px] text-accent-ink">
                       Latest learned rule: {activeSkill.iterationNotes[activeSkill.iterationNotes.length - 1]}
                     </div>
                   )}
@@ -593,7 +593,7 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
               )}
 
               {showNewSkill && (
-                <div className="space-y-2 rounded-lg border border-indigo-200 bg-indigo-50/40 p-3">
+                <div className="space-y-2 rounded-lg border border-accent-line bg-accent-soft p-3">
                   <SectionLabel>New Video Skill</SectionLabel>
                   <Input
                     value={newSkillName}
@@ -650,19 +650,19 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
               <CardHeader title="Storyboard Output" description="Review Claude's scene breakdown before attaching Figma screens." />
               {activePipeline?.storyboard ? (
                 <div className="space-y-3">
-                  <div className="rounded-lg bg-zinc-50 p-3 text-xs">
-                    <div className="font-semibold text-zinc-900">{activePipeline.storyboard.title}</div>
-                    <div className="text-zinc-600">{activePipeline.storyboard.hookSummary}</div>
+                  <div className="rounded-lg bg-sunk p-3 text-xs">
+                    <div className="font-semibold text-ink">{activePipeline.storyboard.title}</div>
+                    <div className="text-ink-2">{activePipeline.storyboard.hookSummary}</div>
                   </div>
                   {activePipeline.storyboard.scenes.map(sc => (
-                    <div key={sc.id} className="rounded-lg border border-zinc-200 p-3 text-xs space-y-1">
-                      <div className="flex items-center justify-between font-semibold text-zinc-900">
+                    <div key={sc.id} className="rounded-lg border border-line p-3 text-xs space-y-1">
+                      <div className="flex items-center justify-between font-semibold text-ink">
                         <span>Scene {sc.order}: {sc.title}</span>
                         <Badge>{sc.durationSeconds}s · {sc.cameraMotion}</Badge>
                       </div>
-                      <p className="text-zinc-600">{sc.visualDescription}</p>
-                      <p className="text-indigo-700">Figma hint: {sc.figmaScreenHint}</p>
-                      <p className="text-zinc-800 font-medium">Overlay: “{sc.textOverlay}”</p>
+                      <p className="text-ink-2">{sc.visualDescription}</p>
+                      <p className="text-accent-ink">Figma hint: {sc.figmaScreenHint}</p>
+                      <p className="text-ink font-medium">Overlay: “{sc.textOverlay}”</p>
                     </div>
                   ))}
                   <Button size="sm" variant="primary" onClick={() => setActiveStage('figma')}>
@@ -670,7 +670,7 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
                   </Button>
                 </div>
               ) : (
-                <p className="py-8 text-center text-xs text-zinc-500">
+                <p className="py-8 text-center text-xs text-ink-3">
                   Run Stage 1 to generate your skill-guided storyboard.
                 </p>
               )}
@@ -712,17 +712,17 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
                       key={sc.nodeId}
                       onClick={() => toggleScreen(sc)}
                       className={`overflow-hidden rounded-lg border text-left transition ${
-                        isSel ? 'border-indigo-600 ring-2 ring-indigo-500/30' : 'border-zinc-200 hover:border-zinc-300'
+                        isSel ? 'border-accent ring-2 ring-accent/30' : 'border-line hover:border-line-strong'
                       }`}
                     >
                       {sc.imageUrl ? (
-                        <img src={sc.imageUrl} alt={sc.name} className="h-32 w-full bg-zinc-100 object-contain" />
+                        <img src={sc.imageUrl} alt={sc.name} className="h-32 w-full bg-sunk object-contain" />
                       ) : (
-                        <div className="flex h-32 items-center justify-center bg-zinc-100 text-xs text-zinc-400">No preview</div>
+                        <div className="flex h-32 items-center justify-center bg-sunk text-xs text-ink-4">No preview</div>
                       )}
                       <div className="p-2 text-xs">
-                        <div className="truncate font-semibold text-zinc-900">{sc.name}</div>
-                        <div className="truncate text-[11px] text-zinc-500">{sc.pageName} · {sc.type}</div>
+                        <div className="truncate font-semibold text-ink">{sc.name}</div>
+                        <div className="truncate text-[11px] text-ink-3">{sc.pageName} · {sc.type}</div>
                       </div>
                     </button>
                   );
@@ -736,8 +736,8 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
               <SectionLabel>Map Selected Screens to Storyboard Scenes</SectionLabel>
               <div className="space-y-2">
                 {selectedScreens.map(sc => (
-                  <div key={sc.nodeId} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 p-2.5 text-xs">
-                    <span className="font-medium text-zinc-900">{sc.name}</span>
+                  <div key={sc.nodeId} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-2.5 text-xs">
+                    <span className="font-medium text-ink">{sc.name}</span>
                     <Select
                       value={sc.sceneId || ''}
                       onChange={e => assignScreenToScene(sc.nodeId, e.target.value)}
@@ -783,12 +783,12 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
 
           {activePipeline?.chatgptPrompts && (
             <div className="space-y-4">
-              <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-xs space-y-1">
-                <div className="font-semibold text-zinc-900">Master Creative Prompt</div>
-                <p className="text-zinc-700">{activePipeline.chatgptPrompts.masterPrompt}</p>
+              <div className="rounded-lg border border-line bg-sunk p-3 text-xs space-y-1">
+                <div className="font-semibold text-ink">Master Creative Prompt</div>
+                <p className="text-ink-2">{activePipeline.chatgptPrompts.masterPrompt}</p>
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {activePipeline.chatgptPrompts.colorPalette?.map((hex, i) => (
-                    <span key={i} className="inline-flex items-center gap-1 rounded border border-zinc-200 bg-white px-2 py-0.5 text-[11px]">
+                    <span key={i} className="inline-flex items-center gap-1 rounded border border-line bg-surface px-2 py-0.5 text-[11px]">
                       <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: hex }} />
                       {hex}
                     </span>
@@ -798,10 +798,10 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
 
               <div className="space-y-2">
                 {activePipeline.chatgptPrompts.scenePrompts?.map(sp => (
-                  <div key={sp.sceneId} className="rounded-lg border border-zinc-200 p-3 text-xs space-y-1">
-                    <div className="font-semibold text-zinc-900">{sp.sceneId}</div>
-                    <p className="text-zinc-700">{sp.prompt}</p>
-                    <p className="text-indigo-700">Motion: {sp.motionCue} · Timing: {sp.overlayTiming}</p>
+                  <div key={sp.sceneId} className="rounded-lg border border-line p-3 text-xs space-y-1">
+                    <div className="font-semibold text-ink">{sp.sceneId}</div>
+                    <p className="text-ink-2">{sp.prompt}</p>
+                    <p className="text-accent-ink">Motion: {sp.motionCue} · Timing: {sp.overlayTiming}</p>
                   </div>
                 ))}
               </div>
@@ -849,7 +849,7 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
                   onError={msg => report('error', msg)}
                 />
               ) : (
-                <p className="py-10 text-center text-xs text-zinc-500">
+                <p className="py-10 text-center text-xs text-ink-3">
                   Click “Generate Video with Claude” to compile and preview your video.
                 </p>
               )}
@@ -873,12 +873,12 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
                 />
               </Field>
 
-              <label className="flex items-center gap-2 text-xs text-zinc-700">
+              <label className="flex items-center gap-2 text-xs text-ink-2">
                 <input
                   type="checkbox"
                   checked={applyToSkill}
                   onChange={e => setApplyToSkill(e.target.checked)}
-                  className="rounded border-zinc-300"
+                  className="rounded border-line-strong"
                 />
                 <span>Also update Skill {activeSkill ? `"${activeSkill.name}"` : ''} with this feedback</span>
               </label>
@@ -894,12 +894,12 @@ export const FourStageVideoPipeline: React.FC<Props> = ({ brand }) => {
               </Button>
 
               {activePipeline?.iterations && activePipeline.iterations.length > 0 && (
-                <div className="space-y-2 border-t border-zinc-200 pt-3">
+                <div className="space-y-2 border-t border-line pt-3">
                   <SectionLabel>Iteration History</SectionLabel>
                   {activePipeline.iterations.map(it => (
-                    <div key={it.id} className="rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 text-xs space-y-1">
-                      <div className="font-medium text-zinc-900">“{it.feedback}”</div>
-                      <div className="text-zinc-600">{it.reasoning}</div>
+                    <div key={it.id} className="rounded-lg border border-line bg-sunk p-2.5 text-xs space-y-1">
+                      <div className="font-medium text-ink">“{it.feedback}”</div>
+                      <div className="text-ink-2">{it.reasoning}</div>
                       {it.appliedToSkill && <Badge tone="ok">Skill Updated</Badge>}
                     </div>
                   ))}

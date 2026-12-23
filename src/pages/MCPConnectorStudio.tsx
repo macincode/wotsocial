@@ -6,7 +6,7 @@ import {
 import { MCPLogEvent, MCP_SERVER_PATH } from '../services/mcpBridge';
 import { mcpApi, describeError } from '../services/integrationsApi';
 import { BrandSelector } from '../components/BrandSelector';
-import { TabNav } from '../components/ui';
+import { TabNav, PageHeader } from '../components/ui';
 import { saveDraftMedia } from '../services/mediaStorage';
 import { 
   Cpu, Sparkles, Copy, Check, Terminal, Folder, ShieldCheck, RefreshCw, 
@@ -214,19 +214,12 @@ export function MCPConnectorStudio() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-16 font-sans">
       {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-white bg-accent px-3 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-              <Cpu className="w-3.5 h-3.5" />
-              Anthropic Model Context Protocol (MCP) Standard
-            </span>
-          </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">Claude MCP Connector & Image Ingest Hub</h1>
-          <p className="text-ink-3 mt-1">Connect Claude Desktop, Claude Web, or Cursor directly to WotSocial. Generate images inside Claude and automatically receive them here.</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
+      <PageHeader
+        eyebrow="Anthropic Model Context Protocol (MCP) Standard"
+        title="Claude MCP Connector & Image Ingest Hub"
+        description="Connect Claude Desktop, Claude Web, or Cursor directly to WotSocial. Generate images inside Claude and automatically receive them here."
+        actions={
+          <>
           <BrandSelector
             activeBrandId={brand?.id}
             onBrandChange={(selected) => {
@@ -240,8 +233,9 @@ export function MCPConnectorStudio() {
             <ShieldCheck className="w-4 h-4 text-ok" />
             <span>MCP Server Active (JSON-RPC stdio)</span>
           </div>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {/* Main Tabs Navigation */}
       {banner && (
@@ -289,7 +283,7 @@ export function MCPConnectorStudio() {
                 </div>
                 <button
                   onClick={handleCopyConfig}
-                  className="px-4 py-2 bg-ink hover:bg-ink-2 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-sm"
+                  className="px-4 py-2 bg-accent hover:bg-accent-hover text-accent-contrast text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-sm"
                 >
                   {copiedConfig ? <Check className="w-4 h-4 text-ok" /> : <Copy className="w-4 h-4" />}
                   {copiedConfig ? 'Config Copied!' : 'Copy Config JSON'}
@@ -335,7 +329,7 @@ export function MCPConnectorStudio() {
 
               <div className="space-y-4 text-xs font-medium">
                 <div className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-ink text-white flex items-center justify-center font-bold shrink-0 text-xs">1</span>
+                  <span className="w-6 h-6 rounded-full bg-accent text-accent-contrast flex items-center justify-center font-bold shrink-0 text-xs">1</span>
                   <div>
                     <div className="font-bold text-ink">Open Claude Desktop Settings</div>
                     <p className="text-ink-3">Launch Claude Desktop app on Mac/PC and go to Settings &gt; Developer.</p>
@@ -343,7 +337,7 @@ export function MCPConnectorStudio() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-ink text-white flex items-center justify-center font-bold shrink-0 text-xs">2</span>
+                  <span className="w-6 h-6 rounded-full bg-accent text-accent-contrast flex items-center justify-center font-bold shrink-0 text-xs">2</span>
                   <div>
                     <div className="font-bold text-ink">Edit Configuration File</div>
                     <p className="text-ink-3">Click "Edit Config" to open <span className="font-mono bg-sunk px-1 py-0.5 rounded text-ink-2">claude_desktop_config.json</span> in Finder.</p>
@@ -351,7 +345,7 @@ export function MCPConnectorStudio() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-ink text-white flex items-center justify-center font-bold shrink-0 text-xs">3</span>
+                  <span className="w-6 h-6 rounded-full bg-accent text-accent-contrast flex items-center justify-center font-bold shrink-0 text-xs">3</span>
                   <div>
                     <div className="font-bold text-ink">Paste WotSocial MCP Snippet</div>
                     <p className="text-ink-3">Paste the JSON snippet on the left into your file and save it.</p>
@@ -359,7 +353,7 @@ export function MCPConnectorStudio() {
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-full bg-ink text-white flex items-center justify-center font-bold shrink-0 text-xs">4</span>
+                  <span className="w-6 h-6 rounded-full bg-accent text-accent-contrast flex items-center justify-center font-bold shrink-0 text-xs">4</span>
                   <div>
                     <div className="font-bold text-ink">Restart Claude & Start Generating</div>
                     <p className="text-ink-3">Restart Claude Desktop. You will see WotSocial's hammer/tool icon ready!</p>
@@ -408,7 +402,7 @@ export function MCPConnectorStudio() {
                         ) : (
                           <video src={asset.url} controls className="w-full h-full object-cover" />
                         )}
-                        <span className="absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wider bg-accent text-white px-2 py-0.5 rounded">
+                        <span className="absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wider bg-accent text-accent-contrast px-2 py-0.5 rounded">
                           Claude MCP Ingest
                         </span>
                       </div>
@@ -425,7 +419,7 @@ export function MCPConnectorStudio() {
                           await saveDraftMedia(asset.url, asset.type);
                           navigate('/generate');
                         }}
-                        className="w-full py-1.5 bg-ink hover:bg-ink-2 text-white text-[11px] font-bold rounded-lg transition-all flex items-center justify-center gap-1 shadow-xs"
+                        className="w-full py-1.5 bg-accent hover:bg-accent-hover text-accent-contrast text-[11px] font-bold rounded-lg transition-all flex items-center justify-center gap-1 shadow-xs"
                       >
                         <Sparkles className="w-3.5 h-3.5 text-warn-line" /> Use in Content Studio
                       </button>
@@ -506,7 +500,7 @@ export function MCPConnectorStudio() {
               <button
                 onClick={handleRunSandboxTest}
                 disabled={executing}
-                className="w-full py-3 bg-accent hover:bg-accent text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
+                className="w-full py-3 bg-accent hover:bg-accent text-accent-contrast font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
               >
                 {executing ? <RefreshCw className="w-4 h-4 animate-spin text-warn-line" /> : <Play className="w-4 h-4" />}
                 {executing ? 'Calling the tool…' : 'Run tool'}
@@ -564,7 +558,7 @@ export function MCPConnectorStudio() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleGenerateKey(false)}
-                  className="px-3.5 py-1.5 bg-ink hover:bg-ink-2 text-white text-xs font-bold rounded-xl transition-all"
+                  className="px-3.5 py-1.5 bg-accent hover:bg-accent-hover text-accent-contrast text-xs font-bold rounded-xl transition-all"
                 >
                   Generate key
                 </button>
@@ -590,7 +584,7 @@ export function MCPConnectorStudio() {
                   />
                   <button
                     onClick={handleCopyKey}
-                    className="px-4 py-2.5 bg-ink hover:bg-ink-2 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shrink-0"
+                    className="px-4 py-2.5 bg-accent hover:bg-accent-hover text-accent-contrast text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shrink-0"
                   >
                     {copiedKey ? <Check className="w-4 h-4 text-ok" /> : <Copy className="w-4 h-4" />}
                     {copiedKey ? 'Copied' : 'Copy key'}

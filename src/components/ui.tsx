@@ -30,18 +30,13 @@ export function PageHeader({
     <header className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
       <div className="min-w-0 space-y-2">
         {eyebrow && (
-          <div className="flex items-center gap-2.5">
-            <span className="h-px w-6 rounded accent-thread" aria-hidden="true" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.13em] text-accent">
-              {eyebrow}
-            </span>
-          </div>
+          <div className="eyebrow">{eyebrow}</div>
         )}
-        <h1 className="text-[27px] font-extrabold leading-[1.15] tracking-tight text-ink">
+        <h1 className="page-title">
           {title}
         </h1>
         {description && (
-          <p className="max-w-[68ch] text-sm leading-relaxed text-ink-3">{description}</p>
+          <p className="page-sub">{description}</p>
         )}
         {children}
       </div>
@@ -121,7 +116,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-xl border border-line bg-surface shadow-sm',
+        'rounded-[var(--radius)] border border-line bg-surface shadow-sm',
         padded && 'p-6',
         className
       )}
@@ -171,8 +166,8 @@ export function SectionLabel({ children, className }: { children: React.ReactNod
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent';
 
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
-  primary: 'bg-ink text-white hover:bg-ink-2 shadow-sm',
-  accent: 'bg-accent text-white hover:bg-accent-hover shadow-accent',
+  primary: 'bg-accent text-accent-contrast hover:bg-accent-hover shadow-sm',
+  accent: 'bg-accent text-accent-contrast hover:bg-accent-hover shadow-accent',
   secondary: 'bg-surface text-ink border border-line-strong hover:bg-sunk',
   ghost: 'bg-transparent text-ink-2 hover:bg-sunk',
   danger: 'bg-danger-soft text-danger border border-danger-line hover:bg-danger hover:text-white'
@@ -351,7 +346,7 @@ export function StatCard({
         <SectionLabel>{label}</SectionLabel>
         {Icon && <Icon className="h-3.5 w-3.5 text-ink-4" />}
       </div>
-      <div className={cn('text-[26px] font-extrabold leading-none tabular', valueTone)}>{value}</div>
+      <div className={cn('stat-v', valueTone)}>{value}</div>
       {hint && <div className="text-[11px] font-semibold text-ink-4">{hint}</div>}
     </div>
   );

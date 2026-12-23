@@ -4,6 +4,7 @@ import { getBrands, deleteBrand } from '../dbAdapter';
 import { auth } from '../auth';
 import { Plus, Globe, Settings, Trash2, ExternalLink, Briefcase, Bot, Layers } from 'lucide-react';
 import { hostnameOf } from '../lib/url';
+import { PageHeader, Button } from '../components/ui';
 
 export function Brands() {
   const navigate = useNavigate();
@@ -47,19 +48,15 @@ export function Brands() {
 
   return (
     <div className="space-y-8 max-w-5xl">
-      <header className="flex items-center justify-between">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">Brand Identities</h1>
-          <p className="text-ink-3 mt-1">Manage multiple brands and their content strategies.</p>
-        </div>
-        <button
-          onClick={() => navigate('/brand-setup')}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-ink text-white font-medium rounded-xl hover:bg-ink-2 transition-colors shadow-sm"
-        >
-          <Plus className="w-4 h-4" />
-          Add New Brand
-        </button>
-      </header>
+      <PageHeader
+        title="Brand Identities"
+        description="Manage multiple brands and their content strategies."
+        actions={
+          <Button variant="primary" icon={Plus} onClick={() => navigate('/brand-setup')}>
+            Add New Brand
+          </Button>
+        }
+      />
 
       {brands.length === 0 ? (
         <div className="bg-surface border-2 border-dashed border-line rounded-3xl p-12 text-center">
@@ -70,7 +67,7 @@ export function Brands() {
           <p className="text-ink-3 mt-1 mb-6">Create your first brand identity to start generating content.</p>
           <button
             onClick={() => navigate('/brand-setup')}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-ink text-white font-medium rounded-xl hover:bg-ink-2 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-accent-contrast font-medium rounded-xl hover:bg-accent-hover transition-colors"
           >
             <Plus className="w-4 h-4" />
             Create Brand
@@ -166,7 +163,7 @@ export function Brands() {
                     localStorage.setItem('activeBrandId', brand.id);
                     navigate(`/brand-strategy/${brand.id}`);
                   }}
-                  className="col-span-2 py-2 bg-ink text-white text-xs font-semibold rounded-xl hover:bg-ink-2 transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                  className="col-span-2 py-2 bg-accent text-accent-contrast text-xs font-semibold rounded-xl hover:bg-accent-hover transition-all flex items-center justify-center gap-1.5 shadow-sm"
                   title="View saved AI brand positioning, competitor research, and content pillars"
                 >
                   <Layers className="w-3.5 h-3.5" />

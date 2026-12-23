@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { useActiveBrandId } from '../hooks/useActiveBrandId';
 import { governanceApi, Approval } from '../services/governanceApi';
 import { authFetch } from '../apiClient';
+import { PageHeader } from '../components/ui';
 
 export function Scheduler() {
   const [posts, setPosts] = useState<any[]>([]);
@@ -187,12 +188,11 @@ export function Scheduler() {
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-16 font-sans">
       {/* Header */}
-      <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">Content Schedule Calendar</h1>
-          <p className="text-ink-3 mt-1">Review, approve, preview, and manage scheduled posts across all your connected social accounts.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
+      <PageHeader
+        title="Content Schedule Calendar"
+        description="Review, approve, preview, and manage scheduled posts across all your connected social accounts."
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
           {/* View Switcher */}
           <div className="flex bg-sunk p-1 rounded-xl border border-line">
             <button
@@ -222,8 +222,9 @@ export function Scheduler() {
               localStorage.setItem('activeBrandId', selected.id);
             }}
           />
-        </div>
-      </header>
+          </div>
+        }
+      />
 
       {/* Search & Custom Filter Bar */}
       <div className="bg-surface border border-line rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-4">
@@ -344,7 +345,7 @@ export function Scheduler() {
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className={`text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center ${
-                      isDayToday ? 'bg-accent text-white' : ''
+                      isDayToday ? 'bg-accent text-accent-contrast' : ''
                     }`}>
                       {format(day, 'd')}
                     </span>
@@ -395,7 +396,7 @@ export function Scheduler() {
                   setPlatformFilter('all');
                   setDateFilter('all');
                 }}
-                className="px-5 py-2.5 bg-ink text-white font-semibold rounded-xl text-xs hover:bg-ink-2 transition-all inline-flex items-center gap-2"
+                className="px-5 py-2.5 bg-accent text-accent-contrast font-semibold rounded-xl text-xs hover:bg-accent-hover transition-all inline-flex items-center gap-2"
               >
                 Clear All Filters
               </button>
@@ -447,7 +448,7 @@ export function Scheduler() {
                           {(post.status === 'suggested' || post.status === 'rejected') && (
                             <button
                               onClick={() => handleApprove(post.id)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-ink hover:bg-ink-2 text-white text-xs font-medium rounded-lg transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover text-accent-contrast text-xs font-medium rounded-lg transition-colors"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5 text-ok" />
                               {requireApproval ? 'Submit for review' : 'Approve'}
@@ -464,7 +465,7 @@ export function Scheduler() {
                           <button
                             onClick={() => handlePublishNow(post)}
                             disabled={requireApproval && approvalsByPost[post.id]?.decision !== 'approved'}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent text-white text-xs font-medium rounded-lg transition-colors disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent text-accent-contrast text-xs font-medium rounded-lg transition-colors disabled:opacity-50"
                           >
                             <Send className="w-3.5 h-3.5" />
                             Publish Now
@@ -490,7 +491,7 @@ export function Scheduler() {
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleUpdate(post.id)}
-                              className="px-3 py-1.5 bg-ink text-white text-xs font-medium rounded-lg hover:bg-ink-2"
+                              className="px-3 py-1.5 bg-accent text-accent-contrast text-xs font-medium rounded-lg hover:bg-accent-hover"
                             >
                               Save Changes
                             </button>

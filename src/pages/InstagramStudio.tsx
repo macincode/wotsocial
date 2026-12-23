@@ -5,7 +5,7 @@ import {
   InstagramDMAutomation, getMediaAssets, MediaAsset
 } from '../dbAdapter';
 import { BrandSelector } from '../components/BrandSelector';
-import { PhoneFrame, MediaSlot, PreviewSurface, TabNav } from '../components/ui';
+import { PhoneFrame, MediaSlot, PreviewSurface, TabNav, PageHeader } from '../components/ui';
 import {
   instagramApi, getOAuthStatus, startOAuth, runOAuthPopup,
   describeError, PublicConnection, IgProfile
@@ -359,19 +359,12 @@ export function InstagramStudio() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-16 font-sans">
       {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-white bg-accent px-3 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-              <Instagram className="w-3.5 h-3.5" />
-              Instagram Graph API Integration
-            </span>
-          </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">Instagram Marketing & DM Automation Studio</h1>
-          <p className="text-ink-3 mt-1">Publish Reels & Stories, set up automated DM keyword responses, track profile growth, and manage your Instagram presence.</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
+      <PageHeader
+        eyebrow="Instagram Graph API Integration"
+        title="Instagram Marketing & DM Automation Studio"
+        description="Publish Reels & Stories, set up automated DM keyword responses, track profile growth, and manage your Instagram presence."
+        actions={
+          <>
           <BrandSelector
             activeBrandId={brand?.id}
             onBrandChange={(selected) => {
@@ -395,8 +388,9 @@ export function InstagramStudio() {
               <span>{connection ? 'Reconnect Instagram' : 'Connect Instagram'}</span>
             </button>
           )}
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {/* Main Tabs Navigation */}
       {banner && (
@@ -453,7 +447,7 @@ export function InstagramStudio() {
                       key={t.id}
                       onClick={() => setPostType(t.id as any)}
                       className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all ${
-                        postType === t.id ? 'bg-ink text-white' : 'text-ink-3 hover:text-ink'
+                        postType === t.id ? 'bg-accent text-accent-contrast' : 'text-ink-3 hover:text-ink'
                       }`}
                     >
                       {t.label}
@@ -476,7 +470,7 @@ export function InstagramStudio() {
               <button
                 onClick={handleGenerateCaption}
                 disabled={generating || !prompt.trim()}
-                className="w-full py-2.5 bg-accent hover:opacity-95 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
+                className="w-full py-2.5 bg-accent hover:opacity-95 text-accent-contrast font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
               >
                 {generating ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-warn-line" />}
                 {generating ? 'Generating Caption & Hashtags...' : 'Generate Instagram Caption & Hashtags'}
@@ -593,7 +587,7 @@ export function InstagramStudio() {
                 <button
                   onClick={handlePublishToInstagram}
                   disabled={publishing || !connected || !mediaUrl}
-                  className="w-full py-3 bg-accent hover:opacity-90 disabled:opacity-50 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-accent hover:opacity-90 disabled:opacity-50 text-accent-contrast font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
                 >
                   {publishing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   {publishing
@@ -714,7 +708,7 @@ export function InstagramStudio() {
                 <button
                   onClick={handleAddDMRule}
                   disabled={!newKeyword.trim() || !newReplyMessage.trim()}
-                  className="px-5 py-2 bg-accent hover:bg-accent text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                  className="px-5 py-2 bg-accent hover:bg-accent text-accent-contrast text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50"
                 >
                   <Plus className="w-4 h-4" /> Add DM Automation Rule
                 </button>
@@ -779,7 +773,7 @@ export function InstagramStudio() {
               <p className="text-xs text-ink-3">Connect a Business account to see real reach, impressions and profile activity.</p>
               <button
                 onClick={() => setActiveTab('settings')}
-                className="px-4 py-2 bg-ink text-white text-xs font-bold rounded-xl"
+                className="px-4 py-2 bg-accent text-accent-contrast text-xs font-bold rounded-xl"
               >
                 Connect Instagram
               </button>
@@ -927,7 +921,7 @@ export function InstagramStudio() {
             <button
               onClick={handleOAuthConnect}
               disabled={connecting}
-              className="w-full py-3 bg-accent hover:opacity-90 disabled:opacity-60 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
+              className="w-full py-3 bg-accent hover:opacity-90 disabled:opacity-60 text-accent-contrast font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
             >
               <Instagram className="w-4 h-4" />
               {connecting ? 'Waiting for Meta…' : 'Connect with Instagram (OAuth)'}
@@ -972,7 +966,7 @@ export function InstagramStudio() {
             <button
               onClick={handleConnectAccount}
               disabled={connecting || !accessToken.trim()}
-              className="w-full py-3 bg-ink hover:bg-ink-2 disabled:opacity-50 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
+              className="w-full py-3 bg-accent hover:bg-accent-hover disabled:opacity-50 text-accent-contrast font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
             >
               <ShieldCheck className="w-4 h-4 text-ok" />
               {connecting ? 'Verifying with Meta…' : 'Verify & connect Instagram account'}

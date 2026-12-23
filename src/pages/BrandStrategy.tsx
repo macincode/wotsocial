@@ -4,9 +4,10 @@ import { getBrands, getBrandById, Brand } from '../dbAdapter';
 import { BrandSelector } from '../components/BrandSelector';
 import { 
   Bot, Target, Users, Layers, Sparkles, AlertTriangle, CheckCircle2, 
-  ArrowRight, Globe, ShieldCheck, PenTool, ExternalLink, RefreshCw, ChevronRight, Settings
+  ArrowRight, Globe, PenTool, ExternalLink, RefreshCw, ChevronRight, Settings
 } from 'lucide-react';
 import { useActiveBrandId } from '../hooks/useActiveBrandId';
+import { PageHeader } from '../components/ui';
 
 export function BrandStrategy() {
   const navigate = useNavigate();
@@ -73,37 +74,29 @@ export function BrandStrategy() {
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-16 font-sans">
       {/* Header */}
-      <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-ink bg-sunk border border-line px-2.5 py-0.5 rounded-full flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-ok" />
-              Brand Intelligence & Strategy Hub
-            </span>
-          </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">
-            {brand ? `${brand.name} Strategy Blueprint` : 'Brand Strategy Hub'}
-          </h1>
-          <p className="text-ink-3 mt-1">Review saved brand positioning, competitor research, target ICP, and content pillars from your AI workforce.</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <BrandSelector
-            activeBrandId={brand?.id}
-            onBrandChange={(selected) => {
-              setBrand(selected);
-              localStorage.setItem('activeBrandId', selected.id);
-            }}
-          />
-          <button
-            onClick={() => navigate('/agents')}
-            className="px-4 py-2 bg-ink text-white text-xs font-bold rounded-xl hover:bg-ink-2 transition-all flex items-center gap-1.5 shadow-sm"
-          >
-            <Bot className="w-4 h-4 text-warn" />
-            Launch AI Agents Studio
-          </button>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow="Brand Intelligence & Strategy Hub"
+        title={brand ? `${brand.name} Strategy Blueprint` : 'Brand Strategy Hub'}
+        description="Review saved brand positioning, competitor research, target ICP, and content pillars from your AI workforce."
+        actions={
+          <>
+            <BrandSelector
+              activeBrandId={brand?.id}
+              onBrandChange={(selected) => {
+                setBrand(selected);
+                localStorage.setItem('activeBrandId', selected.id);
+              }}
+            />
+            <button
+              onClick={() => navigate('/agents')}
+              className="btn btn-primary"
+            >
+              <Bot className="w-4 h-4" />
+              Launch AI Agents Studio
+            </button>
+          </>
+        }
+      />
 
       {/* Brand Summary Card */}
       {brand && (
@@ -147,7 +140,7 @@ export function BrandStrategy() {
             </button>
             <button
               onClick={() => navigate('/generate')}
-              className="px-3.5 py-2 bg-ink hover:bg-ink-2 text-white text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 shadow-sm"
+              className="px-3.5 py-2 bg-accent hover:bg-accent-hover text-accent-contrast text-xs font-semibold rounded-xl transition-all flex items-center gap-1.5 shadow-sm"
             >
               <PenTool className="w-3.5 h-3.5" />
               Generate Content
@@ -157,14 +150,14 @@ export function BrandStrategy() {
       )}
 
       {/* How To Use Guidance Banner */}
-      <div className="bg-accent text-white rounded-2xl p-6 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-accent-soft text-ink border border-accent-line rounded-[var(--radius)] p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-warn" />
-            <h3 className="font-bold text-sm text-white">How to Use Your AI Strategy Hub</h3>
+            <Sparkles className="w-4 h-4 text-accent" />
+            <h3 className="font-bold text-sm text-ink">How to Use Your AI Strategy Hub</h3>
           </div>
-          <p className="text-xs text-white/75 max-w-2xl leading-relaxed">
-            Every insight below is connected to your content pipeline. Click <span className="font-bold text-white">“Use Insight in Studio”</span> on any persona, competitor gap, or content pillar to auto-generate social posts, paid ad campaigns, or video scripts tailored to this brand strategy.
+          <p className="text-xs text-ink-2 max-w-2xl leading-relaxed">
+            Every insight below is connected to your content pipeline. Click <span className="font-bold text-ink">“Use Insight in Studio”</span> on any persona, competitor gap, or content pillar to auto-generate social posts, paid ad campaigns, or video scripts tailored to this brand strategy.
           </p>
         </div>
 
@@ -189,7 +182,7 @@ export function BrandStrategy() {
           </p>
           <button
             onClick={() => navigate('/agents')}
-            className="px-6 py-3 bg-ink text-white font-bold rounded-xl text-xs hover:bg-ink-2 transition-all inline-flex items-center gap-2 shadow-md"
+            className="px-6 py-3 bg-accent text-accent-contrast font-bold rounded-xl text-xs hover:bg-accent-hover transition-all inline-flex items-center gap-2 shadow-md"
           >
             <Bot className="w-4 h-4 text-warn" /> Run AI Agent Workforce Now
           </button>
@@ -252,7 +245,7 @@ export function BrandStrategy() {
                     localStorage.setItem('draftTopic', `Core Positioning: ${research.siteAnalysis?.valueProposition || brand?.name}`);
                     navigate('/generate');
                   }}
-                  className="px-3.5 py-2 bg-ink text-white text-xs font-bold rounded-xl hover:bg-ink-2 transition-all flex items-center justify-center gap-1.5 shadow-sm shrink-0 text-nowrap"
+                  className="px-3.5 py-2 bg-accent text-accent-contrast text-xs font-bold rounded-xl hover:bg-accent-hover transition-all flex items-center justify-center gap-1.5 shadow-sm shrink-0 text-nowrap"
                 >
                   <PenTool className="w-3.5 h-3.5 text-warn" />
                   Generate Post with Voice
@@ -316,7 +309,7 @@ export function BrandStrategy() {
                     localStorage.setItem('draftTopic', `Market Gap Strategy: ${research.competitorAnalysis?.recommendedDifferentiation || 'Competitor Gap'}`);
                     navigate('/generate');
                   }}
-                  className="px-3.5 py-2 bg-ink text-white text-xs font-bold rounded-xl hover:bg-ink-2 transition-all flex items-center justify-center gap-1.5 shadow-sm shrink-0 text-nowrap"
+                  className="px-3.5 py-2 bg-accent text-accent-contrast text-xs font-bold rounded-xl hover:bg-accent-hover transition-all flex items-center justify-center gap-1.5 shadow-sm shrink-0 text-nowrap"
                 >
                   <PenTool className="w-3.5 h-3.5 text-ok" />
                   Target Market Gap
@@ -373,7 +366,7 @@ export function BrandStrategy() {
                     localStorage.setItem('draftTopic', `Audience Persona Campaign: ${research.audienceProfile?.primaryICP || 'Target Audience'}`);
                     navigate('/generate');
                   }}
-                  className="px-3.5 py-2 bg-ink text-white text-xs font-bold rounded-xl hover:bg-ink-2 transition-all flex items-center justify-center gap-1.5 shadow-sm shrink-0 text-nowrap"
+                  className="px-3.5 py-2 bg-accent text-accent-contrast text-xs font-bold rounded-xl hover:bg-accent-hover transition-all flex items-center justify-center gap-1.5 shadow-sm shrink-0 text-nowrap"
                 >
                   <PenTool className="w-3.5 h-3.5 text-accent" />
                   Generate Persona Campaign
@@ -432,7 +425,7 @@ export function BrandStrategy() {
                     localStorage.setItem('draftTopic', `Content Pillar Strategy: ${pillarTitle}`);
                     navigate('/generate');
                   }}
-                  className="px-3.5 py-2 bg-ink text-white text-xs font-bold rounded-xl hover:bg-ink-2 transition-all flex items-center justify-center gap-1.5 shadow-sm shrink-0 text-nowrap"
+                  className="px-3.5 py-2 bg-accent text-accent-contrast text-xs font-bold rounded-xl hover:bg-accent-hover transition-all flex items-center justify-center gap-1.5 shadow-sm shrink-0 text-nowrap"
                 >
                   <PenTool className="w-3.5 h-3.5 text-warn" />
                   Generate Posts for Pillar
@@ -449,7 +442,7 @@ export function BrandStrategy() {
                           localStorage.setItem('draftTopic', `Content Pillar: ${pillar.title} - ${pillar.description}`);
                           navigate('/generate');
                         }}
-                        className="px-2.5 py-1 bg-surface hover:bg-ink hover:text-white text-ink-2 text-[11px] font-bold rounded-lg border border-line transition-all flex items-center gap-1 shrink-0 text-nowrap"
+                        className="px-2.5 py-1 bg-surface hover:bg-accent hover:text-accent-contrast text-ink-2 text-[11px] font-bold rounded-lg border border-line transition-all flex items-center gap-1 shrink-0 text-nowrap"
                       >
                         <PenTool className="w-3 h-3 text-warn" /> Use Pillar
                       </button>

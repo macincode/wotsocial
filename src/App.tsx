@@ -10,6 +10,8 @@ import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { Home } from './pages/Home';
 import { Privacy } from './pages/PrivacyPolicy';
+import {TermsConditions} from './pages/TermsConditions';
+import { DataDeletion } from './pages/DataDeletion';
 import { Dashboard } from './pages/Dashboard';
 import { Brands } from './pages/Brands';
 import { BrandSetup } from './pages/BrandSetup';
@@ -17,7 +19,6 @@ import { Profile } from './pages/Profile';
 import { ContentGenerator } from './pages/ContentGenerator';
 import { Scheduler } from './pages/Scheduler';
 import { Analytics } from './pages/Analytics';
-
 import { Integrations } from './pages/Integrations';
 import { AgentStudio } from './pages/AgentStudio';
 import { BrandStrategy } from './pages/BrandStrategy';
@@ -44,6 +45,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<TermsConditions />} />
+          <Route path="/data-deletion" element={<DataDeletion />} />
           <Route
             element={
               <ProtectedRoute>

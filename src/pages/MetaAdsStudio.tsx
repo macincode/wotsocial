@@ -5,7 +5,7 @@ import {
   getMediaAssets, MediaAsset
 } from '../dbAdapter';
 import { BrandSelector } from '../components/BrandSelector';
-import { MediaSlot, TabNav } from '../components/ui';
+import { MediaSlot, TabNav, PageHeader } from '../components/ui';
 import {
   metaApi, getOAuthStatus, startOAuth, runOAuthPopup, describeError,
   IntegrationError, PublicConnection, LiveMetaCampaign
@@ -468,19 +468,12 @@ export function MetaAdsStudio() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-16 font-sans">
       {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-white bg-accent px-3 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-              <Megaphone className="w-3.5 h-3.5" />
-              Meta Ads Manager Integration
-            </span>
-          </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">Meta Marketing & Ads Studio</h1>
-          <p className="text-ink-3 mt-1">Create natural language ad copy, configure advanced Meta parameters, publish to Meta Ads Manager, and capture real-time ad performance analytics.</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
+      <PageHeader
+        eyebrow="Meta Ads Manager Integration"
+        title="Meta Marketing & Ads Studio"
+        description="Create natural language ad copy, configure advanced Meta parameters, publish to Meta Ads Manager, and capture real-time ad performance analytics."
+        actions={
+          <>
           <BrandSelector
             activeBrandId={brand?.id}
             onBrandChange={(selected) => {
@@ -517,8 +510,9 @@ export function MetaAdsStudio() {
               </button>
             )}
           </div>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {banner && (
         <div
@@ -611,7 +605,7 @@ export function MetaAdsStudio() {
               <button
                 onClick={handleGenerateAdFromNL}
                 disabled={generatingAd || !nlPrompt.trim()}
-                className="w-full py-3 bg-ink hover:bg-ink-2 text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
+                className="w-full py-3 bg-accent hover:bg-accent-hover text-accent-contrast font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
               >
                 {generatingAd ? <RefreshCw className="w-4 h-4 animate-spin text-warn" /> : <Sparkles className="w-4 h-4 text-warn" />}
                 {generatingAd ? 'Generating Meta Ad Copy & Parameters...' : 'Generate High-Converting Ad Campaign Copy'}
@@ -745,7 +739,7 @@ export function MetaAdsStudio() {
 
               <button
                 onClick={() => setActiveTab('builder')}
-                className="w-full py-2.5 bg-ink hover:bg-ink-2 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                className="w-full py-2.5 bg-accent hover:bg-accent-hover text-accent-contrast text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm"
               >
                 Proceed to Campaign Configuration <ArrowRight className="w-4 h-4" />
               </button>
@@ -771,7 +765,7 @@ export function MetaAdsStudio() {
                 <button
                   onClick={handlePublishCampaign}
                   disabled={publishing || !campaignName.trim() || !connected}
-                  className="px-6 py-3 bg-accent hover:bg-accent-hover text-white font-bold text-xs rounded-xl transition-all flex items-center gap-2 shadow-md disabled:opacity-50"
+                  className="px-6 py-3 bg-accent hover:bg-accent-hover text-accent-contrast font-bold text-xs rounded-xl transition-all flex items-center gap-2 shadow-md disabled:opacity-50"
                 >
                   {publishing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Megaphone className="w-4 h-4" />}
                   {publishing
@@ -1149,7 +1143,7 @@ export function MetaAdsStudio() {
 
               <button
                 onClick={() => setActiveTab('builder')}
-                className="px-4 py-2 bg-ink text-white text-xs font-bold rounded-xl hover:bg-ink-2 transition-all flex items-center gap-1.5"
+                className="px-4 py-2 bg-accent text-accent-contrast text-xs font-bold rounded-xl hover:bg-accent-hover transition-all flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4 text-warn" /> Create New Meta Campaign
               </button>
@@ -1415,7 +1409,7 @@ export function MetaAdsStudio() {
             <button
               onClick={handleConnectMetaAccount}
               disabled={connecting || !accessToken.trim() || !adAccountId.trim()}
-              className="w-full py-3 bg-ink hover:bg-ink-2 disabled:opacity-50 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
+              className="w-full py-3 bg-accent hover:bg-accent-hover disabled:opacity-50 text-accent-contrast font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
             >
               <ShieldCheck className="w-4 h-4 text-ok" />
               {connecting ? 'Verifying with Meta…' : 'Verify & connect ad account'}

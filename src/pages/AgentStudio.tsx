@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { getBrands, updateBrand, addPost, Brand } from '../dbAdapter';
 import { auth } from '../auth';
 import { BrandSelector } from '../components/BrandSelector';
-import { TabNav, LoadingPage } from '../components/ui';
+import { TabNav, LoadingPage, PageHeader } from '../components/ui';
 import { AgentManager } from '../components/AgentManager';
 import { Loader2, Bot, Sparkles, Target, Users, Search, ShieldCheck, ArrowRight, CheckCircle2, RefreshCw, Send, AlertTriangle, Layers, Calendar, ChevronDown, ChevronUp, Megaphone, Download, Play, Settings2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -367,16 +367,11 @@ export function AgentStudio() {
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-16">
       {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Bot className="w-6 h-6 text-ink" />
-            <span className="text-xs font-bold uppercase tracking-wider text-ink bg-sunk border border-line px-2 py-0.5 rounded">Autonomous AI Workforce</span>
-          </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">Agentic Workflow Studio</h1>
-          <p className="text-ink-3 mt-1">Deploy specialized Gemini & Claude agents to automate site analysis, competitor tracking, audience profiling, and post generation.</p>
-        </div>
-
+      <PageHeader
+        eyebrow="Autonomous AI Workforce"
+        title="Agentic Workflow Studio"
+        description="Deploy specialized Gemini & Claude agents to automate site analysis, competitor tracking, audience profiling, and post generation."
+        actions={
         <div className="flex items-center gap-3 bg-surface p-2 rounded-xl border border-line shadow-xs">
           <BrandSelector activeBrandId={selectedBrandId} onBrandChange={handleSelectBrand} />
 
@@ -417,7 +412,8 @@ export function AgentStudio() {
             </select>
           </div>
         </div>
-      </header>
+        }
+      />
 
       <TabNav
         tabs={[
@@ -445,7 +441,10 @@ export function AgentStudio() {
               <span className="text-xs text-ink-3 font-medium">Select Saved Brand:</span>
               <select
                 value={selectedBrandId}
-                onChange={(e) => handleSelectBrand(e.target.value)}
+                onChange={(e) => {
+                  const found = brands.find(b => b.id === e.target.value);
+                  if (found) handleSelectBrand(found);
+                }}
                 className="text-xs font-medium bg-sunk border border-line rounded-lg px-3 py-1.5 focus:outline-none"
               >
                 {brands.map(b => (
@@ -506,7 +505,7 @@ export function AgentStudio() {
             <button
               onClick={handleRunPipeline}
               disabled={running}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-ink text-white font-semibold text-sm rounded-xl hover:bg-ink-2 transition-all shadow-sm disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-accent-contrast font-semibold text-sm rounded-xl hover:bg-accent-hover transition-all shadow-sm disabled:opacity-50"
             >
               {running ? <Loader2 className="w-5 h-5 animate-spin text-white" /> : <Sparkles className="w-5 h-5 text-white" />}
               {running ? 'Executing All 6 Agents...' : 'Run Full 6-Agent Pipeline (1-Click)'}
@@ -524,13 +523,13 @@ export function AgentStudio() {
 
       {/* Live Agent Execution Progress Log */}
       {stepLogs.length > 0 && (
-        <div className="bg-ink text-white border border-ink-2 rounded-2xl p-6 shadow-md space-y-4">
-          <div className="flex items-center justify-between border-b border-ink-2 pb-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-white">
-              <Bot className="w-4 h-4" />
+        <div className="bg-surface text-ink border border-line rounded-[var(--radius)] p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <Bot className="w-4 h-4 text-accent" />
               Agent Work Log & Thought Pipeline
             </div>
-            {running && <span className="text-xs text-ink-4 flex items-center gap-1.5"><Loader2 className="w-3 h-3 animate-spin" /> Processing agents...</span>}
+            {running && <span className="text-xs text-ink-3 flex items-center gap-1.5"><Loader2 className="w-3 h-3 animate-spin" /> Processing agents...</span>}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-6 gap-2">
@@ -551,9 +550,9 @@ export function AgentStudio() {
                   key={stepName}
                   className={cn(
                     "p-3 rounded-xl border text-xs flex flex-col justify-between h-24 transition-all",
-                    isDone ? "bg-ok/40 border-ok/60 text-ok-line" :
-                    isRunning ? "bg-ink-2 border-ink-2 text-white animate-pulse" :
-                    "bg-slate-900 border-slate-800 text-ink-4"
+                    isDone ? "bg-ok-soft border-ok-line text-ok" :
+                    isRunning ? "bg-accent-soft border-accent-line text-accent-ink animate-pulse" :
+                    "bg-sunk border-line text-ink-3"
                   )}
                 >
                   <div className="font-bold text-[11px] tracking-tight">{i + 1}. {stepName.replace(' Agent', '')}</div>
@@ -561,7 +560,7 @@ export function AgentStudio() {
                     <span className="text-[10px]">
                       {isDone ? 'Completed' : isRunning ? 'Working...' : 'Pending'}
                     </span>
-                    {isDone ? <CheckCircle2 className="w-4 h-4 text-ok" /> : isRunning ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : <div className="w-2 h-2 rounded-full bg-ink-2" />}
+                    {isDone ? <CheckCircle2 className="w-4 h-4 text-ok" /> : isRunning ? <Loader2 className="w-4 h-4 animate-spin text-accent" /> : <div className="w-2 h-2 rounded-full bg-line" />}
                   </div>
                 </div>
               );
@@ -581,7 +580,7 @@ export function AgentStudio() {
             <button
               onClick={handleEnrichBrandProfile}
               disabled={savingToBrand}
-              className="px-5 py-2.5 bg-ink text-white font-medium rounded-xl hover:bg-ink-2 transition-colors shadow-xs text-sm shrink-0 flex items-center justify-center gap-2"
+              className="px-5 py-2.5 bg-accent text-accent-contrast font-medium rounded-xl hover:bg-accent-hover transition-colors shadow-xs text-sm shrink-0 flex items-center justify-center gap-2"
             >
               {savingToBrand ? <Loader2 className="w-4 h-4 animate-spin" /> : brandSavedSuccess ? <CheckCircle2 className="w-4 h-4 text-ok" /> : <ShieldCheck className="w-4 h-4" />}
               {savingToBrand ? 'Updating...' : brandSavedSuccess ? 'Brand Profile Updated!' : 'Save to Brand Profile'}
@@ -611,7 +610,7 @@ export function AgentStudio() {
                   type="button"
                   onClick={() => handleRunSingleAgent('site')}
                   disabled={agentStatuses['site']?.status === 'running'}
-                  className="px-3 py-1.5 bg-ink text-white text-xs font-semibold rounded-lg hover:bg-ink-2 transition-all flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-3 py-1.5 bg-accent text-accent-contrast text-xs font-semibold rounded-lg hover:bg-accent-hover transition-all flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {agentStatuses['site']?.status === 'running' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Bot className="w-3.5 h-3.5" />}
                   {agentStatuses['site']?.status === 'running' ? 'Running Agent...' : 'Run Agent Now'}
@@ -812,13 +811,13 @@ export function AgentStudio() {
           <div className="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm">
             <button
               onClick={() => setExpandedSection(expandedSection === 'posts' ? null : 'posts')}
-              className="w-full px-6 py-4 flex items-center justify-between bg-ink text-white text-left"
+              className="w-full px-6 py-4 flex items-center justify-between bg-sunk text-ink text-left"
             >
               <div className="flex items-center gap-3">
-                <Sparkles className="w-5 h-5 text-white" />
+                <Sparkles className="w-5 h-5 text-accent" />
                 <div>
                   <h3 className="font-semibold text-base">Generated Multi-Platform Post Packages</h3>
-                  <p className="text-xs text-ink-4">{pipelineResult?.postPackages?.length || 0} complete posts ready for publishing</p>
+                  <p className="text-xs text-ink-3">{pipelineResult?.postPackages?.length || 0} complete posts ready for publishing</p>
                 </div>
               </div>
               {expandedSection === 'posts' ? <ChevronUp className="w-5 h-5 text-ink-4" /> : <ChevronDown className="w-5 h-5 text-ink-4" />}
@@ -831,7 +830,7 @@ export function AgentStudio() {
                   <button
                     onClick={handleSendPostsToScheduler}
                     disabled={schedulingPosts}
-                    className="px-4 py-2 bg-ink text-white text-xs font-medium rounded-xl hover:bg-ink-2 transition-colors flex items-center gap-2"
+                    className="px-4 py-2 bg-accent text-accent-contrast text-xs font-medium rounded-xl hover:bg-accent-hover transition-colors flex items-center gap-2"
                   >
                     {schedulingPosts ? <Loader2 className="w-4 h-4 animate-spin" /> : <Calendar className="w-4 h-4 text-white" />}
                     {schedulingPosts ? 'Scheduling...' : 'Send All Posts to Scheduler'}
@@ -843,7 +842,7 @@ export function AgentStudio() {
                     <div key={idx} className="border border-line rounded-2xl p-6 bg-sunk/50 space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="w-6 h-6 rounded-full bg-ink text-white text-xs font-bold flex items-center justify-center">{idx + 1}</span>
+                          <span className="w-6 h-6 rounded-full bg-accent text-accent-contrast text-xs font-bold flex items-center justify-center">{idx + 1}</span>
                           <h4 className="font-bold text-ink">{pkg.topic}</h4>
                         </div>
                         <span className="text-xs font-medium bg-line text-ink-2 px-2.5 py-0.5 rounded-full w-fit">Pillar: {pkg.contentPillar}</span>
@@ -886,19 +885,19 @@ export function AgentStudio() {
 
           {/* Section 6: Paid Ad Specialist Agent */}
           <div className="bg-surface border border-line rounded-2xl overflow-hidden shadow-sm">
-            <div className="w-full px-6 py-4 flex items-center justify-between bg-ink text-white">
+            <div className="w-full px-6 py-4 flex items-center justify-between bg-sunk text-ink">
               <button
                 onClick={() => setExpandedSection(expandedSection === 'ads' ? null : 'ads')}
                 className="flex items-center gap-3 text-left flex-1"
               >
-                <Megaphone className="w-5 h-5 text-warn shrink-0" />
+                <Megaphone className="w-5 h-5 text-accent shrink-0" />
                 <div>
-                  <h3 className="font-semibold text-white flex items-center gap-2">
+                  <h3 className="font-semibold text-ink flex items-center gap-2">
                     6. Paid Ad Campaign Specialist Agent
-                    {agentStatuses['ads']?.status === 'completed' && <span className="text-[10px] font-bold bg-ok/20 text-ok-line border border-ok/30 px-2 py-0.5 rounded-full flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-ok" /> Completed Successfully</span>}
-                    {agentStatuses['ads']?.status === 'failed' && <span className="text-[10px] font-bold bg-danger/20 text-danger-line border border-danger/30 px-2 py-0.5 rounded-full flex items-center gap-1"><AlertTriangle className="w-3 h-3 text-danger" /> Failed</span>}
+                    {agentStatuses['ads']?.status === 'completed' && <span className="text-[10px] font-bold bg-ok-soft text-ok border border-ok-line px-2 py-0.5 rounded-full flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-ok" /> Completed Successfully</span>}
+                    {agentStatuses['ads']?.status === 'failed' && <span className="text-[10px] font-bold bg-danger-soft text-danger border border-danger-line px-2 py-0.5 rounded-full flex items-center gap-1"><AlertTriangle className="w-3 h-3 text-danger" /> Failed</span>}
                   </h3>
-                  <p className="text-xs text-ink-4">AIDA/PAS Meta ad copy, 15 Google RSA headlines, and 1-click Google Ads CSV Export</p>
+                  <p className="text-xs text-ink-3">AIDA/PAS Meta ad copy, 15 Google RSA headlines, and 1-click Google Ads CSV Export</p>
                 </div>
               </button>
 
@@ -981,7 +980,7 @@ export function AgentStudio() {
                       <span className="font-bold text-xs text-ok">Google Search Ads (Responsive Search Ads - RSA)</span>
                       <button
                         onClick={() => downloadGoogleAdsEditorCSV(pipelineResult.adCampaign!.googleAd)}
-                        className="px-3.5 py-1.5 bg-accent hover:bg-accent text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all shadow-xs"
+                        className="px-3.5 py-1.5 bg-accent hover:bg-accent text-accent-contrast text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-all shadow-xs"
                       >
                         <Download className="w-3.5 h-3.5" />
                         Download Google Ads CSV

@@ -27,7 +27,7 @@ import { metaApi, instagramApi, crmApi, describeError, IntegrationError } from '
 import { runAgent, availableProviders } from '../services/agentRuntime';
 
 /** Chart colours come from the design tokens so the page matches the product. */
-const SERIES = ['#6D4AFF', '#DB4F9E', '#0F7A56', '#8F5D0C', '#6F6B7A'];
+const SERIES = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)', 'var(--series-5)'];
 
 const DATE_PRESETS = [
   { value: 'last_7d', label: 'Last 7 days', days: 7 },

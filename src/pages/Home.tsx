@@ -3,6 +3,7 @@ import {
   ArrowRight, Sparkles, Calendar, Bot, Check, Menu, X
 } from 'lucide-react';
 import { auth } from '../auth';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { useEffect, useRef, useState, type Key, type ReactNode } from 'react';
 
 const steps = [
@@ -125,7 +126,7 @@ function FeatureSample({ sample }: { sample: (typeof features)[number]['sample']
           <div className="text-[10px] font-semibold uppercase tracking-wider text-accent-ink">Trend</div>
           <div className="mt-0.5 text-xs font-medium">Launch week, ready to review</div>
         </div>
-        <div className="rounded-xl bg-accent px-3 py-2 text-xs font-medium text-white">Plan the week</div>
+        <div className="rounded-xl bg-accent px-3 py-2 text-xs font-medium text-accent-contrast">Plan the week</div>
       </div>
     );
   }
@@ -156,7 +157,7 @@ function FeatureSample({ sample }: { sample: (typeof features)[number]['sample']
     return (
       <div className="h-full bg-gradient-to-br from-accent-soft via-surface to-blush-soft p-4 flex items-end">
         <div className="w-full rounded-2xl bg-ink text-white p-4">
-          <div className="text-[10px] uppercase tracking-wider text-white/60">Poster</div>
+          <div className="text-[10px] uppercase tracking-wider text-white/60 dark:text-canvas/70">Poster</div>
           <div className="mt-1 text-lg font-semibold tracking-tight">Launch week</div>
         </div>
       </div>
@@ -243,14 +244,14 @@ export function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
-      <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between gap-4">
+    <div className="lp">
+      <header className="lp-header">
+        <div className="lp-header-inner">
           <a href="#top" className="flex items-center gap-2 shrink-0">
-            <div className="w-8 h-8 bg-ink rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-lg">W</span>
+            <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center">
+              <span className="text-accent-contrast font-serif font-bold text-lg">W</span>
             </div>
-            <span className="font-bold text-lg tracking-tight">WotSocial</span>
+            <span className="font-serif text-lg tracking-tight">WotSocial</span>
           </a>
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-ink-2">
             {landingLinks.map((link) => (
@@ -258,6 +259,7 @@ export function Home() {
             ))}
           </nav>
           <div className="flex items-center gap-1">
+            <ThemeToggle />
             {user ? (
               <Link to="/dashboard" className="text-sm font-medium px-3 py-2">Dashboard</Link>
             ) : (
@@ -265,7 +267,7 @@ export function Home() {
             )}
             <Link
               to="/login"
-              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 bg-ink text-white text-sm font-medium rounded-lg hover:bg-ink-2"
+              className="btn btn-primary hidden md:inline-flex"
             >
               Get started
             </Link>
@@ -296,7 +298,7 @@ export function Home() {
               ))}
               <Link
                 to="/login"
-                className="mt-2 inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink px-3.5 py-2.5 text-sm font-medium text-white hover:bg-ink-2"
+                className="btn btn-primary mt-2"
                 onClick={() => setMenuOpen(false)}
               >
                 Get started
@@ -307,30 +309,30 @@ export function Home() {
       </header>
 
       <main id="top">
-        <section className="max-w-6xl mx-auto px-5 pt-16 pb-20 md:pt-24 md:pb-28">
-          <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">
-            <div className="space-y-7">
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-accent-ink">
+        <section className="lp-hero">
+          <div className="lp-container lp-hero-grid">
+            <div>
+              <p className="lp-eyebrow">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent motion-safe:animate-pulse" />
                 AI social studio
               </p>
-              <h1 className="text-5xl md:text-6xl font-semibold tracking-tighter leading-[0.95]">
+              <h1 className="lp-h1">
                 Your brand’s<br />
                 <span className="text-ink-3">AI social team.</span>
               </h1>
-              <p className="rise-copy text-lg text-ink-3 max-w-md leading-relaxed">
+              <p className="lp-lead rise-copy">
                 <strong className="rise-word font-semibold text-ink" style={{ animationDelay: '240ms' }}>AI agents</strong> learn your <strong className="rise-word font-semibold text-ink" style={{ animationDelay: '320ms' }}>brand voice</strong>, <strong className="rise-word font-semibold text-ink" style={{ animationDelay: '400ms' }}>create content</strong>, <strong className="rise-word font-semibold text-ink" style={{ animationDelay: '480ms' }}>connect your apps</strong> and <strong className="rise-word font-semibold text-ink" style={{ animationDelay: '560ms' }}>plan your calendar</strong>, with your <strong className="rise-word font-semibold text-ink" style={{ animationDelay: '640ms' }}>approval</strong>.
               </p>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="lp-cta-row">
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-ink text-white font-medium rounded-xl hover:bg-ink-2"
+                  className="btn btn-primary lp-btn-lg"
                 >
                   Get started <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
                   href="#features"
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-surface border border-line-strong text-ink font-medium rounded-xl hover:bg-sunk"
+                  className="btn lp-btn-lg"
                 >
                   See features
                 </a>
@@ -339,7 +341,7 @@ export function Home() {
 
             <div className="relative min-h-[420px]" aria-hidden="true">
               <div className="absolute inset-x-8 top-8 bottom-0 rounded-3xl bg-sunk border border-line" />
-              <div className="absolute left-0 right-10 top-0 rounded-3xl bg-surface border border-line shadow-lift p-5 space-y-4">
+              <div className="lp-demo absolute left-0 right-10 top-0 p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-semibold text-accent-ink">
                     <Bot className="w-4 h-4" /> Agent run
@@ -353,10 +355,10 @@ export function Home() {
                 </div>
                 <div className="rounded-2xl border border-line p-4">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-4">Post draft</div>
-                  <p className="mt-2 text-sm leading-relaxed">
+                  <p className="mt-2 font-serif text-[15.5px] leading-relaxed">
                     The week’s plan is ready. Three posts, one poster, one short film. You still press publish.
                   </p>
-                  <div className="mt-3 h-10 rounded-xl bg-gradient-to-r from-accent via-[#8B6CFF] to-blush text-white text-center flex items-center justify-center font-semibold">Publish Now</div>
+                  <div className="mt-3 h-10 rounded-xl bg-accent text-accent-contrast text-center flex items-center justify-center font-semibold">Publish Now</div>
                 </div>
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <Calendar className="w-4 h-4 text-ink-3" /> 
@@ -367,55 +369,55 @@ export function Home() {
           </div>
         </section>
 
-        
-
-        <section id="features" className="max-w-6xl mx-auto px-5 py-20 scroll-mt-20">
+        <section id="features" className="lp-section scroll-mt-20">
+          <div className="lp-container">
           <Reveal>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-4">Features</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight">Every studio, in one place.</h2>
+            <p className="lp-eyebrow">Features</p>
+            <h2 className="lp-h2">Every studio, in one place.</h2>
           </Reveal>
           <div className="mt-10 grid md:grid-cols-3 gap-5">
             {features.map((feature, index) => (
               <Reveal key={feature.title} delay={index * 60} className="h-full">
-                <article className="h-full overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
+                <article className="lp-card h-full overflow-hidden p-0">
                   <div className="h-40 bg-sunk border-b border-line overflow-hidden">
                     <FeatureSample sample={feature.sample} />
                   </div>
                   <div className="p-5">
-                    <h3 className="text-lg font-semibold">{feature.title}</h3>
-                    <p className="mt-2 text-sm text-ink-3 leading-relaxed">{feature.body}</p>
+                    <h3 className="font-serif text-lg">{feature.title}</h3>
+                    <p className="mt-2 text-sm text-ink-2 leading-relaxed">{feature.body}</p>
                   </div>
                 </article>
               </Reveal>
             ))}
           </div>
+          </div>
         </section>
 
-        <section id="workflow" className="border-y border-line  bg-black scroll-mt-20">
-          <div className="max-w-6xl mx-auto px-5 py-20">
-            <h2 className="text-3xl font-semibold tracking-tight text-white">Workflow</h2>
+        <section id="workflow" className="lp-section lp-section-alt scroll-mt-20">
+          <div className="lp-container">
+            <h2 className="lp-h2">Workflow</h2>
             <div className="mt-10 grid md:grid-cols-3 gap-10">
               {steps.map((step, index) => (
                 <Reveal key={step.n} delay={index * 80}>
-                  <div className="text-xs font-semibold text-accent-ink text-white">{step.n}</div>
-                  <h3 className="mt-2 text-xl font-semibold text-white">{step.title}</h3>
-                  <p className="mt-2 text-sm text-ink-3 leading-relaxed text-white">{step.body}</p>
+                  <div className="text-xs font-semibold text-accent-ink">{step.n}</div>
+                  <h3 className="mt-2 font-serif text-xl">{step.title}</h3>
+                  <p className="mt-2 text-sm text-ink-2 leading-relaxed">{step.body}</p>
                 </Reveal>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="connectors" className="pb-24 scroll-mt-20 mt-16" aria-label="Connectors">
-          <div className="max-w-6xl mx-auto px-5 mb-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-4">Connectors</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight">Apps you can connect.</h2>
-            <p className="mt-2 text-sm text-ink-3 max-w-xl">
+        <section id="connectors" className="lp-section scroll-mt-20" aria-label="Connectors">
+          <div className="lp-container mb-8">
+            <p className="lp-eyebrow">Connectors</p>
+            <h2 className="lp-h2">Apps you can connect.</h2>
+            <p className="lp-sub">
               Posts, ads, messages, articles, and products can go out to those apps after you approve them.
             </p>
           </div>
           {reduceMotion ? (
-            <div className="max-w-6xl mx-auto px-5 flex flex-wrap gap-4">
+            <div className="lp-container px-5 flex flex-wrap gap-4">
               {connectors.map((connector) => (
                 <ConnectorCard key={connector.name} {...connector} />
               ))}
@@ -436,19 +438,19 @@ export function Home() {
             </div>
           )}
 
-          <div id="agents" className="max-w-6xl mx-auto px-5 mt-16 scroll-mt-20">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-ink-4">
+          <div id="agents" className="lp-container mt-16 scroll-mt-20">
+            <div className="flex items-center gap-2 lp-eyebrow">
               <Sparkles className="w-3.5 h-3.5" /> Agents
             </div>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight">A small team, already briefed.</h2>
+            <h2 className="lp-h2">A small team, already briefed.</h2>
             <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {agents.map((agent, index) => (
                 <Reveal key={agent.name} delay={index * 70} className="h-full">
-                  <article className="h-full rounded-3xl border border-line bg-surface p-5">
+                  <article className="lp-card h-full">
                     <div className="flex items-center gap-2 text-sm font-semibold">
                       <Check className="w-4 h-4 text-ok" /> {agent.name}
                     </div>
-                    <p className="mt-3 text-sm text-ink-3 leading-relaxed">{agent.result}</p>
+                    <p className="mt-3 text-sm text-ink-2 leading-relaxed">{agent.result}</p>
                   </article>
                 </Reveal>
               ))}
@@ -458,42 +460,42 @@ export function Home() {
 
       </main>
 
-      
-
-      <footer className="bg-black text-white rounded-t-3xl">
-        <div className="max-w-6xl mx-auto px-5 py-14 grid gap-10 md:grid-cols-[1.1fr_0.7fr_1.4fr]">
+      <footer className="lp-footer">
+        <div className="lp-container grid gap-10 py-8 md:grid-cols-[1.1fr_0.7fr_1.4fr]">
           <div className="space-y-3">
             <a href="#top" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
-                <span className="text-black font-bold text-lg">W</span>
+              <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center">
+                <span className="text-accent-contrast font-serif font-bold text-lg">W</span>
               </div>
-              <span className="font-bold text-lg tracking-tight text-white">WotSocial</span>
+              <span className="font-serif text-lg tracking-tight text-ink">WotSocial</span>
             </a>
-            <p className="text-sm text-white/60 leading-relaxed max-w-xs">
+            <p className="text-sm text-ink-2 leading-relaxed max-w-xs">
               Automate your social media marketing with AI.
             </p>
           </div>
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-white/40">Product</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-3">Product</div>
             <div className="mt-4 flex flex-col gap-2 text-sm">
-              <a href="#features" className="text-white/70 hover:text-white">Features</a>
-              <a href="#workflow" className="text-white/70 hover:text-white">Workflow</a>
-              <a href="#connectors" className="text-white/70 hover:text-white">Connectors</a>
-              <Link to="/login" className="text-white/70 hover:text-white">Get started</Link>
-              <Link to="/privacy" className="text-white/70 hover:text-white">Privacy Policy</Link>
+              <a href="#features" className="text-ink-2 hover:text-ink">Features</a>
+              <a href="#workflow" className="text-ink-2 hover:text-ink">Workflow</a>
+              <a href="#connectors" className="text-ink-2 hover:text-ink">Connectors</a>
+              <Link to="/login" className="text-ink-2 hover:text-ink">Get started</Link> 
+              <Link to="/privacy" className="text-ink-2 hover:text-ink">Privacy Policy</Link>
+              <Link to="/terms" className="text-ink-2 hover:text-ink">Terms of Service</Link>
+              <Link to="/data-deletion" className="text-ink-2 hover:text-ink">Data Deletion</Link>
             </div>
           </div>
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-white/40">Connectors</div>
-            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-white/70">
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-3">Connectors</div>
+            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-ink-2">
               {connectors.map((connector) => (
                 <li key={connector.name}>{connector.name}</li>
               ))}
             </ul>
           </div>
         </div>
-        <div className="border-t border-white/10">
-          <div className="max-w-6xl mx-auto px-5 py-5 text-xs text-white/40">
+        <div className="border-t border-line">
+          <div className="lp-container py-5 text-xs text-ink-3">
             © 2026 WotSocial
           </div>
         </div>

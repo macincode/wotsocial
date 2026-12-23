@@ -20,9 +20,9 @@ export interface PreviewPalette {
 }
 
 const DEFAULT_PALETTE: PreviewPalette = {
-  primary: '#17161A',
-  secondary: '#6D4AFF',
-  accent: '#DB4F9E'
+  primary: '#1f1e1b',
+  secondary: '#c96442',
+  accent: '#eb6834'
 };
 
 /** Falls back sensibly when a brand has only some of its colours set. */

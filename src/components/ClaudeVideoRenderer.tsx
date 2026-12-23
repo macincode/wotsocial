@@ -422,7 +422,7 @@ export const ClaudeVideoRenderer: React.FC<Props> = ({
 
   return (
     <div className="space-y-3">
-      <div className="flex justify-center rounded-xl border border-zinc-200 bg-zinc-950 p-3">
+      <div className="flex justify-center rounded-xl border border-line bg-ink p-3">
         <canvas
           ref={canvasRef}
           width={composition.width}
@@ -441,7 +441,7 @@ export const ClaudeVideoRenderer: React.FC<Props> = ({
             <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
             Restart
           </Button>
-          <span className="text-xs text-zinc-500">
+          <span className="text-xs text-ink-3">
             {Math.round(progress * totalSeconds)}s / {Math.round(totalSeconds)}s
           </span>
         </div>
@@ -456,7 +456,7 @@ export const ClaudeVideoRenderer: React.FC<Props> = ({
       </div>
 
       {savedUrl && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+        <div className="flex items-center gap-2 rounded-lg border border-ok-line bg-ok-soft px-3 py-2 text-xs text-ok">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>Video rendered and saved to Media Library.</span>
         </div>
