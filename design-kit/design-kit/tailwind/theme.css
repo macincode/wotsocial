@@ -1,0 +1,40 @@
+/* Tailwind CSS v4 mapping. Import AFTER tokens.css:
+     @import 'tailwindcss';
+     @import '../design-kit/css/tokens.css';
+     @import '../design-kit/tailwind/theme.css';
+   Utilities then follow light/dark automatically: bg-surface, text-ink-2, border-line, bg-accent, font-serif … */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-ink-3: var(--text-3);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-contrast: var(--accent-contrast);
+
+  --color-good: var(--good);       --color-good-ink: var(--good-ink);       --color-good-soft: var(--good-soft);
+  --color-warning: var(--warning); --color-warning-ink: var(--warning-ink); --color-warning-soft: var(--warning-soft);
+  --color-serious: var(--serious); --color-serious-ink: var(--serious-ink); --color-serious-soft: var(--serious-soft);
+  --color-critical: var(--critical); --color-critical-ink: var(--critical-ink); --color-critical-soft: var(--critical-soft);
+  --color-info-ink: var(--info-ink); --color-info-soft: var(--info-soft);
+
+  --font-sans: var(--font);
+  --font-serif: var(--serif);
+  --font-mono: var(--mono);
+
+  --radius-card: var(--radius);
+  --radius-control: var(--radius-sm);
+  --shadow-card: var(--shadow);
+  --shadow-pop: var(--shadow-lg);
+}
+
+/* Tailwind's dark: variant keyed to the same attribute the theme toggle sets. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

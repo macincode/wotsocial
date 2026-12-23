@@ -9,6 +9,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { Home } from './pages/Home';
+import { Privacy } from './pages/PrivacyPolicy';
 import { Dashboard } from './pages/Dashboard';
 import { Brands } from './pages/Brands';
 import { BrandSetup } from './pages/BrandSetup';
@@ -42,6 +43,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route
             element={
               <ProtectedRoute>
@@ -77,6 +79,7 @@ export default function App() {
           </Route>
         </Routes>
       </Router>
+
       <VercelAnalytics />
     </ErrorBoundary>
   );

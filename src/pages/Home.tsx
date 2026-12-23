@@ -480,6 +480,7 @@ export function Home() {
               <a href="#workflow" className="text-white/70 hover:text-white">Workflow</a>
               <a href="#connectors" className="text-white/70 hover:text-white">Connectors</a>
               <Link to="/login" className="text-white/70 hover:text-white">Get started</Link>
+              <Link to="/privacy" className="text-white/70 hover:text-white">Privacy Policy</Link>
             </div>
           </div>
           <div>
