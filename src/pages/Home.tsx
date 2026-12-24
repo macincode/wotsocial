@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { auth } from '../auth';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { CookieSettingsButton } from '../components/CookieConsent';
 import { useEffect, useRef, useState, type Key, type ReactNode } from 'react';
 
 const steps = [
@@ -473,26 +474,25 @@ export function Home() {
               Automate your social media marketing with AI.
             </p>
           </div>
+
           <div>
             <div className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-3">Product</div>
-            <div className="mt-4 flex flex-col gap-2 text-sm">
+            <div className="mt-4 flex flex-col gap-3 text-sm">
               <a href="#features" className="text-ink-2 hover:text-ink">Features</a>
               <a href="#workflow" className="text-ink-2 hover:text-ink">Workflow</a>
               <a href="#connectors" className="text-ink-2 hover:text-ink">Connectors</a>
-              <Link to="/login" className="text-ink-2 hover:text-ink">Get started</Link> 
+              <Link to="/login" className="text-ink-2 hover:text-ink">Get started</Link>   
+            </div>  
+          </div>
+          <div className=" flex flex-col gap-3 text-sm">
+          <div className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-3">Legal</div>
               <Link to="/privacy" className="text-ink-2 hover:text-ink">Privacy Policy</Link>
               <Link to="/terms" className="text-ink-2 hover:text-ink">Terms of Service</Link>
+              <Link to="/refund" className="text-ink-2 hover:text-ink">Refund Policy</Link>
+              <Link to="/cookies" className="text-ink-2 hover:text-ink">Cookies</Link>
               <Link to="/data-deletion" className="text-ink-2 hover:text-ink">Data Deletion</Link>
+              <Link to="/acceptable-use" className="text-ink-2 hover:text-ink">Acceptable Use Policy</Link> 
             </div>
-          </div>
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-3">Connectors</div>
-            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-ink-2">
-              {connectors.map((connector) => (
-                <li key={connector.name}>{connector.name}</li>
-              ))}
-            </ul>
-          </div>
         </div>
         <div className="border-t border-line">
           <div className="lp-container py-5 text-xs text-ink-3">

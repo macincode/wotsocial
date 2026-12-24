@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { auth } from '../auth';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { CookieSettingsButton } from '../components/CookieConsent';
 import { useEffect, useState, type ReactNode } from 'react';
 
 const LAST_UPDATED = '23 December 2026';
@@ -290,6 +291,8 @@ export function DataDeletion() {
             <Link to="/" className="hover:text-ink">Home</Link>
             <Link to="/privacy" className="hover:text-ink">Privacy</Link>
             <Link to="/terms" className="hover:text-ink">Terms</Link>
+            <Link to="/cookies" className="hover:text-ink">Cookies</Link>
+          
             <Link to="/data-deletion" className="hover:text-ink">Data deletion</Link>
             <Link to="/login" className="hover:text-ink">Sign in</Link>
           </div>

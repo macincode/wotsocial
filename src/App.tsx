@@ -5,13 +5,18 @@
 
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Analytics as VercelAnalytics } from '@vercel/analytics/react';
+import { CookieConsent, useAnalyticsConsent } from './components/CookieConsent';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { ScrollToTop } from './components/ScrollToTop';
 import { Home } from './pages/Home';
 import { Privacy } from './pages/PrivacyPolicy';
 import {TermsConditions} from './pages/TermsConditions';
+import {Refund} from './pages/Refund';
 import { DataDeletion } from './pages/DataDeletion';
+import {Cookies} from './pages/Cookies';
+import {AcceptableUse} from './pages/AcceptableUse';
 import { Dashboard } from './pages/Dashboard';
 import { Brands } from './pages/Brands';
 import { BrandSetup } from './pages/BrandSetup';
@@ -37,16 +42,25 @@ import { Notifications } from './pages/Notifications';
 import { Login } from './pages/Login';
 import { Audit } from './pages/Audit';
 
+function AnalyticsGate() {
+  const analyticsAccepted = useAnalyticsConsent();
+  return analyticsAccepted ? <VercelAnalytics /> : null;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <Router>
+        <ScrollToTop />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<TermsConditions />} />
+          <Route path="/refund" element={<Refund />} />
+          <Route path='/cookies' element={<Cookies />} />
           <Route path="/data-deletion" element={<DataDeletion />} />
+          <Route path="/acceptable-use" element={<AcceptableUse />} />
           <Route
             element={
               <ProtectedRoute>
@@ -81,9 +95,9 @@ export default function App() {
             <Route path="/integrations" element={<Integrations />} />
           </Route>
         </Routes>
+        <CookieConsent />
+        <AnalyticsGate />
       </Router>
-
-      <VercelAnalytics />
     </ErrorBoundary>
   );
 }

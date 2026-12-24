@@ -2,7 +2,7 @@ import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { auth } from '../auth';
 import { LogOut, LayoutDashboard, Settings, PenTool, Calendar, BarChart3, Menu, X, ChevronLeft, ChevronRight, Briefcase, User, Plug, Bot, Layers, Bookmark, Film, Folder, Megaphone, Instagram, MessageSquare, Cpu, UserCheck, Image, FileText, ShieldCheck, Bell, ScrollText } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { BrandSelector } from './BrandSelector';
 import { NotificationBell } from './NotificationBell';
 import { ThemeToggle } from './ThemeToggle';
@@ -12,6 +12,7 @@ export function Layout() {
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
 
   const handleLogout = async () => {
     auth.logout();
@@ -70,6 +71,7 @@ export function Layout() {
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
+    mainRef.current?.scrollTo(0, 0);
   }, [location.pathname]);
 
   return (
@@ -202,7 +204,7 @@ export function Layout() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-auto p-4 md:p-8">
+        <main ref={mainRef} className="flex-1 overflow-auto p-4 md:p-8">
           <div className="max-w-6xl mx-auto">
             <Outlet />
           </div>
