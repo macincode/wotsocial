@@ -12,7 +12,7 @@
 
 | Area | Open Tasks | Key Gaps Found |
 | --- | ---: | --- |
-| 1. Landing Page, Legal & Public Site | 15 | Missing Terms, Privacy, Cancellation/Refund, Cookie & Data Deletion pages; missing studios/connectors & FAQ; hardcoded year; no 404 |
+| 1. Landing Page, Legal & Public Site | 1 | Missing Terms, Privacy, Cancellation/Refund, Cookie & Data Deletion pages; missing studios/connectors & FAQ; hardcoded year; no 404 |
 | 2. SEO, AEO & Core Landing Files | 11 | No `public/robots.txt`, `sitemap.xml`, `llms.txt`, `og-image.png`, favicons, `site.webmanifest`, `security.txt`, JSON-LD, or meta tags |
 | 3. Auth, Security & Team Accounts | 4 | Forgot/reset password, cookie sessions, server-side AI keys, and optional 2FA |
 | 4. Core Platform & Deployment | 7 | No in-process scheduler for local/self-hosted runs |
@@ -29,35 +29,35 @@
 > Note: `feat/landing-page` already replaced placeholder `picsum.photos` images with custom UI sample cards, added `public/landing/logos/*.svg` (8 logos) and `public/landing/sample.mp4`, header anchor navigation (`Features`, `Workflow`, `Connectors`, `Agents`), 3-step workflow, 9 feature cards, connector marquee, and a footer. The items below cover what is **still missing**.
 
 ### Legal, Policy & Compliance Pages
-- [ ] **[P0] Add Privacy Policy page (`/privacy`)** — `Status: Open`
+- [x] **[P0] Add Privacy Policy page (`/privacy`)** — `Status: Open`
   - Cover data collected, third-party integrations (Meta, Google, WhatsApp, TikTok, YouTube, WordPress, Shopify, AI providers), token encryption, retention (e.g., 90-day notifications), cookies/analytics (`@vercel/analytics`), GDPR/CCPA rights, and contact email. Required for Meta/Google/TikTok OAuth app review.
-- [ ] **[P0] Add Terms of Service page (`/terms`)** — `Status: Open`
+- [x] **[P0] Add Terms of Service page (`/terms`)** — `Status: Open`
   - Cover acceptable use, user responsibilities for connected social/ad accounts, BYOK API key terms, third-party platform compliance, liability limits, termination, and governing law.
-- [ ] **[P0] Add Cancellation & Refund Policy page (`/refund`)** — `Status: Open`
+- [x] **[P0] Add Cancellation & Refund Policy page (`/refund`)** — `Status: Open`
   - Cover subscription/plan cancellation steps, effective dates, billing cycles, refund eligibility windows, non-refundable AI/ad spend charges, and support contact process.
-- [ ] **[P1] Add Data Deletion Instructions page (`/data-deletion`)** — `Status: Open`
+- [x] **[P1] Add Data Deletion Instructions page (`/data-deletion`)** — `Status: Open`
   - Explicitly required by Meta (Facebook/Instagram/WhatsApp) App Review. Explain how users disconnect accounts and request full data removal (plus an optional callback endpoint).
-- [ ] **[P1] Add Cookie Policy page (`/cookies`) & consent banner** — `Status: Open`
+- [x] **[P1] Add Cookie Policy page (`/cookies`) & consent banner** — `Status: Open`
   - Disclose `@vercel/analytics` and localStorage/session usage; gate non-essential analytics behind consent where legally required (EU/UK/etc.).
-- [ ] **[P2] Add Acceptable Use Policy (`/acceptable-use`)** — `Status: Open`
+- [x] **[P2] Add Acceptable Use Policy (`/acceptable-use`)** — `Status: Open`
   - Outline anti-spam rules (especially for WhatsApp broadcasts, Instagram DM automation, and automated posting) and prohibited AI content uses.
 
 ### Landing Page Content, UX & Routing
-- [ ] **[P0] Align CTA copy with actual account model** — `Status: Open`
+- [x] **[P0] Align CTA copy with actual account model** — `Status: Open`
   - Clarify self-hosted sign-in vs public signup (`Get started` currently routes to `/login`, where only a seeded admin account exists). Add signup/waitlist or self-host quick-start modal if public signup isn't ready.
-- [ ] **[P1] Add legal, docs & support links to the footer** — `Status: Open`
+- [x] **[P1] Add legal, docs & support links to the footer** — `Status: Open`
   - Expand `Home.tsx` footer with **Legal** (`Terms`, `Privacy`, `Cancellation & Refund`, `Cookie Policy`, `Data Deletion`), **Resources** (Docs, GitHub, Changelog, Contact/Support), and replace hardcoded `© 2026 WotSocial` with `new Date().getFullYear()`.
-- [ ] **[P1] Add missing studios & connectors to `Home.tsx`** — `Status: Open`
+- [x] **[P1] Add missing studios & connectors to `Home.tsx`** — `Status: Open`
   - Currently missing: **Google Ads**, **YouTube**, **TikTok**, **Claude MCP Connector**, **Governance (Approvals & Spend Caps)**, **Analytics**, **In-App Notifications**, **Trends Vault**, **Media Vault**, and AI engines (**Gemini**, **Claude**, **Seedance**, **HeyGen**). Add their logos under `public/landing/logos/` too.
-- [ ] **[P1] Add FAQ section (structured for users & AEO)** — `Status: Open`
+- [x] **[P1] Add FAQ section (structured for users & AEO)** — `Status: Open`
   - Direct, concise Q&A pairs covering what WotSocial is, BYOK keys, supported platforms, security/encryption, self-hosting (SQLite/Postgres), approvals/spend caps, and cancellation/refunds — paired with matching `FAQPage` JSON-LD (see §2).
-- [ ] **[P1] Add Security, BYOK & Governance trust section** — `Status: Open`
+- [x] **[P1] Add Security, BYOK & Governance trust section** — `Status: Open`
   - Highlight AES-256-GCM encrypted token vault, server-side approval gates, daily/monthly spend caps, audit logging, rate limiting, and self-hostability.
-- [ ] **[P1] Add Contact / Support page (`/contact`) or drawer** — `Status: Open`
+- [x] **[P1] Add Contact / Support page (`/contact`) or drawer** — `Status: Open`
   - Provide support email, issue tracker link, security reporting link, and optional contact form.
-- [ ] **[P2] Add Pricing / Open-Source Comparison or Self-Host section** — `Status: Open`
+- [x] **[P2] Add Pricing / Open-Source Comparison or Self-Host section** — `Status: Open`
   - Clearly distinguish free/open-source self-hosting vs any hosted/managed plans (aligning with the Cancellation & Refund Policy).
-- [ ] **[P2] Add a custom 404 Not Found page (`*` catch-all route in `App.tsx`)** — `Status: Open`
+- [x] **[P2] Add a custom 404 Not Found page (`*` catch-all route in `App.tsx`)** — `Status: Open`
   - Unknown paths currently render a blank screen inside `<Routes>`. Add a friendly 404 screen linking back to `/` and `/dashboard` (and `public/404.html` fallback for static hosts).
 - [ ] **[P2] Add Changelog / Status link & interactive product demo** — `Status: Open`
   - Let visitors preview real interactive studio tabs or a short product tour without needing to sign in first.

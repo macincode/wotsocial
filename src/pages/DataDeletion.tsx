@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { auth } from '../auth';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { CookieSettingsButton } from '../components/CookieConsent';
+import Footer from '../components/Footer';
 import { useEffect, useState, type ReactNode } from 'react';
 
-const LAST_UPDATED = '23 December 2026';
+const LAST_UPDATED = '26 December 2026';
 const CONTACT_EMAIL = 'wotsocial@gmail.com';
 
 const sections = [
@@ -62,13 +62,11 @@ export function DataDeletion() {
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            {user ? (
+            {user && (
               <Link to="/dashboard" className="text-sm font-medium px-3 py-2">Dashboard</Link>
-            ) : (
-              <Link to="/login" className="text-sm font-medium px-3 py-2 text-ink-2 hover:text-ink">Sign in</Link>
             )}
             <Link to={user ? '/dashboard' : '/login'} className="btn btn-primary">
-              {user ? 'Open app' : 'Get started'}
+              {user ? 'Open app' : 'Sign in'}
             </Link>
           </div>
         </div>
@@ -279,30 +277,8 @@ export function DataDeletion() {
         </div>
       </main>
 
-      <footer className="lp-footer">
-        <div className="lp-footer-inner">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center">
-              <span className="text-accent-contrast font-serif font-bold text-lg">W</span>
-            </div>
-            <span className="font-serif text-lg tracking-tight text-ink">WotSocial</span>
-          </Link>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-2">
-            <Link to="/" className="hover:text-ink">Home</Link>
-            <Link to="/privacy" className="hover:text-ink">Privacy</Link>
-            <Link to="/terms" className="hover:text-ink">Terms</Link>
-            <Link to="/cookies" className="hover:text-ink">Cookies</Link>
-          
-            <Link to="/data-deletion" className="hover:text-ink">Data deletion</Link>
-            <Link to="/login" className="hover:text-ink">Sign in</Link>
-          </div>
-        </div>
-        <div className="border-t border-line mt-6">
-          <div className="lp-container py-5 text-xs text-ink-3">
-            © {new Date().getFullYear()} WotSocial
-          </div>
-        </div>
-      </footer>
+      
+      <Footer/>
     </div>
   );
 }

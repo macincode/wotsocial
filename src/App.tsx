@@ -17,6 +17,10 @@ import {Refund} from './pages/Refund';
 import { DataDeletion } from './pages/DataDeletion';
 import {Cookies} from './pages/Cookies';
 import {AcceptableUse} from './pages/AcceptableUse';
+import {Contact} from './pages/Contact';
+import {Docs} from './pages/Docs';
+import {Changelog} from './pages/Changelog';
+import {NotFound} from './pages/NotFound';
 import { Dashboard } from './pages/Dashboard';
 import { Brands } from './pages/Brands';
 import { BrandSetup } from './pages/BrandSetup';
@@ -61,6 +65,10 @@ export default function App() {
           <Route path='/cookies' element={<Cookies />} />
           <Route path="/data-deletion" element={<DataDeletion />} />
           <Route path="/acceptable-use" element={<AcceptableUse />} />
+          <Route path="/docs" element={<Docs />} />
+          <Route path="/changelog" element={<Changelog />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="*" element={<NotFound />} />
           <Route
             element={
               <ProtectedRoute>

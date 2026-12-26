@@ -3,6 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { auth } from '../auth';
 import { Mail, Lock, ArrowRight, AlertCircle, Loader2, Bot, EyeOff, Eye } from 'lucide-react';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { SelfHostQuickStart } from '../components/SelfHostQuickStart';
 
 export function Login() {
   const navigate = useNavigate();
@@ -58,7 +59,7 @@ export function Login() {
               <span className="text-accent-contrast font-serif font-bold text-2xl">W</span>
             </div>
             <h1 className="font-serif text-3xl font-medium tracking-tight text-ink">Sign in to WotSocial</h1>
-            <p className="text-sm text-ink-2">Access your social media expertise AI agents & ad campaigns</p>
+            <p className="text-sm text-ink-2">This page is for an existing WotSocial workspace.</p>
           </div>
 
           {error && (
@@ -79,7 +80,7 @@ export function Login() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="input pl-10"
+                  className="input pl-12 pr-12"
                   placeholder="admin@wotsocial.com"
                 />
               </div>
@@ -95,7 +96,7 @@ export function Login() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="input pl-10 pr-10"
+                  className="input pl-12"
                   placeholder="••••••••••••"
                 />
 
@@ -138,10 +139,23 @@ export function Login() {
             </div>
           </div>
 
-          <p className="text-center text-xs leading-relaxed text-ink-2">
-            First time here? The administrator password is printed in the server log when the
-            database is first created, and must be changed at first sign-in.
-          </p>
+          <div className="space-y-3 text-center text-xs leading-relaxed text-ink-2">
+            <p>
+              First admin: use the password from the server log, or the value set in ADMIN_PASSWORD.
+              A generated password must be changed at first sign-in.
+            </p>
+            <p>
+              Invited users: use the temporary password from the admin, then change it on first sign-in.
+            </p>
+            <div>
+              New visitors:{' '}
+              <SelfHostQuickStart
+                className="font-medium text-accent-ink underline underline-offset-2"
+                label="open the self-host quick-start"
+              />
+              .
+            </div>
+          </div>
         </div>
       </div>
 

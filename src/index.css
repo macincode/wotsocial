@@ -176,7 +176,7 @@ a.text-accent-ink { color: var(--accent-ink); }
   .device-feed { aspect-ratio: 4 / 5; }
 
   .connector-marquee {
-    animation: connector-scroll 28s linear infinite;
+    animation: connector-scroll 20s linear infinite;
   }
 
   .connector-marquee:hover {
