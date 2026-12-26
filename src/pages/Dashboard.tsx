@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { getBrands, getBrandById, getSavedTrends, getMediaAssets, Brand, SavedTrend, MediaAsset } from '../dbAdapter';
 import { BrandSelector } from '../components/BrandSelector';
+import { PageHeader } from '../components/ui';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   ArrowRight, Calendar, PenTool, Settings, BarChart3, TrendingUp, Bot, Sparkles, Bookmark, Film, Folder, Layers, Globe, ShieldCheck, Megaphone, Instagram, MessageSquare, Cpu, UserCheck 
@@ -75,13 +76,10 @@ export function Dashboard() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-16 font-sans">
       {/* Header */}
-      <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">Dashboard</h1>
-          <p className="text-ink-3 mt-1">Overview of {brand?.name || 'your brand'} performance, strategy, trends, and digital assets.</p>
-        </div>
-
-        <div className="flex items-center gap-3">
+      <PageHeader
+        title="Dashboard"
+        description={`Overview of ${brand?.name || 'your brand'} performance, strategy, trends, and digital assets.`}
+        actions={
           <BrandSelector
             activeBrandId={brand?.id}
             onBrandChange={(selected) => {
@@ -90,8 +88,8 @@ export function Dashboard() {
               loadBrandData(selected.id);
             }}
           />
-        </div>
-      </header>
+        }
+      />
 
       {!brand ? (
         <div className="bg-surface border border-line rounded-2xl p-12 text-center shadow-sm space-y-4">
@@ -104,7 +102,7 @@ export function Dashboard() {
           </p>
           <Link
             to="/brand-setup"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-ink text-white font-bold rounded-xl text-xs hover:bg-ink-2 transition-colors shadow-md"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-accent-contrast font-bold rounded-xl text-xs hover:bg-accent-hover transition-colors shadow-md"
           >
             Start Brand Setup <ArrowRight className="w-4 h-4" />
           </Link>
@@ -152,20 +150,20 @@ export function Dashboard() {
             </div>
 
             {/* Brand Strategy Hub Widget */}
-            <div className="bg-accent text-white rounded-2xl p-6 shadow-md space-y-4">
-              <div className="flex items-center justify-between border-b border-surface/10 pb-3">
+            <div className="bg-surface text-ink border border-line rounded-[var(--radius)] p-6 shadow-sm space-y-4">
+              <div className="flex items-center justify-between border-b border-line pb-3">
                 <div className="flex items-center gap-2">
                   <Layers className="w-5 h-5 text-accent" />
-                  <h3 className="font-bold text-sm text-white">Brand Strategy Hub</h3>
+                  <h3 className="font-bold text-sm text-ink">Brand Strategy Hub</h3>
                 </div>
                 {research ? (
-                  <span className="text-[10px] bg-ok/20 text-ok-line border border-ok/30 px-2.5 py-0.5 rounded-full font-bold">Strategy Ready</span>
+                  <span className="text-[10px] bg-ok-soft text-ok border border-ok-line px-2.5 py-0.5 rounded-full font-bold">Strategy Ready</span>
                 ) : (
-                  <span className="text-[10px] bg-warn/20 text-warn-line border border-warn/30 px-2.5 py-0.5 rounded-full font-bold">Needs AI Scan</span>
+                  <span className="text-[10px] bg-warn-soft text-warn border border-warn-line px-2.5 py-0.5 rounded-full font-bold">Needs AI Scan</span>
                 )}
               </div>
 
-              <p className="text-xs text-ink-4 leading-relaxed">
+              <p className="text-xs text-ink-3 leading-relaxed">
                 {research?.siteAnalysis?.valueProposition 
                   ? `"${research.siteAnalysis.valueProposition.slice(0, 110)}..."`
                   : 'Run AI Agents to extract brand positioning, competitor gaps, audience ICP, and content pillars.'}
@@ -191,7 +189,7 @@ export function Dashboard() {
               <p className="text-xs text-ink-3">Render scenes with Seedance or presenter videos with HeyGen, straight into your media library.</p>
               <button
                 onClick={() => navigate('/video-studio')}
-                className="w-full py-2.5 bg-ink hover:bg-ink-2 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                className="w-full py-2.5 bg-accent hover:bg-accent-hover text-accent-contrast text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-sm"
               >
                 <Film className="w-3.5 h-3.5 text-accent" /> Generate AI Video
               </button>
@@ -203,22 +201,22 @@ export function Dashboard() {
           <div className="md:col-span-7 space-y-6">
             
             {/* Agent Workforce Hero Banner */}
-            <Link to="/agents" className="bg-ink text-white rounded-2xl p-6 shadow-md hover:bg-ink transition-all group block border border-ink-2">
+            <Link to="/agents" className="bg-surface text-ink rounded-[var(--radius)] p-6 shadow-sm hover:border-accent/40 transition-all group block border border-line">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-surface/10 rounded-2xl flex items-center justify-center text-white shrink-0">
-                  <Bot className="w-6 h-6 text-warn" />
+                <div className="w-12 h-12 bg-accent-soft rounded-2xl flex items-center justify-center text-accent shrink-0">
+                  <Bot className="w-6 h-6 text-accent" />
                 </div>
                 <div className="flex-1 space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-surface/15 text-ink-4 px-2.5 py-0.5 rounded border border-surface/10">6 Autonomous AI Agents</span>
-                    <Sparkles className="w-3.5 h-3.5 text-warn" />
+                    <span className="text-[10px] font-bold uppercase tracking-wider bg-sunk text-ink-3 px-2.5 py-0.5 rounded border border-line">6 Autonomous AI Agents</span>
+                    <Sparkles className="w-3.5 h-3.5 text-accent" />
                   </div>
-                  <h3 className="text-lg font-bold text-white">Agentic Workflow Studio</h3>
+                  <h3 className="text-lg font-bold text-ink">Agentic Workflow Studio</h3>
                   <p className="text-xs text-ink-4 leading-relaxed">
                     Deploy autonomous AI agents to crawl {brand.name}, track competitors, profile target ICPs, and schedule posts.
                   </p>
                 </div>
-                <ArrowRight className="w-5 h-5 text-ink-4 group-hover:text-white group-hover:translate-x-1 transition-transform shrink-0 mt-2" />
+                <ArrowRight className="w-5 h-5 text-ink-4 group-hover:text-accent group-hover:translate-x-1 transition-transform shrink-0 mt-2" />
               </div>
             </Link>
 
@@ -294,7 +292,7 @@ export function Dashboard() {
             {/* Multi-Channel & Lead CRM Quick Links Grid */}
             <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
               <Link to="/meta-ads" className="bg-surface border border-line rounded-2xl p-4 shadow-sm hover:border-accent/40 transition-colors group">
-                <div className="w-9 h-9 bg-accent-soft text-accent rounded-xl flex items-center justify-center mb-2.5 group-hover:bg-accent group-hover:text-white transition-colors">
+                <div className="w-9 h-9 bg-accent-soft text-accent rounded-xl flex items-center justify-center mb-2.5 group-hover:bg-accent group-hover:text-accent-contrast transition-colors">
                   <Megaphone className="w-4 h-4" />
                 </div>
                 <h3 className="text-xs font-bold text-ink mb-1">Meta Ads</h3>
@@ -302,7 +300,7 @@ export function Dashboard() {
               </Link>
 
               <Link to="/leads" className="bg-surface border border-line rounded-2xl p-4 shadow-sm hover:border-ok/40 transition-colors group">
-                <div className="w-9 h-9 bg-ok-soft text-ok rounded-xl flex items-center justify-center mb-2.5 group-hover:bg-accent group-hover:text-white transition-colors">
+                <div className="w-9 h-9 bg-ok-soft text-ok rounded-xl flex items-center justify-center mb-2.5 group-hover:bg-accent group-hover:text-accent-contrast transition-colors">
                   <UserCheck className="w-4 h-4" />
                 </div>
                 <h3 className="text-xs font-bold text-ink mb-1">Leads CRM</h3>
@@ -318,7 +316,7 @@ export function Dashboard() {
               </Link>
 
               <Link to="/whatsapp-marketing" className="bg-surface border border-line rounded-2xl p-4 shadow-sm hover:border-ok/40 transition-colors group">
-                <div className="w-9 h-9 bg-ok-soft text-ok rounded-xl flex items-center justify-center mb-2.5 group-hover:bg-accent group-hover:text-white transition-colors">
+                <div className="w-9 h-9 bg-ok-soft text-ok rounded-xl flex items-center justify-center mb-2.5 group-hover:bg-accent group-hover:text-accent-contrast transition-colors">
                   <MessageSquare className="w-4 h-4" />
                 </div>
                 <h3 className="text-xs font-bold text-ink mb-1">WhatsApp</h3>
@@ -326,7 +324,7 @@ export function Dashboard() {
               </Link>
 
               <Link to="/mcp-connector" className="bg-surface border border-line rounded-2xl p-4 shadow-sm hover:border-accent/40 transition-colors group">
-                <div className="w-9 h-9 bg-accent-soft text-accent rounded-xl flex items-center justify-center mb-2.5 group-hover:bg-accent group-hover:text-white transition-colors">
+                <div className="w-9 h-9 bg-accent-soft text-accent rounded-xl flex items-center justify-center mb-2.5 group-hover:bg-accent group-hover:text-accent-contrast transition-colors">
                   <Cpu className="w-4 h-4" />
                 </div>
                 <h3 className="text-xs font-bold text-ink mb-1">Claude MCP</h3>
@@ -334,7 +332,7 @@ export function Dashboard() {
               </Link>
 
               <Link to="/schedule" className="bg-surface border border-line rounded-2xl p-4 shadow-sm hover:border-ink/30 transition-colors group">
-                <div className="w-9 h-9 bg-sunk rounded-xl flex items-center justify-center mb-2.5 group-hover:bg-ink group-hover:text-white transition-colors">
+                <div className="w-9 h-9 bg-sunk rounded-xl flex items-center justify-center mb-2.5 group-hover:bg-accent group-hover:text-accent-contrast transition-colors">
                   <Calendar className="w-4 h-4" />
                 </div>
                 <h3 className="text-xs font-bold text-ink mb-1">Schedule</h3>

@@ -5,7 +5,7 @@ function ErrorFallback({ error, resetErrorBoundary }: { error: Error; resetError
   return (
     <div className="min-h-screen flex items-center justify-center bg-sunk">
       <div className="max-w-md w-full p-6 bg-surface rounded-xl shadow-sm border border-line">
-        <h2 className="text-xl font-semibold text-ink mb-2">Something went wrong</h2>
+        <h2 className="page-title mb-2">Something went wrong</h2>
         <p className="text-sm text-ink-3 mb-4">
           We're sorry, but an unexpected error occurred.
         </p>
@@ -14,7 +14,7 @@ function ErrorFallback({ error, resetErrorBoundary }: { error: Error; resetError
         </div>
         <button
           onClick={resetErrorBoundary}
-          className="w-full py-2 px-4 bg-ink text-white rounded-lg font-medium hover:bg-ink-2 transition-colors"
+          className="btn btn-primary w-full"
         >
           Reload Page
         </button>

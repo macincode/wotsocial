@@ -248,7 +248,7 @@ export function AgentManager({ brandId }: { brandId?: string }) {
                   <div className="flex items-start gap-2.5">
                     <div className={cn(
                       'mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg',
-                      active ? 'bg-accent text-white' : 'bg-sunk text-ink-3'
+                      active ? 'bg-accent text-accent-contrast' : 'bg-sunk text-ink-3'
                     )}>
                       <Icon className="h-3.5 w-3.5" />
                     </div>

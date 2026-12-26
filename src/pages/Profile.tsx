@@ -6,6 +6,7 @@ import {
   User, Shield, Check, Camera, Key, Briefcase, BarChart3, Sparkles, Lock, ArrowRight, MonitorSmartphone
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { PageHeader } from '../components/ui';
 
 const TEAM_ROLES = ['admin', 'reviewer', 'editor', 'viewer'];
 
@@ -181,18 +182,16 @@ export function Profile() {
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto pb-16 font-sans">
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">Account Profile & Workspace Settings</h1>
-          <p className="text-ink-3 mt-1">Manage your identity, password, sessions, and team access.</p>
-        </div>
-        <div className="flex items-center gap-2">
+      <PageHeader
+        title="Account Profile & Workspace Settings"
+        description="Manage your identity, password, sessions, and team access."
+        actions={
           <span className="text-xs font-bold uppercase tracking-wider bg-ok-soft text-ok border border-ok-line px-3 py-1 rounded-full flex items-center gap-1.5">
             <Shield className="w-3.5 h-3.5 text-ok" />
             {roleLabel(user?.role)} active
           </span>
-        </div>
-      </header>
+        }
+      />
 
       {mustChangePassword && (
         <div className="bg-warn-soft border border-warn-line rounded-2xl p-5 text-sm text-warn">
@@ -255,7 +254,7 @@ export function Profile() {
                   <h3 className="font-bold text-xl text-ink">{displayName || 'Account'}</h3>
                   <p className="text-xs text-ink-3 mt-0.5">{user?.email}</p>
                   <div className="mt-2 flex items-center gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-ink text-white px-2.5 py-0.5 rounded">{roleLabel(user?.role)}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider bg-accent text-accent-contrast px-2.5 py-0.5 rounded">{roleLabel(user?.role)}</span>
                     <span className="text-[10px] text-ink-4 font-mono">ID: {user?.uid?.slice(0, 10)}</span>
                   </div>
                 </div>
@@ -297,7 +296,7 @@ export function Profile() {
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className="w-full py-3 bg-ink hover:bg-ink-2 text-white font-bold text-xs rounded-xl transition-all shadow-sm flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-accent hover:bg-accent-hover text-accent-contrast font-bold text-xs rounded-xl transition-all shadow-sm flex items-center justify-center gap-2"
                 >
                   {saved ? <Check className="w-4 h-4 text-ok" /> : null}
                   {saved ? 'Changes Saved!' : saving ? 'Saving...' : 'Save Profile Changes'}
@@ -343,7 +342,7 @@ export function Profile() {
             <button
               type="submit"
               disabled={passwordSaving}
-              className="w-full py-3 bg-ink hover:bg-ink-2 text-white font-bold text-xs rounded-xl transition-all shadow-sm"
+              className="w-full py-3 bg-accent hover:bg-accent-hover text-accent-contrast font-bold text-xs rounded-xl transition-all shadow-sm"
             >
               {passwordSaving ? 'Updating...' : 'Update password'}
             </button>
@@ -456,7 +455,7 @@ export function Profile() {
             <button
               type="submit"
               disabled={inviteBusy}
-              className="py-2.5 bg-ink text-white font-bold text-xs rounded-xl"
+              className="py-2.5 bg-accent text-accent-contrast font-bold text-xs rounded-xl"
             >
               {inviteBusy ? 'Inviting...' : 'Invite user'}
             </button>

@@ -208,7 +208,7 @@ export function NotificationBell() {
         {unreadCount > 0 && (
           <span
             data-testid="notification-badge"
-            className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-white text-[10px] font-bold leading-[18px] text-center shadow-xs tabular"
+            className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-accent-contrast text-[10px] font-bold leading-[18px] text-center shadow-xs tabular"
           >
             {badgeText}
           </span>
@@ -263,7 +263,7 @@ export function NotificationBell() {
               onClick={() => setUnreadOnly(false)}
               className={cn(
                 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors',
-                !unreadOnly ? 'bg-ink text-white' : 'text-ink-3 hover:bg-sunk hover:text-ink'
+                !unreadOnly ? 'bg-accent text-accent-contrast' : 'text-ink-3 hover:bg-sunk hover:text-ink'
               )}
             >
               All
@@ -273,7 +273,7 @@ export function NotificationBell() {
               onClick={() => setUnreadOnly(true)}
               className={cn(
                 'px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors',
-                unreadOnly ? 'bg-ink text-white' : 'text-ink-3 hover:bg-sunk hover:text-ink'
+                unreadOnly ? 'bg-accent text-accent-contrast' : 'text-ink-3 hover:bg-sunk hover:text-ink'
               )}
             >
               Unread

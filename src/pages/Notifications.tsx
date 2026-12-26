@@ -254,7 +254,7 @@ export function Notifications() {
               className={cn(
                 'inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-colors',
                 unreadCount > 0 && !markingAll
-                  ? 'bg-ink text-white hover:bg-ink-2 shadow-xs'
+                  ? 'bg-accent text-accent-contrast hover:bg-accent-hover shadow-xs'
                   : 'bg-sunk text-ink-4 border border-line cursor-not-allowed'
               )}
             >
@@ -428,7 +428,7 @@ export function Notifications() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-bold text-white hover:bg-ink-2 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-bold text-accent-contrast hover:bg-accent-hover transition-colors"
                 >
                   Reset filters
                 </button>
@@ -502,7 +502,7 @@ export function Notifications() {
                         <button
                           type="button"
                           onClick={() => void handleOpen(item)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-sunk px-2.5 py-1.5 text-[11px] font-bold text-ink hover:bg-ink hover:text-white transition-colors"
+                          className="inline-flex items-center gap-1 rounded-lg bg-sunk px-2.5 py-1.5 text-[11px] font-bold text-ink hover:bg-accent hover:text-accent-contrast transition-colors"
                         >
                           Open
                           <ArrowUpRight className="h-3 w-3" />

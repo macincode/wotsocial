@@ -5,7 +5,7 @@ import {
   WhatsAppCampaign, WhatsAppTemplate, getMediaAssets, MediaAsset
 } from '../dbAdapter';
 import { BrandSelector } from '../components/BrandSelector';
-import { PhoneFrame, TabNav } from '../components/ui';
+import { PhoneFrame, TabNav, PageHeader } from '../components/ui';
 import {
   whatsappApi, getOAuthStatus, startOAuth, runOAuthPopup,
   describeError, PublicConnection
@@ -323,19 +323,12 @@ export function WhatsAppStudio() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-16 font-sans">
       {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-white bg-accent px-3 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-              <MessageSquare className="w-3.5 h-3.5" />
-              WhatsApp Business Cloud API (WABA)
-            </span>
-          </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">WhatsApp Business Broadcast & HSM Studio</h1>
-          <p className="text-ink-3 mt-1">Send targeted marketing broadcasts, design pre-approved HSM templates with interactive buttons, and capture high-converting messaging analytics.</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
+      <PageHeader
+        eyebrow="WhatsApp Business Cloud API (WABA)"
+        title="WhatsApp Business Broadcast & HSM Studio"
+        description="Send targeted marketing broadcasts, design pre-approved HSM templates with interactive buttons, and capture high-converting messaging analytics."
+        actions={
+          <>
           <BrandSelector
             activeBrandId={brand?.id}
             onBrandChange={(selected) => {
@@ -383,8 +376,9 @@ export function WhatsAppStudio() {
               {templatesLoading ? 'Syncing…' : 'Sync templates'}
             </button>
           )}
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {banner && (
         <div
@@ -511,7 +505,7 @@ export function WhatsAppStudio() {
                 <button
                   onClick={handlePublishBroadcast}
                   disabled={publishing || !campaignName.trim() || !connected || !parsedRecipients.length}
-                  className="w-full py-3 bg-accent hover:bg-accent-hover text-white font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
+                  className="w-full py-3 bg-accent hover:bg-accent-hover text-accent-contrast font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
                 >
                   {publishing ? <RefreshCw className="w-4 h-4 animate-spin text-warn-line" /> : <Send className="w-4 h-4 text-ok-line" />}
                   {publishing
@@ -809,7 +803,7 @@ export function WhatsAppStudio() {
             <button
               onClick={handleOAuthConnect}
               disabled={connecting}
-              className="w-full py-3 bg-accent hover:bg-accent disabled:opacity-60 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
+              className="w-full py-3 bg-accent hover:bg-accent disabled:opacity-60 text-accent-contrast font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
             >
               <MessageSquare className="w-4 h-4" />
               {connecting ? 'Waiting for Meta…' : 'Connect with WhatsApp Business (OAuth)'}
@@ -865,7 +859,7 @@ export function WhatsAppStudio() {
             <button
               onClick={handleConnectAccount}
               disabled={connecting || !accessToken.trim() || !phoneNumberId.trim()}
-              className="w-full py-3 bg-ink hover:bg-ink-2 disabled:opacity-50 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
+              className="w-full py-3 bg-accent hover:bg-accent-hover disabled:opacity-50 text-accent-contrast font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
             >
               <ShieldCheck className="w-4 h-4 text-ok" />
               {connecting ? 'Verifying with Meta…' : 'Verify & connect WhatsApp number'}

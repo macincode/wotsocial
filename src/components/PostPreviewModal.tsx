@@ -54,17 +54,17 @@ export function PostPreviewModal({ post, brand, onClose }: PostPreviewModalProps
       <div className="bg-surface rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-line animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
-        <div className="px-6 py-4 bg-ink text-white flex items-center justify-between">
+        <div className="px-6 py-4 bg-sunk text-ink flex items-center justify-between border-b border-line">
           <div>
             <h3 className="font-bold text-base flex items-center gap-2">
               Social Media Post Preview
-              <span className="text-[10px] font-bold bg-warn text-ink px-2 py-0.5 rounded uppercase">{post.status || 'Draft'}</span>
+              <span className="text-[10px] font-bold bg-warn-soft text-warn px-2 py-0.5 rounded uppercase">{post.status || 'Draft'}</span>
             </h3>
-            <p className="text-xs text-ink-4">Scheduled for {formattedDate}</p>
+            <p className="text-xs text-ink-3">Scheduled for {formattedDate}</p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-ink-4 hover:text-white hover:bg-ink-2 transition-colors"
+            className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-surface transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -311,7 +311,7 @@ export function PostPreviewModal({ post, brand, onClose }: PostPreviewModalProps
         <div className="p-4 bg-sunk border-t border-line flex justify-end">
           <button
             onClick={onClose}
-            className="px-5 py-2 bg-ink text-white text-xs font-semibold rounded-xl hover:bg-ink-2 transition-all"
+            className="px-5 py-2 bg-accent text-accent-contrast text-xs font-semibold rounded-xl hover:bg-accent-hover transition-all"
           >
             Close Preview
           </button>

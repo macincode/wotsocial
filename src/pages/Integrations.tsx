@@ -3,6 +3,7 @@ import { Save, Key, Shield, AlertCircle, Share2, Instagram, Facebook, Twitter, L
 import { ContentConnections } from '../components/ContentConnections';
 import { useActiveBrandId } from '../hooks/useActiveBrandId';
 import { describeError, socialApi, SocialPlatform, PublicConnection } from '../services/integrationsApi';
+import { PageHeader } from '../components/ui';
 
 type SocialForm = {
   twitterToken: string;
@@ -169,7 +170,7 @@ export function Integrations() {
             type="button"
             onClick={() => savePlatform(platform)}
             disabled={busy === platform}
-            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-ink text-white hover:bg-ink-2 disabled:opacity-50"
+            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-accent text-accent-contrast hover:bg-accent-hover disabled:opacity-50"
           >
             {busy === platform ? 'Saving…' : 'Save to vault'}
           </button>
@@ -196,10 +197,10 @@ export function Integrations() {
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto pb-12">
-      <header>
-        <h1 className="text-3xl font-semibold tracking-tight text-ink">Integrations</h1>
-        <p className="text-ink-3 mt-1">Connect the models, platforms and content sources this workspace uses.</p>
-      </header>
+      <PageHeader
+        title="Integrations"
+        description="Connect the models, platforms and content sources this workspace uses."
+      />
 
       <div className="bg-surface border text-ink-2 border-line rounded-2xl p-6 shadow-sm space-y-6">
         <div className="flex items-start gap-4">
@@ -375,7 +376,7 @@ export function Integrations() {
       <div className="flex justify-end sticky bottom-4">
         <button
           onClick={handleSave}
-          className={`inline-flex items-center gap-2 px-6 py-3 font-medium rounded-xl transition-all shadow-lg ${saved ? 'bg-ok text-white' : 'bg-ink text-white hover:bg-ink-2'}`}
+          className={`inline-flex items-center gap-2 px-6 py-3 font-medium rounded-xl transition-all shadow-lg ${saved ? 'bg-ok text-white' : 'bg-accent text-accent-contrast hover:bg-accent-hover'}`}
         >
           <Save className="w-4 h-4" />
           {saved ? 'AI keys saved' : 'Save AI keys'}

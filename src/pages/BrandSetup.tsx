@@ -5,6 +5,7 @@ import { auth } from '../auth';
 import { Loader2, UploadCloud, Link as LinkIcon, Check, Plus, X, Image as ImageIcon, ChevronLeft, Sparkles, Search } from 'lucide-react';
 import * as geminiService from '../services/geminiService';
 import { crawlAndExtractBrandVoice } from '../services/brandVoiceCrawler';
+import { PageHeader } from '../components/ui';
 
 export function BrandSetup() {
   const navigate = useNavigate();
@@ -216,23 +217,20 @@ export function BrandSetup() {
 
   return (
     <div className="space-y-8 max-w-4xl">
-      <header className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <button 
-              onClick={() => navigate('/brands')}
-              className="p-1 text-ink-4 hover:text-ink hover:bg-sunk rounded-lg transition-all"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <span className="text-xs font-medium text-ink-4 uppercase tracking-wider">Brand Management</span>
-          </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">
-            {brand ? `Edit ${brand.name}` : 'Create New Brand'}
-          </h1>
-          <p className="text-ink-3 mt-1">Define your brand so WotSocial can generate accurate content.</p>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow="Brand Management"
+        title={brand ? `Edit ${brand.name}` : 'Create New Brand'}
+        description="Define your brand so WotSocial can generate accurate content."
+        actions={
+          <button 
+            onClick={() => navigate('/brands')}
+            className="p-1 text-ink-4 hover:text-ink hover:bg-sunk rounded-lg transition-all"
+            aria-label="Back to brands"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+        }
+      />
 
       <div className="bg-surface border border-line rounded-2xl p-8 shadow-sm space-y-8">
         {/* Basic Info */}
@@ -375,7 +373,7 @@ export function BrandSetup() {
             </p>
             <button
               onClick={() => navigate('/integrations')}
-              className="px-4 py-2 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent transition"
+              className="px-4 py-2 bg-accent text-accent-contrast rounded-lg text-sm font-medium hover:bg-accent transition"
             >
               Configure API Keys in Integrations
             </button>
@@ -509,7 +507,7 @@ export function BrandSetup() {
             className={`inline-flex items-center gap-2 px-6 py-3 font-medium rounded-xl transition-all ${
               saved 
                 ? 'bg-ok text-white' 
-                : 'bg-ink text-white hover:bg-ink-2'
+                : 'bg-accent text-accent-contrast hover:bg-accent-hover'
             } disabled:opacity-50`}
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}

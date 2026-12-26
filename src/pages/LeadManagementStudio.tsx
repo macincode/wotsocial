@@ -5,7 +5,7 @@ import {
 } from '../dbAdapter';
 import { crmApi, metaApi, webhookApi, describeError } from '../services/integrationsApi';
 import { BrandSelector } from '../components/BrandSelector';
-import { TabNav } from '../components/ui';
+import { TabNav, PageHeader } from '../components/ui';
 import { 
   UserCheck, Users, Download, Filter, Search, Sparkles, CheckCircle2, 
   Megaphone, Instagram, MessageSquare, Globe, ArrowRight, DollarSign, 
@@ -153,19 +153,12 @@ export function LeadManagementStudio() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-16 font-sans">
       {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-white bg-accent px-3 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-              <UserCheck className="w-3.5 h-3.5" />
-              Meta Ads & Multi-Channel Lead CRM
-            </span>
-          </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">Lead Capture & Campaign Attribution Hub</h1>
-          <p className="text-ink-3 mt-1">Review, manage, and export all leads captured from your Meta Ad campaigns, Instagram DM Automations, and WhatsApp broadcasts.</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
+      <PageHeader
+        eyebrow="Meta Ads & Multi-Channel Lead CRM"
+        title="Lead Capture & Campaign Attribution Hub"
+        description="Review, manage, and export all leads captured from your Meta Ad campaigns, Instagram DM Automations, and WhatsApp broadcasts."
+        actions={
+          <>
           <BrandSelector
             activeBrandId={brand?.id}
             onBrandChange={(selected) => {
@@ -186,12 +179,13 @@ export function LeadManagementStudio() {
 
           <button
             onClick={handleExportCSV}
-            className="px-4 py-2 bg-ink hover:bg-ink-2 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-sm"
+            className="btn btn-primary"
           >
-            <Download className="w-4 h-4 text-ok" /> Export Leads CSV
+            <Download className="w-4 h-4" /> Export Leads CSV
           </button>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {/* Main Tabs Navigation */}
       <TabNav
@@ -373,7 +367,7 @@ export function LeadManagementStudio() {
                         <td className="px-6 py-4 text-right">
                           <a
                             href={`mailto:${lead.email}`}
-                            className="px-3 py-1.5 bg-ink hover:bg-ink-2 text-white text-[11px] font-bold rounded-lg transition-colors inline-flex items-center gap-1"
+                            className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-accent-contrast text-[11px] font-bold rounded-lg transition-colors inline-flex items-center gap-1"
                           >
                             <Mail className="w-3 h-3 text-warn-line" /> Contact Lead
                           </a>
