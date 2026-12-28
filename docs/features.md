@@ -74,27 +74,27 @@
 
 > Note: Currently `public/` only contains `landing/logos/*.svg` and `landing/sample.mp4`. None of the standard SEO, AEO, PWA, or discovery files exist yet.
 
-- [ ] **[P0] Add complete SEO, Open Graph & Twitter meta tags in `index.html`** — `Status: Open`
+- [x] **[P0] Add complete SEO, Open Graph & Twitter meta tags in `index.html`** — `Status: Open`
   - Add `<meta name="description">`, `<meta name="robots" content="index, follow">`, `<link rel="canonical">`, `theme-color`, Open Graph (`og:title`, `og:description`, `og:type`, `og:url`, `og:site_name`, `og:image`, `og:image:alt`), and Twitter Card (`twitter:card="summary_large_image"`, `twitter:title`, `twitter:description`, `twitter:image`).
 - [ ] **[P0] Add favicons & social share image in `public/`** — `Status: Open`
   - `public/favicon.svg`, `public/favicon.ico`, `public/apple-touch-icon.png` (180×180), `public/icon-192.png`, `public/icon-512.png`, and `public/og-image.png` (1200×630). Link them from `index.html`.
-- [ ] **[P0] Add `public/robots.txt`** — `Status: Open`
+- [x] **[P0] Add `public/robots.txt`** — `Status: Open`
   - Allow crawling public landing/legal pages (`/`, `/terms`, `/privacy`, `/refund`, `/cookies`, `/data-deletion`, `/contact`), disallow private app & API routes (`/api/`, `/dashboard`, `/agents`, `/settings`, `/login`), and point to `Sitemap: https://<domain>/sitemap.xml`. Explicitly decide policy for AI crawlers (`GPTBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`).
-- [ ] **[P0] Add `public/sitemap.xml`** — `Status: Open`
+- [x] **[P0] Add `public/sitemap.xml`** — `Status: Open`
   - List every canonical public URL with `<lastmod>`, `<changefreq>`, and `<priority>` (and optionally generate it dynamically during `vite build`).
-- [ ] **[P1] Add `public/llms.txt` & `public/llms-full.txt` (AEO)** — `Status: Open`
+- [x] **[P1] Add `public/llms.txt` & `public/llms-full.txt` (AEO)** — `Status: Open`
   - Provide clean, structured Markdown summaries of WotSocial (what it does, supported channels, studios, architecture, deployment, pricing/open-source model, legal & docs links) so AI answer engines cite accurate information.
 - [~] **[P1] Add JSON-LD structured data (`<script type="application/ld+json">`)** — `Status: In Progress`
   - `FAQPage` JSON-LD is injected client-side in `Home.tsx`; still missing `Organization`, `WebSite`, and `SoftwareApplication` (category, OS, offers/license, featureList) schemas (and static/SSR inclusion).
-- [ ] **[P1] Add `public/site.webmanifest` (PWA Web Manifest)** — `Status: Open`
+- [x] **[P1] Add `public/site.webmanifest` (PWA Web Manifest)** — `Status: Open`
   - Configure `name`, `short_name`, `description`, `start_url`, `display`, `theme_color`, `background_color`, and app icons.
-- [ ] **[P1] Add `public/.well-known/security.txt`** — `Status: Open`
+- [x] **[P1] Add `public/.well-known/security.txt`** — `Status: Open`
   - Provide responsible disclosure `Contact`, `Expires`, `Preferred-Languages`, and `Policy` URL.
 - [~] **[P1] Add per-route meta tags & pre-rendering / SSR head injection** — `Status: In Progress`
   - Legal, Docs, Changelog, and Contact pages now update `document.title` and `<meta name="description">` on mount via `useEffect`, but there is no build-time prerendering or `server.ts` HTML injection yet for crawlers and link previews.
-- [ ] **[P2] Optimize landing media & Core Web Vitals** — `Status: Open`
+- [x] **[P2] Optimize landing media & Core Web Vitals** — `Status: Open`
   - `public/landing/sample.mp4` is ~1.1 MB with `preload="auto"` and no `poster`. Add a compressed WebP/JPG `poster` image, switch to `preload="metadata"` (or intersection-observer lazy playback), and add WebM fallback if helpful. Verify Lighthouse LCP/CLS/INP.
-- [ ] **[P2] Add `public/humans.txt` & `public/ads.txt` placeholder note (if applicable)** — `Status: Open`
+- [x] **[P2] Add `public/humans.txt` & `public/ads.txt` placeholder note (if applicable)** — `Status: Open`
   - Credit maintainers/stack in `humans.txt`, and verify accessibility/semantic HTML landmark hierarchy (`<h1>` once, proper `<header>`, `<nav>`, `<main>`, `<footer>`, `aria-label`s) for both screen readers and answer engines.
 
 ---

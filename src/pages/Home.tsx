@@ -224,8 +224,9 @@ function VideoStill() {
       loop
       playsInline
       autoPlay
-      preload="auto"
-      className="h-full w-full object-cover"
+      preload="metadata"
+      className="aspect-video h-full w-full object-cover"
+      poster="/landing/sample.webp"
     />
   );
 }

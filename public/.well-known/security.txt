@@ -1,0 +1,5 @@
+#Contact-details 
+Contact : mailto : wotsocial@gmail.com
+Expires: 2027-12-28T23:59:59.000Z
+Preferred-Language: en
+Policy: https://wotsocial.com/privacy

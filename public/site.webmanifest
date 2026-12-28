@@ -1,0 +1,19 @@
+{ 
+    "id": "/",
+    "name": "WotSocial - AI Social Media Management",
+    "short_name":"WotSocial",
+    "description": "AI Social Media Managment Tool",
+    "start_url":"/",
+    "scope": "/",
+    "display": "standalone",
+    "theme_color" : "#0B1020",
+    "background_color" : "#0B1020",
+    "icons": [
+        { 
+            "src": "icon-192.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}
