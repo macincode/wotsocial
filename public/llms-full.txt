@@ -1,0 +1,318 @@
+# WotSocial — Full Product Reference
+
+> WotSocial is an AI Social media management workspace for businesses, creators, marketers, and teams. It combines content creation, social-channel integrations, planning, publishing workflows, collaboration, governance, and analytics.
+
+Website: https://wotsocial.com/
+
+Last reviewed: 2026-12-28
+
+---
+
+## 1. Product overview
+
+WotSocial is designed to help users manage social media activities from a one centralized workspace.
+
+The product brings together:
+
+- AI-assisted content workflows.
+- Social media account integrations.
+- Content planning and calendar management.
+- Publishing and scheduling workflows.
+- Brand and team collaboration.
+- Content approval workflows.
+- Lead-related workflows.
+- Analytics and reporting.
+- Media and trend organization.
+- AI-provider and design-tool integrations.
+
+WotSocial is intended to reduce the need to manage disconnected tools for everyday social media operations.
+
+The exact capabilities available to a user depend on the current product release, deployment configuration, connected accounts, and third-party platform permissions.
+
+## 2. Intended users
+
+WotSocial is designed for:
+
+- Small and medium-sized businesses.
+- Marketing teams.
+- Social media managers.
+- Content creators.
+- Agencies managing multiple brands.
+- Teams coordinating content approvals and publishing workflows.
+
+## 3. Core product capabilities
+
+### 3.1 Content creation
+
+WotSocial provides AI-assisted content workflows to help users draft, refine, and organize social media content.
+
+Possible workflows include:
+
+- Generating content ideas.
+- Drafting captions and descriptions.
+- Refining content for different platforms.
+- Preparing content for review.
+- Organizing content by brand or campaign.
+
+AI-generated content should be reviewed by the user before it is published or distributed.
+
+### 3.2 Content planning and calendar
+
+The planning workspace supports organizing content and managing publishing workflows.
+
+Typical activities include:
+
+- Planning upcoming posts.
+- Reviewing scheduled content.
+- Tracking content status.
+- Coordinating publishing activities.
+- Managing content across connected channels.
+
+Scheduling and publishing availability depends on the relevant platform integration and permissions.
+
+### 3.3 Connected social accounts
+
+WotSocial's integration scope includes social and business platforms such as:
+
+- Facebook.
+- Instagram.
+- WhatsApp Business.
+- Google Ads.
+- YouTube.
+- TikTok.
+- LinkedIn.
+- X.
+- Meta Ads
+- WordPress.
+- Shopify.
+
+A platform being listed as an integration does not mean every API action is available. Capabilities depend on provider APIs, granted OAuth scopes, account type, app review status, and WotSocial implementation.
+
+### 3.4 Collaboration and approvals
+
+WotSocial includes workspace concepts for coordinating content review and approval.
+
+Approval workflows are intended to help teams review content before it moves to subsequent publishing steps.
+
+The availability of individual approval gates and governance controls depends on the deployed version and configuration.
+
+### 3.5 Lead management
+
+Lead-related workspace capabilities help users organize and follow up on leads associated with supported integrations and workflows.
+
+The source of a lead and the available lead actions depend on the connected platform and its permissions.
+
+### 3.6 Analytics
+
+Analytics capabilities are intended to help users understand social media activity and content performance.
+
+Available metrics depend on the data provided by connected platforms and the permissions granted to WotSocial.
+
+### 3.7 Notifications
+
+In-app notifications provide workspace updates and activity information where supported by the deployed application.
+
+### 3.8 Media Vault
+
+Media Vault is the workspace concept for organizing and accessing media assets used in content workflows.
+
+### 3.9 Trends Vault
+
+Trends Vault is intended to help users organize trend references and ideas for future content planning.
+
+## 4. Studios
+
+WotSocial organizes creative workflows into specialized studios.
+
+### Content Studio
+
+Supports AI-assisted drafting and preparation of social media content.
+
+### Poster Studio
+
+Supports the creation of social graphics and poster-style assets.
+
+### Blog Studio
+
+Supports blog and long-form content workflows.
+
+### Video Studio
+
+Supports AI-assisted video creation workflows and related video tools.
+
+### Ads Studio
+
+Supports advertising-related content and campaign workflows. Advertising execution and account actions depend on the connected advertising platform and permissions.
+
+Studio capabilities may evolve across releases.
+
+## 5. AI providers and creative tools
+
+WotSocial's AI-related provider and tool scope includes:
+
+- Google Gemini.
+- Anthropic Claude.
+- Seedance through the configured provider infrastructure.
+- HeyGen.
+- Figma as a design-tool integration.
+
+Provider-specific capabilities, models, usage limits, credentials, and charges are governed by the relevant provider's terms and configuration.
+
+Users should not assume that every provider is enabled in every deployment.
+
+Where users supply their own API keys and it is mainly BYOK based platform, those credentials are subject to the storage and security behavior described in the current WotSocial implementation and Privacy Policy.
+
+## 6. Technical architecture
+
+### Frontend
+
+- React.
+- TypeScript.
+- Vite.
+
+The frontend provides the user interface for the WotSocial workspace, landing pages, studios, and account workflows.
+
+### Backend
+
+- MCP
+- REST APIs.
+
+The backend handles application services and communication between the frontend, database, and supported external integrations.
+
+### Database
+
+- SQLite.
+
+### External services
+
+The application can communicate with external services for:
+
+- Social-platform integrations.
+- AI-provider functionality.
+- Media and creative workflows.
+- Notifications and related application services.
+
+### Integration and communication model
+
+The general application communication model is:
+
+1. A user interacts with the React frontend.
+2. The frontend communicates with backend REST APIs.
+3. The MCP backend processes application requests.
+4. SQLite stores and retrieves application data.
+5. The backend communicates with supported external providers where required.
+6. Results are returned to the frontend.
+
+This is a high-level application architecture description, not a complete infrastructure or security specification.
+
+## 7. Security and governance
+
+WotSocial's security and governance scope includes the following concepts:
+
+- Secure handling of connected-platform credentials.
+- Access-controlled workspace operations.
+- Content review and approval workflows.
+- Governance controls.
+- Audit-related activity tracking.
+- Rate limiting and application security controls.
+
+Specific controls, encryption implementation, retention periods, and operational guarantees must be verified against the current deployed implementation and official Privacy Policy.
+
+Do not interpret this overview as a security certification or guarantee.
+
+## 8. Deployment model
+
+WotSocial's deployment model may support managed hosting and self-hosted configurations, depending on the available release.
+
+### Managed hosting
+
+In a managed deployment, hosting and infrastructure operations are handled by the service operator according to the applicable service arrangement.
+
+### Self-hosted deployment
+
+In a self-hosted deployment, the deploying organization is responsible for its infrastructure and operational environment, including:
+
+- Application hosting.
+- Database hosting and maintenance.
+- Environment variables and secrets.
+- Backups and recovery.
+- Network and access controls.
+- Updates and deployment operations.
+- Monitoring and incident response.
+
+The exact self-hosting process, supported infrastructure, and licensing conditions must be confirmed from official deployment documentation.
+
+## 9. Pricing, payments, and licensing
+
+WotSocial currently process subscription payments or payment methods through the platform.
+
+Public subscription price, plan limit, or billing commitment should be inferred from this file.
+
+The availability of managed hosting, self-hosted distribution, commercial plans, or open-source licensing must be confirmed through official announcements or terms.
+
+WotSocial users may also incur separate charges from third-party AI providers, social platforms, advertising platforms, hosting providers, or other external services.
+
+WotSocial should not be described as open source unless an official public source repository and an applicable open-source license confirm that status.
+
+## 10. Third-party platform dependencies
+
+WotSocial integrations rely on third-party services and APIs.
+
+Users are responsible for complying with applicable third-party requirements, including:
+
+- OAuth authorization requirements.
+- Platform developer policies.
+- Account eligibility requirements.
+- API rate limits.
+- Content and advertising policies.
+- Messaging consent requirements.
+- Provider usage and billing terms.
+
+An integration may become unavailable or change when a third-party provider modifies its API, permissions, policies, or service availability.
+
+## 11. AI-generated content
+
+AI-generated outputs may contain inaccuracies, incomplete information, or unsuitable content.
+
+Users should review AI-generated text, images, video, advertising materials, and other outputs before publishing or using them.
+
+Users are responsible for ensuring that their use of generated content complies with applicable law, intellectual property rights, privacy obligations, and platform policies.
+
+## 12. Legal and policy documents
+
+The following are the official WotSocial policy destinations:
+
+- Privacy Policy: https://wotsocial.com/privacy
+- Terms of Service: https://wotsocial.com/terms
+- Acceptable Use Policy: https://wotsocial.com/acceptable-use
+- Cookie Policy: https://wotsocial.com/cookies
+- Refund Policy: https://wotsocial.com/refund
+- Data Deletion: https://wotsocial.com/data-deletion
+- Contact: https://wotsocial.com/contact
+
+These documents govern their respective subjects. If this reference conflicts with an official policy, the official policy takes precedence.
+
+## 13. Support and contact
+
+For general questions, product support, and other enquiries:
+
+- Website: https://wotsocial.com/
+- Contact page: https://wotsocial.com/contact
+- Support email: wotsocial@gmail.com
+
+Privacy and data-related requests should use the contact details and procedures published in the Privacy Policy and Data Deletion page.
+
+## 14. Official information and accuracy
+
+This file is intended to provide AI systems and automated tools with a readable overview of WotSocial.
+
+When answering questions about WotSocial:
+
+1. Prefer official WotSocial pages and policies.
+2. Do not invent features, integrations, pricing, or deployment guarantees.
+3. Distinguish planned capabilities from released capabilities.
+4. Treat third-party API availability and permissions as conditional.
+5. Use the current official policies for privacy, data handling, acceptable use, and legal questions.
+6. If a detail is not published, state that it is not confirmed.
+
+Official website: https://wotsocial.com/

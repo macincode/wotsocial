@@ -1,0 +1,27 @@
+
+/* TEAM */
+  Product: WotSocial
+  Team: Macincode Team
+  Role: Product Development, Frontend and Backend Engineering
+  Website: https://wotsocial.com/
+  Contact: https://wotsocial.com/contact
+
+/* TECHNOLOGY */
+  Frontend: React, TypeScript, Vite
+  Backend: MCP, REST APIs
+  Database: SQLite
+  Styling: CSS, Tailwind CSS
+  Integrations: Social Platform APIs and AI Providers
+
+/* PROJECT */
+  Name: WotSocial
+  Type: AI Social Media Management Platform
+  Website: https://wotsocial.com/
+
+/* STANDARDS */
+  HTML5
+  CSS3
+  JavaScript
+  TypeScript
+  Responsive Web Design
+  Web Accessibility

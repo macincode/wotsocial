@@ -1,0 +1,97 @@
+# WotSocial
+
+> WotSocial is an AI Social media management workspace designed to help businesses and teams create content, manage social media channels, plan publishing workflows, collaborate on approvals, and understand content performance from one workspace.
+
+WotSocial brings together content creation, social media management, AI-assisted workflows, integrations, and workspace tools.
+
+The platform is intended for businesses, creators, marketers, and teams managing one or more brands.
+
+## Product
+
+- Website: https://wotsocial.com/
+- Product overview: https://wotsocial.com/
+- Contact and support: https://wotsocial.com/contact
+
+## Core capabilities
+
+- AI-assisted content creation and editing.
+- Social media content planning and calendar workflows.
+- Connected social account management.
+- Publishing and scheduling capabilities, subject to each platform's API permissions.
+- Content approval and governance workflows.
+- Lead management and notifications.
+- Analytics and performance monitoring.
+- Media and trend organization.
+
+## Supported channels and integrations
+
+WotSocial's integration scope includes:
+
+- Meta: Facebook and Instagram.
+- WhatsApp Business.
+- Google Ads.
+- YouTube.
+- TikTok.
+- LinkedIn.
+- X.
+- WordPress.
+- Shopify.
+- Claude MCP Connector
+
+Available actions depend on the integration, account permissions, platform APIs, and the features enabled in the WotSocial deployment.
+
+## Studios and workspace tools
+
+- Content Studio: AI-assisted social content creation.
+- Poster Studio: Social graphics and poster creation.
+- Blog Studio: Blog and long-form content workflows.
+- Video Studio: AI-assisted video workflows.
+- Ads Studio: Advertising content and campaign workflows.
+- Analytics: Content and performance insights.
+- Governance: Approvals and spend-control workflows.
+- Media Vault: Media asset organization.
+- Trends Vault: Trend organization and reference.
+- Notifications: Workspace activity updates.
+
+Feature availability may vary by deployment and release.
+
+## AI providers and tools
+
+WotSocial's AI-related integrations and tools include Gemini, Claude, OpenAI, Seedance, and HeyGen. Figma is included in the wider design-tool integration scope.
+
+Provider availability and functionality depend on configuration, credentials, subscriptions, and applicable provider terms.
+
+## Technical architecture
+
+The application uses a React and TypeScript frontend built with Vite, a MCP AS backend, REST API communication, and SQLite for relational data storage.
+
+The platform also includes AI-provider integrations and social-platform integrations. Specific deployment architecture and infrastructure focused on MCP based workflow.
+
+## Deployment
+
+WotSocial's deployment model may include managed hosting and self-hosted deployment options, depending on the release and configuration.
+
+Self-hosted deployments require the operator to manage their own infrastructure, database, credentials, updates, backups, and security.
+
+## Pricing and licensing
+
+WotSocial does not currently process subscription payments or payment methods through the platform. Public pricing and licensing terms should be confirmed with the operator.
+
+Do not assume that WotSocial is open source or that hosting and third-party AI or social-platform costs are included.
+
+## Legal and policies
+
+- [Privacy Policy](https://wotsocial.com/privacy)
+- [Terms of Service](https://wotsocial.com/terms)
+- [Acceptable Use Policy](https://wotsocial.com/acceptable-use)
+- [Cookie Policy](https://wotsocial.com/cookies)
+- [Refund Policy](https://wotsocial.com/refund)
+- [Data Deletion](https://wotsocial.com/data-deletion)
+- [Contact](https://wotsocial.com/contact)
+
+## Important information
+
+- Social-platform features are subject to the relevant platform's terms, API availability, permissions, and review requirements.
+- AI-generated content should be reviewed by users before publication.
+- AI-provider charges, social-platform advertising costs, and other third-party charges may be separate from WotSocial.
+- This file is an informational overview. The live product, official policies, and provider documentation take precedence if details differ.
