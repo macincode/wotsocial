@@ -12,14 +12,14 @@
 
 | Area | Open Tasks | Key Gaps Found |
 | --- | ---: | --- |
-| 1. Landing Page, Legal & Public Site | 1 | Missing Terms, Privacy, Cancellation/Refund, Cookie & Data Deletion pages; missing studios/connectors & FAQ; hardcoded year; no 404 |
-| 2. SEO, AEO & Core Landing Files | 11 | No `public/robots.txt`, `sitemap.xml`, `llms.txt`, `og-image.png`, favicons, `site.webmanifest`, `security.txt`, JSON-LD, or meta tags |
+| 1. Landing Page, Legal & Public Site | 0 | **15 Done** — all legal pages, FAQ, trust/security, self-host, contact, docs, changelog, interactive demo, and 404 shipped |
+| 2. SEO, AEO & Core Landing Files | 9 (+2 in progress) | No `public/robots.txt`, `sitemap.xml`, `llms.txt`, `og-image.png`, favicons, `site.webmanifest`, or `security.txt`; `FAQPage` JSON-LD and client-side per-route meta are in progress |
 | 3. Auth, Security & Team Accounts | 4 | Forgot/reset password, cookie sessions, server-side AI keys, and optional 2FA |
 | 4. Core Platform & Deployment | 7 | No in-process scheduler for local/self-hosted runs |
 | 5. Backend-Without-UI Features | 5 | Google Ads API, TikTok publish, and YouTube publish have full backends + tests but no UI |
-| 6. Data Consistency & Persistence | 5 | Media Library & Trends Vault use browser storage instead of server DB; `Integrations.tsx` splits state from token vault |
-| 7. Studio & Channel Enhancements | 9 | Scheduler bypasses server publisher & governance approvals; Twitter/LinkedIn drop media; missing bulk actions & DnD |
-| 8. UI/UX, Consistency & Bugs | 7 | 58 raw `alert()`/`confirm()` dialogs; 7 pages ignore `activeBrandChanged`; unguarded `new URL()`; contrast & icon bugs |
+| 6. Data Consistency & Persistence | 5 | Media Library & Trends Vault use browser storage instead of server DB |
+| 7. Studio & Channel Enhancements | 9 | Twitter/LinkedIn drop media; missing bulk actions, DnD calendar, & persistent publish outcomes |
+| 8. UI/UX, Consistency & Bugs | 5 (+1 in progress) | 58 raw `alert()`/`confirm()` dialogs; Dark Mode done; `Dashboard.tsx` contrast fixed (hover colors still open) |
 | 9. Docs, Testing & DX | 5 | `README.md` still references Firebase & port `3000`; missing E2E tests & Node `engines` field |
 
 ---
@@ -29,38 +29,44 @@
 > Note: `feat/landing-page` already replaced placeholder `picsum.photos` images with custom UI sample cards, added `public/landing/logos/*.svg` (8 logos) and `public/landing/sample.mp4`, header anchor navigation (`Features`, `Workflow`, `Connectors`, `Agents`), 3-step workflow, 9 feature cards, connector marquee, and a footer. The items below cover what is **still missing**.
 
 ### Legal, Policy & Compliance Pages
-- [x] **[P0] Add Privacy Policy page (`/privacy`)** — `Status: Open`
+- [x] **[P0] Add Privacy Policy page (`/privacy`)** — `Status: Done`
   - Cover data collected, third-party integrations (Meta, Google, WhatsApp, TikTok, YouTube, WordPress, Shopify, AI providers), token encryption, retention (e.g., 90-day notifications), cookies/analytics (`@vercel/analytics`), GDPR/CCPA rights, and contact email. Required for Meta/Google/TikTok OAuth app review.
-- [x] **[P0] Add Terms of Service page (`/terms`)** — `Status: Open`
+- [x] **[P0] Add Terms of Service page (`/terms`)** — `Status: Done`
   - Cover acceptable use, user responsibilities for connected social/ad accounts, BYOK API key terms, third-party platform compliance, liability limits, termination, and governing law.
-- [x] **[P0] Add Cancellation & Refund Policy page (`/refund`)** — `Status: Open`
+- [x] **[P0] Add Cancellation & Refund Policy page (`/refund`)** — `Status: Done`
   - Cover subscription/plan cancellation steps, effective dates, billing cycles, refund eligibility windows, non-refundable AI/ad spend charges, and support contact process.
-- [x] **[P1] Add Data Deletion Instructions page (`/data-deletion`)** — `Status: Open`
-  - Explicitly required by Meta (Facebook/Instagram/WhatsApp) App Review. Explain how users disconnect accounts and request full data removal (plus an optional callback endpoint).
-- [x] **[P1] Add Cookie Policy page (`/cookies`) & consent banner** — `Status: Open`
-  - Disclose `@vercel/analytics` and localStorage/session usage; gate non-essential analytics behind consent where legally required (EU/UK/etc.).
-- [x] **[P2] Add Acceptable Use Policy (`/acceptable-use`)** — `Status: Open`
+- [x] **[P1] Add Data Deletion Instructions page (`/data-deletion`)** — `Status: Done`
+  - Explicitly required by Meta (Facebook/Instagram/WhatsApp) App Review. Explain how users disconnect accounts and request full data removal (optional callback endpoint not yet implemented).
+- [x] **[P1] Add Cookie Policy page (`/cookies`) & consent banner** — `Status: Done`
+  - Disclose `@vercel/analytics` and localStorage/session usage; gate non-essential analytics behind consent (`AnalyticsGate` + `CookieConsent`) where legally required (EU/UK/etc.).
+- [x] **[P2] Add Acceptable Use Policy (`/acceptable-use`)** — `Status: Done`
   - Outline anti-spam rules (especially for WhatsApp broadcasts, Instagram DM automation, and automated posting) and prohibited AI content uses.
 
 ### Landing Page Content, UX & Routing
-- [x] **[P0] Align CTA copy with actual account model** — `Status: Open`
-  - Clarify self-hosted sign-in vs public signup (`Get started` currently routes to `/login`, where only a seeded admin account exists). Add signup/waitlist or self-host quick-start modal if public signup isn't ready.
-- [x] **[P1] Add legal, docs & support links to the footer** — `Status: Open`
-  - Expand `Home.tsx` footer with **Legal** (`Terms`, `Privacy`, `Cancellation & Refund`, `Cookie Policy`, `Data Deletion`), **Resources** (Docs, GitHub, Changelog, Contact/Support), and replace hardcoded `© 2026 WotSocial` with `new Date().getFullYear()`.
-- [x] **[P1] Add missing studios & connectors to `Home.tsx`** — `Status: Open`
-  - Currently missing: **Google Ads**, **YouTube**, **TikTok**, **Claude MCP Connector**, **Governance (Approvals & Spend Caps)**, **Analytics**, **In-App Notifications**, **Trends Vault**, **Media Vault**, and AI engines (**Gemini**, **Claude**, **Seedance**, **HeyGen**). Add their logos under `public/landing/logos/` too.
-- [x] **[P1] Add FAQ section (structured for users & AEO)** — `Status: Open`
-  - Direct, concise Q&A pairs covering what WotSocial is, BYOK keys, supported platforms, security/encryption, self-hosting (SQLite/Postgres), approvals/spend caps, and cancellation/refunds — paired with matching `FAQPage` JSON-LD (see §2).
-- [x] **[P1] Add Security, BYOK & Governance trust section** — `Status: Open`
-  - Highlight AES-256-GCM encrypted token vault, server-side approval gates, daily/monthly spend caps, audit logging, rate limiting, and self-hostability.
-- [x] **[P1] Add Contact / Support page (`/contact`) or drawer** — `Status: Open`
-  - Provide support email, issue tracker link, security reporting link, and optional contact form.
-- [x] **[P2] Add Pricing / Open-Source Comparison or Self-Host section** — `Status: Open`
-  - Clearly distinguish free/open-source self-hosting vs any hosted/managed plans (aligning with the Cancellation & Refund Policy).
-- [x] **[P2] Add a custom 404 Not Found page (`*` catch-all route in `App.tsx`)** — `Status: Open`
-  - Unknown paths currently render a blank screen inside `<Routes>`. Add a friendly 404 screen linking back to `/` and `/dashboard` (and `public/404.html` fallback for static hosts).
-- [ ] **[P2] Add Changelog / Status link & interactive product demo** — `Status: Open`
-  - Let visitors preview real interactive studio tabs or a short product tour without needing to sign in first.
+- [x] **[P0] Align CTA copy with actual account model** — `Status: Done`
+  - Clarify self-hosted sign-in vs public signup (`Sign in` + `SelfHostQuickStart` modal in `Home.tsx`, updated copy in `Login.tsx`).
+- [x] **[P1] Add legal, docs & support links to the footer** — `Status: Done`
+  - `src/components/Footer.tsx` includes **Legal** (`Privacy`, `Terms`, `Cancellation & Refund`, `Cookie Policy`, `Data Deletion`, `Acceptable Use`), **Resources** (`Docs`, `GitHub`, `Changelog`, `Contact/Support`), and dynamic `new Date().getFullYear()`.
+- [x] **[P1] Add missing studios & connectors to `Home.tsx`** — `Status: Done`
+  - Added **Google Ads**, **YouTube**, **TikTok**, **Claude MCP Connector**, **Governance (Approvals & Spend Caps)**, **Analytics**, **In-App Notifications**, **Trends Vault**, **Media Vault**, and AI engines (**Gemini**, **Claude**, **Seedance**, **HeyGen**) plus 13 SVG logos under `public/landing/logos/`.
+- [x] **[P1] Add FAQ section (structured for users & AEO)** — `Status: Done`
+  - Added `#faq` Q&A section covering product, BYOK keys, platforms, encryption, self-hosting, approvals/spend caps, and refunds, paired with client-side `FAQPage` JSON-LD injection.
+- [x] **[P1] Add Security, BYOK & Governance trust section** — `Status: Done`
+  - Added `#trust` section highlighting AES-256-GCM encrypted token vault, BYOK keys, server-side approval gates, daily/monthly spend caps, audit logging, rate limiting, and self-hostability.
+- [x] **[P1] Add Contact / Support page (`/contact`) or drawer** — `Status: Done`
+  - Added `src/pages/Contact.tsx` with support email, issue tracker link, security reporting link, and `mailto:` contact form.
+- [x] **[P2] Add Pricing / Open-Source Comparison or Self-Host section** — `Status: Done`
+  - Added `#self-host` section clearly distinguishing free self-hosting vs hosted/managed plans (aligning with `/refund`).
+- [x] **[P2] Add a custom 404 Not Found page (`*` catch-all route in `App.tsx`)** — `Status: Done`
+  - Added `src/pages/NotFound.tsx`, `<Route path="*">`, and `public/404.html` fallback linking back to `/` and `/dashboard`.
+- [x] **[P2] Add Changelog / Status link & interactive product demo** — `Status: Done`
+  - Added `src/pages/Changelog.tsx` (`/changelog`) linked in `Footer.tsx` and `#demo` interactive tabbed preview (`Plan`, `Create`, `Approve`, `Schedule`) on `Home.tsx`. (Optional external uptime/status page link not added.)
+
+> **PR Review Follow-ups (`feat/frontend-page`):**
+> - `SelfHostQuickStart.tsx` & `Docs.tsx` list `"Node.js 18 or newer"` — update to **Node.js `>=22`** to match `better-sqlite3@13.2.0`.
+> - `Footer.tsx` & `Contact.tsx` link to `github.com/LeninPrakash41/wotsocial` — confirm whether this should point to `github.com/macincode/wotsocial`.
+> - `NotFound.tsx` uses `<p><Link>...</Link></p>` and `w-25 h-25` — consider styling `<Link>` directly as buttons and using standard Tailwind sizing/spacing.
+> - `CookieConsent.tsx` renders across all routes (including `/login` and authenticated app) until accepted; confirm if desired on workspace routes.
 
 ---
 
@@ -78,14 +84,14 @@
   - List every canonical public URL with `<lastmod>`, `<changefreq>`, and `<priority>` (and optionally generate it dynamically during `vite build`).
 - [ ] **[P1] Add `public/llms.txt` & `public/llms-full.txt` (AEO)** — `Status: Open`
   - Provide clean, structured Markdown summaries of WotSocial (what it does, supported channels, studios, architecture, deployment, pricing/open-source model, legal & docs links) so AI answer engines cite accurate information.
-- [ ] **[P1] Add JSON-LD structured data (`<script type="application/ld+json">`)** — `Status: Open`
-  - Include `Organization`, `WebSite`, `SoftwareApplication` (category, OS, offers/license, featureList), and `FAQPage` schemas for rich search results and AEO extraction.
+- [~] **[P1] Add JSON-LD structured data (`<script type="application/ld+json">`)** — `Status: In Progress`
+  - `FAQPage` JSON-LD is injected client-side in `Home.tsx`; still missing `Organization`, `WebSite`, and `SoftwareApplication` (category, OS, offers/license, featureList) schemas (and static/SSR inclusion).
 - [ ] **[P1] Add `public/site.webmanifest` (PWA Web Manifest)** — `Status: Open`
   - Configure `name`, `short_name`, `description`, `start_url`, `display`, `theme_color`, `background_color`, and app icons.
 - [ ] **[P1] Add `public/.well-known/security.txt`** — `Status: Open`
   - Provide responsible disclosure `Contact`, `Expires`, `Preferred-Languages`, and `Policy` URL.
-- [ ] **[P1] Add per-route meta tags & pre-rendering / SSR head injection** — `Status: Open`
-  - Since this is a Vite SPA serving one `index.html`, crawlers and link previews on `/terms`, `/privacy`, `/refund`, etc. all see the same `<title>` and `<meta>`. Add route-level document head management + build-time prerendering (or `server.ts` HTML injection) for public routes.
+- [~] **[P1] Add per-route meta tags & pre-rendering / SSR head injection** — `Status: In Progress`
+  - Legal, Docs, Changelog, and Contact pages now update `document.title` and `<meta name="description">` on mount via `useEffect`, but there is no build-time prerendering or `server.ts` HTML injection yet for crawlers and link previews.
 - [ ] **[P2] Optimize landing media & Core Web Vitals** — `Status: Open`
   - `public/landing/sample.mp4` is ~1.1 MB with `preload="auto"` and no `poster`. Add a compressed WebP/JPG `poster` image, switch to `preload="metadata"` (or intersection-observer lazy playback), and add WebM fallback if helpful. Verify Lighthouse LCP/CLS/INP.
 - [ ] **[P2] Add `public/humans.txt` & `public/ads.txt` placeholder note (if applicable)** — `Status: Open`
@@ -213,16 +219,15 @@
   - Replace raw browser dialogs across `Brands`, `BrandSetup`, `ContentGenerator`, `Scheduler`, `MediaLibrary`, `TrendsVault`, `InstagramStudio`, `WhatsAppStudio`, and `MCPConnectorStudio` with accessible toast notifications and confirmation modal components in `src/components/ui.tsx`.
 - [ ] **[P1] Remove duplicate `BrandSelector` instances from individual pages** — `Status: Open`
   - `Layout.tsx` already displays a persistent `BrandSelector` in the top navbar (as `Governance.tsx` notes). Remove redundant pickers on `Dashboard`, `Analytics`, `TrendsVault`, `MediaLibrary`, `ContentGenerator`, `InstagramStudio`, `MetaAdsStudio`, `LeadManagementStudio`, `PosterStudio`, `BrandStrategy`, etc., keeping only one clear source of truth.
-- [ ] **[P1] Fix contrast & icon color bugs in `Dashboard.tsx`** — `Status: Open`
-  - Brand Strategy Hub card uses `bg-accent` with `text-ink-4` copy (low contrast) and a `text-accent` icon on `bg-accent` (invisible icon).
-  - Green `Leads CRM` and `WhatsApp` quick-link tiles switch to `hover:bg-accent` (violet) instead of matching their green semantic color.
-  - Replace hardcoded `localStorage` widget reads once Media Library & Trends Vault are backed by server APIs.
+- [~] **[P1] Fix contrast & icon color bugs in `Dashboard.tsx`** — `Status: In Progress`
+  - Brand Strategy Hub card contrast & invisible icon are now fixed (`bg-surface` / `text-ink` / `text-accent`).
+  - Green `Leads CRM` and `WhatsApp` quick-link tiles still switch to `group-hover:bg-accent` instead of matching their green semantic color, and `localStorage` widget reads remain until Media Library & Trends Vault move to server APIs.
 - [ ] **[P1] Add command palette (`Cmd+K`) & global quick-search** — `Status: Open`
   - With 20+ routes/studios, a `Cmd+K` launcher to jump between studios, brands, posts, and leads would dramatically improve navigation speed.
 - [ ] **[P2] Standardize all pages on `src/components/ui.tsx` primitives** — `Status: Open`
   - Newer pages (`Analytics`, `Governance`, `PosterStudio`, `Notifications`) use `PageHeader`, `Card`, `Banner`, `EmptyState`, and `LoadingPage`; older pages (`Dashboard`, `Brands`, `Profile`, `TrendsVault`, `MediaLibrary`, `Integrations`) use ad-hoc Tailwind cards and loading strings.
-- [ ] **[P2] Add Dark Mode support** — `Status: Open`
-  - Leverage CSS custom properties in `src/index.css` to support `light`, `dark`, and `system` themes.
+- [x] **[P2] Add Dark Mode support** — `Status: Done`
+  - Implemented via `src/design-kit/css/tokens.css`, `src/design-kit/react/theme.ts`, `src/components/ThemeToggle.tsx`, and the `index.html` no-flash boot script supporting `light`, `dark`, and `system` themes.
 - [ ] **[P2] Audit keyboard navigation, focus states & ARIA labels** — `Status: Open`
   - Check icon-only buttons, modals (`PostPreviewModal`), dropdowns (`BrandSelector`), and tables for accessible labels, Escape-to-close, focus trapping, and mobile touch targets.
 
