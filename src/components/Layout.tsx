@@ -1,6 +1,6 @@
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { auth } from '../auth';
-import { LogOut, LayoutDashboard, Settings, PenTool, Calendar, BarChart3, Menu, X, ChevronLeft, ChevronRight, Briefcase, User, Plug, Bot, Layers, Bookmark, Film, Folder, Megaphone, Instagram, MessageSquare, Cpu, UserCheck, Image, FileText, ShieldCheck, Bell, ScrollText } from 'lucide-react';
+import { LogOut, LayoutDashboard, Settings, PenTool, Calendar, BarChart3, Menu, X, ChevronLeft, ChevronRight, Briefcase, User, Plug, Bot, Layers, Bookmark, Film, Folder, Megaphone, Instagram, MessageSquare, Cpu, UserCheck, Image, FileText, ShieldCheck, Bell, ScrollText, Search } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useState, useEffect, useRef } from 'react';
 import { BrandSelector } from './BrandSelector';
@@ -37,6 +37,7 @@ export function Layout() {
       category: 'GROWTH & MARKETING',
       items: [
         { name: 'Meta Ads Manager', path: '/meta-ads', icon: Megaphone },
+        { name: 'Google Ads Studio', path: '/google-ads', icon: Search },
         { name: 'Lead Management CRM', path: '/leads', icon: UserCheck },
         { name: 'Instagram Studio', path: '/instagram-marketing', icon: Instagram },
         { name: 'WhatsApp Business', path: '/whatsapp-marketing', icon: MessageSquare },

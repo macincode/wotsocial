@@ -41,6 +41,7 @@ import { InstagramStudio } from './pages/InstagramStudio';
 import { WhatsAppStudio } from './pages/WhatsAppStudio';
 import { MCPConnectorStudio } from './pages/MCPConnectorStudio';
 import { LeadManagementStudio } from './pages/LeadManagementStudio';
+import { GoogleAds } from './pages/GoogleAds';
 import { Governance } from './pages/Governance';
 import { Notifications } from './pages/Notifications';
 import { Login } from './pages/Login';
@@ -90,6 +91,7 @@ export default function App() {
             <Route path="/leads" element={<LeadManagementStudio />} />
             <Route path="/instagram-marketing" element={<InstagramStudio />} />
             <Route path="/whatsapp-marketing" element={<WhatsAppStudio />} />
+            <Route path="/google-ads" element={<GoogleAds />} />
             <Route path="/mcp-connector" element={<MCPConnectorStudio />} />
             <Route path="/brand-setup" element={<BrandSetup />} />
             <Route path="/brand-setup/:brandId" element={<BrandSetup />} />
