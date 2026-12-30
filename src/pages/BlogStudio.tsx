@@ -197,7 +197,7 @@ export function BlogStudio() {
                 {hostnameOf(wordpress.siteUrl)}
               </span>
             ) : (
-              <Button variant="secondary" icon={Globe} onClick={() => navigate('/integrations')}>
+              <Button variant="secondary" icon={Globe} onClick={() => navigate('/integrations#wordpress')}>
                 Connect WordPress
               </Button>
             )}
@@ -283,7 +283,7 @@ export function BlogStudio() {
                     icon={Globe}
                     title="No WordPress site connected"
                     description="Connect one in Integrations and the article can go straight across as a draft."
-                    action={<Button variant="secondary" onClick={() => navigate('/integrations')}>Open Integrations</Button>}
+                    action={<Button variant="secondary" onClick={() => navigate('/integrations#wordpress')}>Open Integrations</Button>}
                   />
                 ) : (
                   <>

@@ -9,7 +9,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Image as ImageIcon, Sparkles, Layers, ShoppingBag, RefreshCw, Check,
-  Download, Copy, LayoutGrid, Wand2, Store, AlertTriangle, Plus
+  Download, Copy, LayoutGrid, Wand2, Store, AlertTriangle, Plus, Globe
 } from 'lucide-react';
 import { getBrands, getBrandById, Brand, addPost } from '../dbAdapter';
 import { BrandSelector } from '../components/BrandSelector';
@@ -26,6 +26,7 @@ import { describeError } from '../services/integrationsApi';
 import { AgentCredit } from '../components/AgentCredit';
 import { TemplatePreview, paletteFromBrand } from '../components/TemplatePreview';
 import { cn } from '../lib/utils';
+import { hostnameOf } from '../lib/url';
 
 const RATIO_CLASS: Record<string, string> = {
   square: 'aspect-square',
@@ -48,7 +49,6 @@ export function PosterStudio() {
 
   const [source, setSource] = useState<'brand' | 'shopify'>('brand');
   const [products, setProducts] = useState<any[]>([]);
-  const [shopifyConnected, setShopifyConnected] = useState(false);
   const [offer, setOffer] = useState('');
 
   const [posters, setPosters] = useState<Poster[]>([]);
@@ -58,7 +58,9 @@ export function PosterStudio() {
   const [banner, setBanner] = useState<{ kind: BannerKind; message: string; detail?: string } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const [rendering, setRendering] = useState<string | null>(null);
+  const [shopify, setShopify] = useState<any>(null);
 
+  
   const loadData = async (brandIdToLoad?: string) => {
     setLoading(true);
     try {
@@ -88,8 +90,8 @@ export function PosterStudio() {
       setBatches(batchRes.batches);
 
       contentApi.connections(currentBrand.id)
-        .then(c => setShopifyConnected(Boolean(c.shopify)))
-        .catch(() => setShopifyConnected(false));
+        .then(c => setShopify(c.shopify || null))
+        .catch(() => setShopify(null));
     } catch (err) {
       setBanner({ kind: 'error', message: `Could not load the Poster Studio: ${describeError(err)}` });
     } finally {
@@ -278,6 +280,19 @@ export function PosterStudio() {
                 loadData(selected.id);
               }}
             />
+            
+           {/* Shopify connection status */}
+            {shopify ? (
+              <span className="inlne-flex items-center gap-2 rounded-xl border border-ok-line bg-ok-soft px-3 py-2 text-xs font-bold text-ok ">
+                 <Globe className="w-3.5 h-3.5 inline text-ok" />
+                 {hostnameOf(shopify.siteUrl || shopify.identifier)}
+              </span> 
+            ) : (
+              <Button variant="secondary" icon={Globe} onClick={() => navigate('/integrations#shopify')}>
+                Connect Shopify
+              </Button>
+            )}
+            {/* Export CSV button */}
             {posters.length > 0 && (
               <Button variant="secondary" icon={Download} onClick={exportCsv}>Export CSV</Button>
             )}
@@ -346,12 +361,12 @@ export function PosterStudio() {
 
               {source === 'shopify' && (
                 <div className="space-y-3 rounded-xl border border-line bg-sunk p-4">
-                  {!shopifyConnected ? (
+                  {!shopify? (
                     <div className="flex items-start gap-2.5 text-xs text-ink-2">
                       <Store className="mt-0.5 h-4 w-4 shrink-0 text-ink-4" />
                       <div className="space-y-2">
                         <p className="font-bold">No Shopify store connected.</p>
-                        <Button size="sm" variant="secondary" onClick={() => navigate('/integrations')}>
+                        <Button size="sm" variant="secondary" onClick={() => navigate('/integrations#shopify')}>
                           Connect a store
                         </Button>
                       </div>

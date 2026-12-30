@@ -22,14 +22,31 @@ import {
   videoGenApi, watchJob, VideoProviderInfo, VideoProviderId, VideoJob,
   JOB_STATE_LABEL
 } from '../services/videoGenApi';
-import { describeError } from '../services/integrationsApi';
+import {
+  describeError, tiktokApi, youtubeApi, videoPublications, PublicConnection, TikTokProfile, YouTubeChannel, VideoPublication
+} from '../services/integrationsApi';
 import { FourStageVideoPipeline } from '../components/FourStageVideoPipeline';
 import {
   Film, Sparkles, Clapperboard, Calendar, History, Plug, Loader2,
-  CheckCircle2, AlertTriangle, Trash2, Clock, Download, KeyRound, Layers
+  CheckCircle2, AlertTriangle, Trash2, Clock, Download, KeyRound, Layers, Send, Youtube
 } from 'lucide-react';
 
-type Tab = 'pipeline' | 'create' | 'renders' | 'engines';
+type Tab = 'pipeline' | 'create' | 'renders' | 'engines' | 'tiktok' | 'youtube';
+
+const YOUTUBE_PRIVACY = [
+  { id: 'private', label: 'Private' },
+  { id: 'unlisted', label: 'Unlisted' },
+  { id: 'public', label: 'Public' }
+] as const;
+
+const TIKTOK_PRIVACY = [
+  { id: 'SELF_ONLY', label: 'Only me' },
+  { id: 'MUTUAL_FOLLOW_FRIENDS', label: 'Friends' },
+  { id: 'FOLLOWER_OF_CREATOR', label: 'Followers' },
+  { id: 'PUBLIC_TO_EVERYONE', label: 'Everyone' }
+];
+
+const TIKTOK_TERMINAL = new Set(['PUBLISH_COMPLETE', 'FAILED', 'SEND_TO_USER_INBOX']);
 
 const STYLE_PRESETS = [
   { id: 'cinematic', label: 'Cinematic', suffix: 'Cinematic, shallow depth of field, warm natural light, steady camera.' },
@@ -86,6 +103,23 @@ export function VideoStudio() {
   const [activeJob, setActiveJob] = useState<VideoJob | null>(null);
   const [scheduling, setScheduling] = useState(false);
 
+  const [tiktokConnected, setTiktokConnected] = useState(false);
+  const [tiktokConnection, setTiktokConnection] = useState<PublicConnection | null>(null);
+  const [tiktokProfile, setTiktokProfile] = useState<TikTokProfile | null>(null);
+  const [tiktokError, setTiktokError] = useState<string | null>(null);
+  const [tiktokPublications, setTiktokPublications] = useState<VideoPublication[]>([]);
+  const [tiktokVideoUrl, setTiktokVideoUrl] = useState('');
+  const [tiktokCaption, setTiktokCaption] = useState('');
+
+  const [youtubeConnected, setYoutubeConnected] = useState(false);
+  const [youtubeConnection, setYoutubeConnection] = useState<PublicConnection | null>(null);
+  const [youtubeChannel, setYoutubeChannel] = useState<YouTubeChannel | null>(null);
+  const [youtubeError, setYoutubeError] = useState<string | null>(null);
+  const [youtubePublications, setYoutubePublications] = useState<VideoPublication[]>([]);
+  const [youtubeVideoUrl, setYoutubeVideoUrl] = useState('');
+  const [youtubeTitle, setYoutubeTitle] = useState('');
+  const [youtubeDescription, setYoutubeDescription] = useState('');
+
   // Renders outlive this component; aborting only stops us watching.
   const watchAbort = useRef<AbortController | null>(null);
   useEffect(() => () => watchAbort.current?.abort(), []);
@@ -111,6 +145,35 @@ export function VideoStudio() {
       // Land on an engine the brand can actually use.
       const connected = p.providers.find(x => x.connected);
       if (connected) setProviderId(prev => (p.providers.find(x => x.id === prev)?.connected ? prev : connected.id));
+
+      try {
+        const [tt, yt, pubs] = await Promise.all([
+          tiktokApi.connection(brandId),
+          youtubeApi.connection(brandId),
+          videoPublications(brandId)
+        ]);
+        setTiktokConnected(tt.connected);
+        setTiktokConnection(tt.connection);
+        setTiktokProfile(tt.profile);
+        setTiktokError(tt.error || null);
+        setTiktokPublications((pubs.publications || []).filter(row => row.platform === 'tiktok'));
+        setYoutubeConnected(yt.connected);
+        setYoutubeConnection(yt.connection);
+        setYoutubeChannel(yt.channel);
+        setYoutubeError(yt.error || null);
+        setYoutubePublications((pubs.publications || []).filter(row => row.platform === 'youtube'));
+      } catch (err) {
+        setTiktokConnected(false);
+        setTiktokConnection(null);
+        setTiktokProfile(null);
+        setTiktokError(describeError(err));
+        setTiktokPublications([]);
+        setYoutubeConnected(false);
+        setYoutubeConnection(null);
+        setYoutubeChannel(null);
+        setYoutubeError(describeError(err));
+        setYoutubePublications([]);
+      }
     } catch (err) {
       setError(describeError(err));
     }
@@ -125,6 +188,11 @@ export function VideoStudio() {
     const found = (await getBrandById(activeId)) || list[0];
     localStorage.setItem('activeBrandId', found.id);
     setBrand(found);
+    setTiktokVideoUrl('');
+    setTiktokCaption('');
+    setYoutubeVideoUrl('');
+    setYoutubeTitle('');
+    setYoutubeDescription('');
     await loadForBrand(found.id);
     setLoading(false);
   }, [loadForBrand]);
@@ -229,6 +297,21 @@ export function VideoStudio() {
     }
   };
 
+  const sendToTikTok = (job: VideoJob) => {
+    if (!job.videoUrl) return;
+    setTiktokVideoUrl(job.videoUrl);
+    if (!tiktokCaption.trim()) setTiktokCaption(job.prompt.slice(0, 2200));
+    setTab('tiktok');
+  };
+
+  const sendToYouTube = (job: VideoJob) => {
+    if (!job.videoUrl) return;
+    setYoutubeVideoUrl(job.videoUrl);
+    if (!youtubeTitle.trim()) setYoutubeTitle(job.prompt.slice(0, 100));
+    if (!youtubeDescription.trim()) setYoutubeDescription(job.prompt.slice(0, 5000));
+    setTab('youtube');
+  };
+
   if (loading) return <LoadingPage label="Loading the video studio…" />;
 
   if (noBrands) {
@@ -260,7 +343,7 @@ export function VideoStudio() {
       {error && <Banner kind="error" message={error} onDismiss={() => setError(null)} />}
       {notice && <Banner kind="success" message={notice} onDismiss={() => setNotice(null)} />}
 
-      {!anyConnected && tab !== 'pipeline' && (
+      {!anyConnected && tab !== 'pipeline' && tab !== 'tiktok' && tab !== 'youtube' && (
         <Banner
           kind="warning"
           message="No video engine is connected for this brand."
@@ -278,6 +361,8 @@ export function VideoStudio() {
           { id: 'pipeline', label: '4-Stage Pipeline', icon: Layers },
           { id: 'create', label: 'Create', icon: Sparkles },
           { id: 'renders', label: 'Renders', icon: History, count: jobs.length },
+          { id: 'tiktok', label: 'TikTok', icon: Send, count: tiktokPublications.length },
+          { id: 'youtube', label: 'YouTube', icon: Youtube, count: youtubePublications.length },
           { id: 'engines', label: 'Engines', icon: Plug, count: providers.filter(p => p.connected).length }
         ]}
       />
@@ -390,6 +475,8 @@ export function VideoStudio() {
             <RenderPanel
               job={activeJob}
               onSchedule={sendToSchedule}
+              onTikTok={sendToTikTok}
+              onYouTube={sendToYouTube}
               scheduling={scheduling}
             />
           </div>
@@ -400,7 +487,53 @@ export function VideoStudio() {
         <RenderHistory
           jobs={jobs}
           onSchedule={sendToSchedule}
+          onTikTok={sendToTikTok}
+          onYouTube={sendToYouTube}
           scheduling={scheduling}
+        />
+      )}
+
+      {tab === 'tiktok' && brand && (
+        <TikTokPanel
+          brandId={brand.id}
+          jobs={jobs}
+          connected={tiktokConnected}
+          connection={tiktokConnection}
+          profile={tiktokProfile}
+          connectionError={tiktokError}
+          publications={tiktokPublications}
+          videoUrl={tiktokVideoUrl}
+          caption={tiktokCaption}
+          onVideoUrl={setTiktokVideoUrl}
+          onCaption={setTiktokCaption}
+          onChanged={async (message) => {
+            report('notice', message);
+            await loadForBrand(brand.id);
+          }}
+          onError={(message) => report('error', message)}
+        />
+      )}
+
+      {tab === 'youtube' && brand && (
+        <YouTubePanel
+          brandId={brand.id}
+          jobs={jobs}
+          connected={youtubeConnected}
+          connection={youtubeConnection}
+          channel={youtubeChannel}
+          connectionError={youtubeError}
+          publications={youtubePublications}
+          videoUrl={youtubeVideoUrl}
+          title={youtubeTitle}
+          description={youtubeDescription}
+          onVideoUrl={setYoutubeVideoUrl}
+          onTitle={setYoutubeTitle}
+          onDescription={setYoutubeDescription}
+          onChanged={async (message) => {
+            report('notice', message);
+            await loadForBrand(brand.id);
+          }}
+          onError={(message) => report('error', message)}
         />
       )}
 
@@ -424,10 +557,12 @@ export function VideoStudio() {
 /* ------------------------------------------------------------------ */
 
 function RenderPanel({
-  job, onSchedule, scheduling
+  job, onSchedule, onTikTok, onYouTube, scheduling
 }: {
   job: VideoJob | null;
   onSchedule: (job: VideoJob) => void;
+  onTikTok: (job: VideoJob) => void;
+  onYouTube: (job: VideoJob) => void;
   scheduling: boolean;
 }) {
   if (!job) {
@@ -494,6 +629,12 @@ function RenderPanel({
           <Button variant="accent" icon={Calendar} loading={scheduling} onClick={() => onSchedule(job)}>
             Send to schedule
           </Button>
+          <Button icon={Send} onClick={() => onTikTok(job)}>
+            Send to TikTok
+          </Button>
+          <Button icon={Youtube} onClick={() => onYouTube(job)}>
+            Send to YouTube
+          </Button>
           <a href={job.videoUrl} download target="_blank" rel="noreferrer">
             <Button icon={Download}>Download</Button>
           </a>
@@ -517,10 +658,12 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
 /* ------------------------------------------------------------------ */
 
 function RenderHistory({
-  jobs, onSchedule, scheduling
+  jobs, onSchedule, onTikTok, onYouTube, scheduling
 }: {
   jobs: VideoJob[];
   onSchedule: (job: VideoJob) => void;
+  onTikTok: (job: VideoJob) => void;
+  onYouTube: (job: VideoJob) => void;
   scheduling: boolean;
 }) {
   if (!jobs.length) {
@@ -562,9 +705,17 @@ function RenderHistory({
           )}
 
           {job.state === 'completed' && job.videoUrl && (
-            <Button size="sm" icon={Calendar} loading={scheduling} onClick={() => onSchedule(job)}>
-              Schedule
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" icon={Calendar} loading={scheduling} onClick={() => onSchedule(job)}>
+                Schedule
+              </Button>
+              <Button size="sm" icon={Send} onClick={() => onTikTok(job)}>
+                Send to TikTok
+              </Button>
+              <Button size="sm" icon={Youtube} onClick={() => onYouTube(job)}>
+                Send to YouTube
+              </Button>
+            </div>
           )}
         </Card>
       ))}
@@ -689,3 +840,660 @@ function Engines({
     </div>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* TikTok                                                              */
+/* ------------------------------------------------------------------ */
+
+function TikTokPanel({
+  brandId, jobs, connected, connection, profile, connectionError, publications,
+  videoUrl, caption, onVideoUrl, onCaption, onChanged, onError
+}: {
+  brandId: string;
+  jobs: VideoJob[];
+  connected: boolean;
+  connection: PublicConnection | null;
+  profile: TikTokProfile | null;
+  connectionError: string | null;
+  publications: VideoPublication[];
+  videoUrl: string;
+  caption: string;
+  onVideoUrl: (value: string) => void;
+  onCaption: (value: string) => void;
+  onChanged: (message: string) => Promise<void> | void;
+  onError: (message: string) => void;
+}) {
+  const [accessToken, setAccessToken] = useState('');
+  const [refreshToken, setRefreshToken] = useState('');
+  const [connecting, setConnecting] = useState(false);
+  const [directPost, setDirectPost] = useState(false);
+  const [privacyLevel, setPrivacyLevel] = useState('SELF_ONLY');
+  const [disableComment, setDisableComment] = useState(false);
+  const [disableDuet, setDisableDuet] = useState(false);
+  const [disableStitch, setDisableStitch] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [publishResult, setPublishResult] = useState<{
+    mode: string;
+    note: string;
+    publishId: string;
+    status?: string;
+    failReason?: string;
+  } | null>(null);
+
+  const completedJobs = jobs.filter(job => job.state === 'completed' && job.videoUrl);
+
+  const connect = async () => {
+    if (!accessToken.trim()) {
+      onError('Paste a TikTok access token first.');
+      return;
+    }
+    setConnecting(true);
+    try {
+      const res = await tiktokApi.connect({
+        brandId,
+        accessToken: accessToken.trim(),
+        refreshToken: refreshToken.trim() || undefined
+      });
+      setAccessToken('');
+      setRefreshToken('');
+      await onChanged(`TikTok connected${res.profile.displayName ? ` as ${res.profile.displayName}` : ''}.`);
+    } catch (err) {
+      onError(describeError(err));
+    } finally {
+      setConnecting(false);
+    }
+  };
+
+  const disconnect = async () => {
+    setConnecting(true);
+    try {
+      await tiktokApi.disconnect(brandId);
+      setPublishResult(null);
+      await onChanged('TikTok disconnected. Stored credentials were deleted.');
+    } catch (err) {
+      onError(describeError(err));
+    } finally {
+      setConnecting(false);
+    }
+  };
+
+  const pollStatus = async (publishId: string) => {
+    const started = Date.now();
+    while (Date.now() - started < 45_000) {
+      try {
+        const res = await tiktokApi.status(publishId, brandId);
+        setPublishResult(prev => prev ? { ...prev, status: res.status, failReason: res.failReason } : prev);
+        if (TIKTOK_TERMINAL.has(res.status)) return res;
+      } catch {
+        // Keep polling; a single status miss is not a failed upload.
+      }
+      await new Promise(resolve => setTimeout(resolve, 3000));
+    }
+    return null;
+  };
+
+  const publish = async () => {
+    if (!connected) {
+      onError('Connect a TikTok account before publishing.');
+      return;
+    }
+    if (!videoUrl.trim()) {
+      onError('Choose a completed render or paste a public video URL.');
+      return;
+    }
+    setPublishing(true);
+    setPublishResult(null);
+    try {
+      const res = await tiktokApi.publish({
+        brandId,
+        videoUrl: videoUrl.trim(),
+        caption: caption.slice(0, 2200),
+        directPost,
+        privacyLevel: directPost ? privacyLevel : undefined,
+        disableComment: directPost ? disableComment : undefined,
+        disableDuet: directPost ? disableDuet : undefined,
+        disableStitch: directPost ? disableStitch : undefined
+      });
+      setPublishResult({ mode: res.mode, note: res.note, publishId: res.publishId });
+      if (res.publishId) await pollStatus(res.publishId);
+      await onChanged(res.note);
+    } catch (err) {
+      onError(describeError(err));
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-12">
+      <div className="space-y-6 lg:col-span-5">
+        <Card className="space-y-5">
+          <CardHeader
+            icon={Send}
+            title="TikTok connection"
+            description="Paste a TikTok access token. It is verified, then stored encrypted on the server."
+            actions={connected ? <Badge tone="ok">Connected</Badge> : <Badge tone="warn">Not connected</Badge>}
+          />
+
+          {connection && (
+            <div className={`rounded-xl border p-4 ${connected ? 'border-ok-line bg-ok-soft' : 'border-danger-line bg-danger-soft'}`}>
+              <p className="text-xs font-bold text-ink">
+                {connected
+                  ? (profile?.displayName || connection.name)
+                  : 'Connection needs attention'}
+              </p>
+              <p className="mt-1 text-[11px] text-ink-3">
+                {profile?.followerCount != null ? `${profile.followerCount} followers` : connection.tokenPreview}
+                {connection.lastVerifiedAt ? ` · verified ${when(connection.lastVerifiedAt)}` : ''}
+              </p>
+              {!connected && connectionError && (
+                <p className="mt-1 text-[11px] font-semibold text-danger">{connectionError}</p>
+              )}
+              <Button className="mt-3" size="sm" variant="danger" icon={Trash2} loading={connecting} onClick={disconnect}>
+                Disconnect
+              </Button>
+            </div>
+          )}
+
+          {!connected && !connection && (
+            <Banner
+              kind="warning"
+              message="TikTok is not connected for this brand."
+              detail="Connect a creator account to send inbox drafts or direct posts."
+            />
+          )}
+
+          <Field label="Access token" required hint="Needs video.publish or inbox upload scopes from the TikTok developer console.">
+            <Input
+              type="password"
+              autoComplete="off"
+              value={accessToken}
+              onChange={e => setAccessToken(e.target.value)}
+              placeholder="Paste the TikTok access token"
+            />
+          </Field>
+          <Field label="Refresh token" hint="Optional. Stored with the connection if you have one.">
+            <Input
+              type="password"
+              autoComplete="off"
+              value={refreshToken}
+              onChange={e => setRefreshToken(e.target.value)}
+              placeholder="Optional refresh token"
+            />
+          </Field>
+          <Button variant="accent" icon={KeyRound} loading={connecting} onClick={connect}>
+            Connect TikTok
+          </Button>
+        </Card>
+      </div>
+
+      <div className="space-y-6 lg:col-span-7">
+        <Card className="space-y-5">
+          <CardHeader
+            icon={Film}
+            title="Publish to TikTok"
+            description="Inbox drafts are the default. Direct posting is opt-in and starts as Only me."
+          />
+
+          {!connected && (
+            <Banner
+              kind="warning"
+              message="Connect TikTok before publishing."
+              detail="The publish button stays disabled until this brand has a live creator connection."
+            />
+          )}
+
+          <Field
+            label="Completed render"
+            hint="TikTok pulls the file from a public URL. Localhost and data URLs are refused unless media is hosted."
+          >
+            <Select
+              value={completedJobs.some(job => job.videoUrl === videoUrl) ? videoUrl : ''}
+              onChange={e => onVideoUrl(e.target.value)}
+            >
+              <option value="">Paste a URL below, or pick a render</option>
+              {completedJobs.map(job => (
+                <option key={job.id} value={job.videoUrl || ''}>
+                  {job.prompt.slice(0, 72) || job.id}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field label="Video URL" required>
+            <Input
+              value={videoUrl}
+              onChange={e => onVideoUrl(e.target.value)}
+              placeholder="https://cdn.example.com/video.mp4"
+            />
+          </Field>
+
+          <Field label="Caption" hint={`${caption.length}/2200`}>
+            <Textarea
+              rows={4}
+              maxLength={2200}
+              value={caption}
+              onChange={e => onCaption(e.target.value)}
+              placeholder="Write the TikTok caption"
+            />
+          </Field>
+
+          <Field label="Mode">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setDirectPost(false)}
+                className={
+                  'rounded-lg border px-3 py-1.5 text-[11px] font-bold transition-colors ' +
+                  (!directPost
+                    ? 'border-accent-line bg-accent-soft text-accent-ink'
+                    : 'border-line bg-surface text-ink-3 hover:bg-sunk')
+                }
+              >
+                Send to TikTok inbox
+              </button>
+              <button
+                type="button"
+                onClick={() => setDirectPost(true)}
+                className={
+                  'rounded-lg border px-3 py-1.5 text-[11px] font-bold transition-colors ' +
+                  (directPost
+                    ? 'border-accent-line bg-accent-soft text-accent-ink'
+                    : 'border-line bg-surface text-ink-3 hover:bg-sunk')
+                }
+              >
+                Direct post
+              </button>
+            </div>
+          </Field>
+
+          {!directPost ? (
+            <p className="text-[11px] leading-relaxed text-ink-4">
+              An unapproved TikTok app can send the video to the creator inbox. They finish and publish it from the TikTok app.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              <Field label="Privacy">
+                <Select value={privacyLevel} onChange={e => setPrivacyLevel(e.target.value)}>
+                  {TIKTOK_PRIVACY.map(level => (
+                    <option key={level.id} value={level.id}>{level.label}</option>
+                  ))}
+                </Select>
+              </Field>
+              <label className="flex items-center gap-2 text-xs font-semibold text-ink-2">
+                <input type="checkbox" checked={disableComment} onChange={e => setDisableComment(e.target.checked)} />
+                Disable comments
+              </label>
+              <label className="flex items-center gap-2 text-xs font-semibold text-ink-2">
+                <input type="checkbox" checked={disableDuet} onChange={e => setDisableDuet(e.target.checked)} />
+                Disable duet
+              </label>
+              <label className="flex items-center gap-2 text-xs font-semibold text-ink-2">
+                <input type="checkbox" checked={disableStitch} onChange={e => setDisableStitch(e.target.checked)} />
+                Disable stitch
+              </label>
+            </div>
+          )}
+
+          <Button
+            variant="accent"
+            icon={Send}
+            loading={publishing}
+            disabled={!connected || !videoUrl.trim()}
+            onClick={publish}
+          >
+            {directPost ? 'Direct post to TikTok' : 'Send to TikTok inbox'}
+          </Button>
+
+          {publishResult && (
+            <div className="rounded-xl border border-line bg-sunk p-4 text-xs">
+              <p className="font-bold text-ink">{publishResult.mode === 'direct_post' ? 'Direct post' : 'Inbox draft'}</p>
+              <p className="mt-1 text-ink-3">{publishResult.note}</p>
+              <p className="mt-1 font-mono text-[11px] text-ink-4">Publish ID {publishResult.publishId}</p>
+              {publishResult.status && (
+                <p className="mt-1 font-semibold text-ink-2">Status: {publishResult.status}</p>
+              )}
+              {publishResult.failReason && (
+                <p className="mt-1 text-danger">{publishResult.failReason}</p>
+              )}
+            </div>
+          )}
+        </Card>
+
+        <Card className="space-y-4">
+          <CardHeader icon={History} title="Recent TikTok publications" />
+          {publications.length === 0 ? (
+            <EmptyState title="No TikTok publications yet" description="Inbox drafts and direct posts for this brand show up here." />
+          ) : (
+            <div className="space-y-3">
+              {publications.map(row => (
+                <div key={row.id} className="rounded-xl border border-line p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone={row.status === 'FAILED' ? 'danger' : row.status === 'SENT_TO_INBOX' || row.status === 'PUBLISHED' ? 'ok' : 'accent'}>
+                      {row.status}
+                    </Badge>
+                    <span className="text-[10px] font-semibold text-ink-4">{when(row.createdAt)}</span>
+                  </div>
+                  <p className="mt-2 line-clamp-2 text-xs text-ink-2">{row.caption || 'No caption'}</p>
+                  {row.publishId && <p className="mt-1 font-mono text-[10px] text-ink-4">{row.publishId}</p>}
+                  {row.error && <p className="mt-1 text-[11px] text-danger">{row.error}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* YouTube                                                             */
+/* ------------------------------------------------------------------ */
+
+function YouTubePanel({
+  brandId, jobs, connected, connection, channel, connectionError, publications,
+  videoUrl, title, description, onVideoUrl, onTitle, onDescription, onChanged, onError
+}: {
+  brandId: string;
+  jobs: VideoJob[];
+  connected: boolean;
+  connection: PublicConnection | null;
+  channel: YouTubeChannel | null;
+  connectionError: string | null;
+  publications: VideoPublication[];
+  videoUrl: string;
+  title: string;
+  description: string;
+  onVideoUrl: (value: string) => void;
+  onTitle: (value: string) => void;
+  onDescription: (value: string) => void;
+  onChanged: (message: string) => Promise<void> | void;
+  onError: (message: string) => void;
+}) {
+  const [refreshToken, setRefreshToken] = useState('');
+  const [connecting, setConnecting] = useState(false);
+  const [privacyStatus, setPrivacyStatus] = useState<'private' | 'unlisted' | 'public'>('private');
+  const [tagsText, setTagsText] = useState('');
+  const [madeForKids, setMadeForKids] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [publishResult, setPublishResult] = useState<{
+    note: string;
+    permalink: string;
+    privacyStatus: string;
+    videoId: string;
+  } | null>(null);
+
+  const completedJobs = jobs.filter(job => job.state === 'completed' && job.videoUrl);
+
+  const connect = async () => {
+    if (!refreshToken.trim()) {
+      onError('Paste a YouTube refresh token first.');
+      return;
+    }
+    setConnecting(true);
+    try {
+      const res = await youtubeApi.connect({ brandId, refreshToken: refreshToken.trim() });
+      setRefreshToken('');
+      await onChanged(`YouTube connected${res.channel.title ? ` as ${res.channel.title}` : ''}.`);
+    } catch (err) {
+      onError(describeError(err));
+    } finally {
+      setConnecting(false);
+    }
+  };
+
+  const disconnect = async () => {
+    setConnecting(true);
+    try {
+      await youtubeApi.disconnect(brandId);
+      setPublishResult(null);
+      await onChanged('YouTube disconnected. Stored credentials were deleted.');
+    } catch (err) {
+      onError(describeError(err));
+    } finally {
+      setConnecting(false);
+    }
+  };
+
+  const publish = async () => {
+    if (!connected) {
+      onError('Connect a YouTube channel before uploading.');
+      return;
+    }
+    if (!videoUrl.trim()) {
+      onError('Choose a completed render or paste a public video URL.');
+      return;
+    }
+    if (!title.trim()) {
+      onError('A YouTube title is required.');
+      return;
+    }
+    setPublishing(true);
+    setPublishResult(null);
+    try {
+      const tags = tagsText.split(',').map(tag => tag.trim()).filter(Boolean).slice(0, 20);
+      const res = await youtubeApi.publish({
+        brandId,
+        videoUrl: videoUrl.trim(),
+        title: title.trim().slice(0, 100),
+        description: description.slice(0, 5000),
+        privacyStatus,
+        tags: tags.length ? tags : undefined,
+        madeForKids
+      });
+      setPublishResult({
+        note: res.note,
+        permalink: res.permalink,
+        privacyStatus: res.privacyStatus,
+        videoId: res.videoId
+      });
+      await onChanged(res.note);
+    } catch (err) {
+      onError(describeError(err));
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-12">
+      <div className="space-y-6 lg:col-span-5">
+        <Card className="space-y-5">
+          <CardHeader
+            icon={Youtube}
+            title="YouTube connection"
+            description="Paste a Google refresh token with YouTube upload access. It is verified, then stored encrypted on the server."
+            actions={connected ? <Badge tone="ok">Connected</Badge> : <Badge tone="warn">Not connected</Badge>}
+          />
+
+          {connection && (
+            <div className={`rounded-xl border p-4 ${connected ? 'border-ok-line bg-ok-soft' : 'border-danger-line bg-danger-soft'}`}>
+              <p className="text-xs font-bold text-ink">
+                {connected
+                  ? (channel?.title || connection.name)
+                  : 'Connection needs attention'}
+              </p>
+              <p className="mt-1 text-[11px] text-ink-3">
+                {channel?.subscribers != null ? `${channel.subscribers} subscribers` : connection.tokenPreview}
+                {channel?.videoCount != null ? ` · ${channel.videoCount} videos` : ''}
+                {connection.lastVerifiedAt ? ` · verified ${when(connection.lastVerifiedAt)}` : ''}
+              </p>
+              {!connected && connectionError && (
+                <p className="mt-1 text-[11px] font-semibold text-danger">{connectionError}</p>
+              )}
+              <Button className="mt-3" size="sm" variant="danger" icon={Trash2} loading={connecting} onClick={disconnect}>
+                Disconnect
+              </Button>
+            </div>
+          )}
+
+          {!connected && !connection && (
+            <Banner
+              kind="warning"
+              message="YouTube is not connected for this brand."
+              detail="Connect a channel to upload videos. Uploads default to private."
+            />
+          )}
+
+          <Field
+            label="Refresh token"
+            required
+            hint="Needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on the server, plus the youtube.upload scope."
+          >
+            <Input
+              type="password"
+              autoComplete="off"
+              value={refreshToken}
+              onChange={e => setRefreshToken(e.target.value)}
+              placeholder="Paste the Google refresh token"
+            />
+          </Field>
+          <Button variant="accent" icon={KeyRound} loading={connecting} onClick={connect}>
+            Connect YouTube
+          </Button>
+        </Card>
+      </div>
+
+      <div className="space-y-6 lg:col-span-7">
+        <Card className="space-y-5">
+          <CardHeader
+            icon={Film}
+            title="Upload to YouTube"
+            description="Uploads default to private. Public or unlisted is an explicit choice."
+          />
+
+          {!connected && (
+            <Banner
+              kind="warning"
+              message="Connect YouTube before uploading."
+              detail="The upload button stays disabled until this brand has a live channel connection."
+            />
+          )}
+
+          <Field
+            label="Completed render"
+            hint="The server fetches the file, so the URL must be reachable. Localhost and data URLs are refused unless media is hosted."
+          >
+            <Select
+              value={completedJobs.some(job => job.videoUrl === videoUrl) ? videoUrl : ''}
+              onChange={e => onVideoUrl(e.target.value)}
+            >
+              <option value="">Paste a URL below, or pick a render</option>
+              {completedJobs.map(job => (
+                <option key={job.id} value={job.videoUrl || ''}>
+                  {job.prompt.slice(0, 72) || job.id}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field label="Video URL" required>
+            <Input
+              value={videoUrl}
+              onChange={e => onVideoUrl(e.target.value)}
+              placeholder="https://cdn.example.com/video.mp4"
+            />
+          </Field>
+
+          <Field label="Title" required hint={`${title.length}/100`}>
+            <Input
+              maxLength={100}
+              value={title}
+              onChange={e => onTitle(e.target.value)}
+              placeholder="YouTube title"
+            />
+          </Field>
+
+          <Field label="Description" hint={`${description.length}/5000`}>
+            <Textarea
+              rows={4}
+              maxLength={5000}
+              value={description}
+              onChange={e => onDescription(e.target.value)}
+              placeholder="YouTube description"
+            />
+          </Field>
+
+          <Field label="Visibility">
+            <Select
+              value={privacyStatus}
+              onChange={e => setPrivacyStatus(e.target.value as 'private' | 'unlisted' | 'public')}
+            >
+              {YOUTUBE_PRIVACY.map(level => (
+                <option key={level.id} value={level.id}>{level.label}</option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field label="Tags" hint="Optional. Up to 20 tags, separated by commas.">
+            <Input
+              value={tagsText}
+              onChange={e => setTagsText(e.target.value)}
+              placeholder="product, launch, demo"
+            />
+          </Field>
+
+          <label className="flex items-center gap-2 text-xs font-semibold text-ink-2">
+            <input type="checkbox" checked={madeForKids} onChange={e => setMadeForKids(e.target.checked)} />
+            Made for kids
+          </label>
+
+          <Button
+            variant="accent"
+            icon={Youtube}
+            loading={publishing}
+            disabled={!connected || !videoUrl.trim() || !title.trim()}
+            onClick={publish}
+          >
+            Upload as {privacyStatus}
+          </Button>
+
+          {publishResult && (
+            <div className="rounded-xl border border-line bg-sunk p-4 text-xs">
+              <p className="font-bold text-ink">Uploaded as {publishResult.privacyStatus}</p>
+              <p className="mt-1 text-ink-3">{publishResult.note}</p>
+              <a
+                href={publishResult.permalink}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 inline-block font-semibold text-accent-ink underline"
+              >
+                {publishResult.permalink}
+              </a>
+            </div>
+          )}
+        </Card>
+
+        <Card className="space-y-4">
+          <CardHeader icon={History} title="Recent YouTube uploads" />
+          {publications.length === 0 ? (
+            <EmptyState title="No YouTube uploads yet" description="Private, unlisted, and public uploads for this brand show up here." />
+          ) : (
+            <div className="space-y-3">
+              {publications.map(row => (
+                <div key={row.id} className="rounded-xl border border-line p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone={row.status === 'FAILED' ? 'danger' : row.status === 'PUBLISHED' ? 'ok' : 'accent'}>
+                      {row.status}
+                    </Badge>
+                    {row.privacy && <Badge tone="neutral">{row.privacy}</Badge>}
+                    <span className="text-[10px] font-semibold text-ink-4">{when(row.createdAt)}</span>
+                  </div>
+                  <p className="mt-2 line-clamp-2 text-xs text-ink-2">{row.title || row.caption || 'No title'}</p>
+                  {row.permalink && (
+                    <a href={row.permalink} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[11px] font-semibold text-accent-ink underline">
+                      {row.permalink}
+                    </a>
+                  )}
+                  {row.error && <p className="mt-1 text-[11px] text-danger">{row.error}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}
+

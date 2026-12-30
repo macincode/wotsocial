@@ -127,7 +127,7 @@ export function ContentConnections() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* WordPress */}
-        <Card className="space-y-4">
+        <Card className="space-y-4" id="wordpress">
           <CardHeader
             icon={Globe}
             title="WordPress"
@@ -184,7 +184,7 @@ export function ContentConnections() {
         </Card>
 
         {/* Shopify */}
-        <Card className="space-y-4">
+        <Card className="space-y-4" id="shopify">
           <CardHeader
             icon={Store}
             title="Shopify"

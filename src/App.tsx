@@ -41,8 +41,10 @@ import { InstagramStudio } from './pages/InstagramStudio';
 import { WhatsAppStudio } from './pages/WhatsAppStudio';
 import { MCPConnectorStudio } from './pages/MCPConnectorStudio';
 import { LeadManagementStudio } from './pages/LeadManagementStudio';
+import { GoogleAds } from './pages/GoogleAds';
 import { Governance } from './pages/Governance';
 import { Notifications } from './pages/Notifications';
+import { PublishingHistory } from './pages/PublishingHistory';
 import { Login } from './pages/Login';
 import { Audit } from './pages/Audit';
 
@@ -90,6 +92,7 @@ export default function App() {
             <Route path="/leads" element={<LeadManagementStudio />} />
             <Route path="/instagram-marketing" element={<InstagramStudio />} />
             <Route path="/whatsapp-marketing" element={<WhatsAppStudio />} />
+            <Route path="/google-ads" element={<GoogleAds />} />
             <Route path="/mcp-connector" element={<MCPConnectorStudio />} />
             <Route path="/brand-setup" element={<BrandSetup />} />
             <Route path="/brand-setup/:brandId" element={<BrandSetup />} />
@@ -97,6 +100,7 @@ export default function App() {
             <Route path="/audit" element={<Audit />} />
             <Route path="/generate" element={<ContentGenerator />} />
             <Route path="/schedule" element={<Scheduler />} />
+            <Route path="/publishing" element={<PublishingHistory />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/governance" element={<Governance />} />
             <Route path="/notifications" element={<Notifications />} />

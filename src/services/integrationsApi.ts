@@ -187,6 +187,257 @@ export const runOAuthPopup = (url: string): Promise<{ success: boolean; error?: 
   });
 
 /* ------------------------------------------------------------------ */
+/* Google Ads                                                          */
+/* ------------------------------------------------------------------ */
+
+export interface LiveGoogleCampaign {
+  id: string;
+  name: string;
+  status: string;
+  dailyBudget: number;
+  impressions: number;
+  clicks: number;
+  spent: number;
+  conversions: number;
+  ctr: number;
+  cpc: number;
+}
+
+export interface GoogleAdsAccount {
+  id: string;
+  name?: string;
+  currency?: string;
+  timeZone?: string;
+}
+
+export const googleAdsApi = {
+  status: () =>
+    get<{ configured: boolean; apiVersion: string; note?: string }>('/api/google-ads/status'),
+
+  connection: (brandId: string) =>
+    get<{
+      connected: boolean;
+      connection: PublicConnection | null;
+      account?: GoogleAdsAccount;
+      error?: string;
+    }>(`/api/google-ads/connection?brandId=${encodeURIComponent(brandId)}`),
+
+  discover: (brandId: string, refreshToken: string) =>
+    post<{ customerIds: string[] }>('/api/google-ads/discover', { brandId, refreshToken }),
+
+  connect: (payload: {
+    brandId: string;
+    refreshToken: string;
+    customerId: string;
+    loginCustomerId?: string;
+  }) =>
+    post<{ success: boolean; connection: PublicConnection; account: GoogleAdsAccount }>(
+      '/api/google-ads/connect',
+      payload
+    ),
+
+  disconnect: (brandId: string) =>
+    del<{ success: boolean }>(`/api/google-ads/connection?brandId=${encodeURIComponent(brandId)}`),
+
+  campaigns: (brandId: string, datePreset = 'last_30d') =>
+    get<{ campaigns: LiveGoogleCampaign[]; currency: string }>(
+      `/api/google-ads/campaigns?brandId=${encodeURIComponent(brandId)}&datePreset=${encodeURIComponent(datePreset)}`
+    ),
+
+  launchCampaign: (payload: {
+    brandId: string;
+    name: string;
+    dailyBudget: number;
+    cpcBid?: number;
+    headlines: string[];
+    descriptions: string[];
+    finalUrl: string;
+    keywords?: string[];
+    negativeKeywords?: string[];
+    path1?: string;
+    path2?: string;
+    activate?: boolean;
+  }) =>
+    post<{
+      success: boolean;
+      campaignId: string;
+      campaignResource: string;
+      adGroupResource: string;
+      adResource: string;
+      status: string;
+      activated: boolean;
+      spendWarnings: string[];
+      reviewUrl: string;
+    }>('/api/google-ads/campaigns', payload),
+
+  setStatus: (campaignId: string, brandId: string, status: 'ENABLED' | 'PAUSED' | 'REMOVED') =>
+    post<{ success: boolean; campaignId: string; status: string; spendWarnings: string[] }>(
+      `/api/google-ads/campaigns/${encodeURIComponent(campaignId)}/status`,
+      { brandId, status }
+    )
+};
+
+/* ------------------------------------------------------------------ */
+/* TikTok video publishing                                             */
+/* ------------------------------------------------------------------ */
+
+export interface TikTokProfile {
+  openId?: string;
+  displayName?: string;
+  avatarUrl?: string;
+  followerCount?: number;
+}
+
+export interface VideoPublication {
+  id: string;
+  platform: string;
+  title?: string | null;
+  caption?: string | null;
+  videoUrl?: string | null;
+  remoteId?: string | null;
+  publishId?: string | null;
+  permalink?: string | null;
+  privacy?: string | null;
+  status: string;
+  error?: string | null;
+  createdAt: string;
+  publishedAt?: string | null;
+}
+
+export const tiktokApi = {
+  connection: (brandId: string) =>
+    get<{
+      connected: boolean;
+      connection: PublicConnection | null;
+      profile: TikTokProfile | null;
+      error?: string;
+    }>(`/api/video/tiktok/connection?brandId=${encodeURIComponent(brandId)}`),
+
+  connect: (payload: { brandId: string; accessToken: string; refreshToken?: string }) =>
+    post<{ success: boolean; connection: PublicConnection; profile: { displayName?: string } }>(
+      '/api/video/tiktok/connect',
+      payload
+    ),
+
+  disconnect: (brandId: string) =>
+    del<{ success: boolean }>(`/api/video/tiktok/connection?brandId=${encodeURIComponent(brandId)}`),
+
+  publish: (payload: {
+    brandId: string;
+    videoUrl: string;
+    caption?: string;
+    directPost?: boolean;
+    privacyLevel?: string;
+    disableComment?: boolean;
+    disableDuet?: boolean;
+    disableStitch?: boolean;
+  }) =>
+    post<{
+      success: boolean;
+      publicationId: string;
+      publishId: string;
+      mode: 'inbox_draft' | 'direct_post';
+      note: string;
+    }>('/api/video/tiktok/publish', payload),
+
+  status: (publishId: string, brandId: string) =>
+    get<{
+      status: string;
+      failReason?: string;
+      publiclyAvailablePostIds: string[];
+    }>(`/api/video/tiktok/status/${encodeURIComponent(publishId)}?brandId=${encodeURIComponent(brandId)}`)
+};
+
+export const videoPublications = (brandId: string) =>
+  get<{ publications: VideoPublication[] }>(
+    `/api/video/publications?brandId=${encodeURIComponent(brandId)}`
+  );
+
+export type PublishingSource = 'instagram' | 'video' | 'schedule';
+
+export interface PublishingHistoryItem {
+  id: string;
+  source: PublishingSource;
+  platform: string;
+  title?: string;
+  caption?: string;
+  remoteId?: string;
+  permalink?: string;
+  status: string;
+  error?: string;
+  createdAt: string;
+  publishedAt?: string;
+}
+
+export interface PublishingHistorySummary {
+  total: number;
+  published: number;
+  failed: number;
+  inProgress: number;
+}
+
+export const publishingHistory = (
+  brandId: string,
+  opts?: { platform?: string; status?: string }
+) => {
+  const params = new URLSearchParams({ brandId });
+  if (opts?.platform && opts.platform !== 'all') params.set('platform', opts.platform);
+  if (opts?.status && opts.status !== 'all') params.set('status', opts.status);
+  return get<{ items: PublishingHistoryItem[]; summary: PublishingHistorySummary }>(
+    `/api/publishing/history?${params.toString()}`
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/* YouTube video publishing                                            */
+/* ------------------------------------------------------------------ */
+
+export interface YouTubeChannel {
+  id?: string;
+  title?: string;
+  subscribers?: number;
+  videoCount?: number;
+}
+
+export const youtubeApi = {
+  connection: (brandId: string) =>
+    get<{
+      connected: boolean;
+      connection: PublicConnection | null;
+      channel: YouTubeChannel | null;
+      error?: string;
+    }>(`/api/video/youtube/connection?brandId=${encodeURIComponent(brandId)}`),
+
+  connect: (payload: { brandId: string; refreshToken: string }) =>
+    post<{ success: boolean; connection: PublicConnection; channel: { id: string; title?: string } }>(
+      '/api/video/youtube/connect',
+      payload
+    ),
+
+  disconnect: (brandId: string) =>
+    del<{ success: boolean }>(`/api/video/youtube/connection?brandId=${encodeURIComponent(brandId)}`),
+
+  publish: (payload: {
+    brandId: string;
+    videoUrl: string;
+    title: string;
+    description?: string;
+    privacyStatus?: 'private' | 'unlisted' | 'public';
+    tags?: string[];
+    categoryId?: string;
+    madeForKids?: boolean;
+  }) =>
+    post<{
+      success: boolean;
+      publicationId: string;
+      videoId: string;
+      permalink: string;
+      privacyStatus: string;
+      note: string;
+    }>('/api/video/youtube/publish', payload)
+};
+
+/* ------------------------------------------------------------------ */
 /* Meta Ads                                                            */
 /* ------------------------------------------------------------------ */
 

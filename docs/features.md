@@ -148,15 +148,15 @@
 
 ## 5. Existing Backend APIs Missing Frontend UI
 
-- [ ] **[P1] Build Google Ads Studio UI (`/google-ads`)** — `Status: Open`
+- [x] **[P1] Build Google Ads Studio UI (`/google-ads`)** — `Status: Open`
   - `src/server/googleAdsRoutes.ts` and `src/server/googleAdsClient.ts` already implement connection verification, account listing, campaign creation (with rollback & spend cap enforcement), keyword match types, and performance metrics — and tests pass — but there is **no page or sidebar link**. Today users can only export Google Ads CSV files from Content Generator / Agent Studio.
-- [ ] **[P1] Wire TikTok publishing UI in `VideoStudio.tsx`** — `Status: Open`
+- [x] **[P1] Wire TikTok publishing UI in `VideoStudio.tsx`** — `Status: Open`
   - `POST /api/video/tiktok/publish` and its backend status/connection routes exist (`src/server/videoPlatformRoutes.ts`), but `VideoStudio.tsx` has no UI to connect TikTok or publish videos/drafts.
-- [ ] **[P1] Wire YouTube publishing UI in `VideoStudio.tsx`** — `Status: Open`
+- [x] **[P1] Wire YouTube publishing UI in `VideoStudio.tsx`** — `Status: Open`
   - `POST /api/video/youtube/publish` exists (`src/server/videoPlatformRoutes.ts`), including visibility control and title trimming, but `VideoStudio.tsx` has no UI to connect YouTube or upload videos.
-- [ ] **[P2] Add publishing history & cross-platform status view** — `Status: Open`
+- [x] **[P2] Add publishing history & cross-platform status view** — `Status: Open`
   - Expose records from `instagram_publications`, `video_publications`, and scheduled publish outcomes (remote IDs, permalinks, errors) in one unified feed.
-- [ ] **[P2] Wire WordPress/Shopify connection shortcuts directly from Studios** — `Status: Open`
+- [x] **[P2] Wire WordPress/Shopify connection shortcuts directly from Studios** — `Status: Open`
   - Improve discoverability from `BlogStudio.tsx`, `PosterStudio.tsx`, and `Dashboard.tsx` with inline setup drawers or deep links to the exact section of `Integrations.tsx`.
 
 ---
