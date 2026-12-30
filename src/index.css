@@ -163,7 +163,7 @@ a.text-accent-ink { color: var(--accent-ink); }
     border-radius: 999px;
     background: currentColor;
     margin-right: 6px;
-    animation: wot-pulse 2s ease-in-out infinite;
+    animation: wot-pulse 3s ease-in-out infinite;
   }
 
   @keyframes wot-pulse {
@@ -176,7 +176,7 @@ a.text-accent-ink { color: var(--accent-ink); }
   .device-feed { aspect-ratio: 4 / 5; }
 
   .connector-marquee {
-    animation: connector-scroll 20s linear infinite;
+    animation: connector-scroll 30s linear infinite;
   }
 
   .connector-marquee:hover {

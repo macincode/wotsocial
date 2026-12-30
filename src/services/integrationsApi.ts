@@ -353,6 +353,41 @@ export const videoPublications = (brandId: string) =>
     `/api/video/publications?brandId=${encodeURIComponent(brandId)}`
   );
 
+export type PublishingSource = 'instagram' | 'video' | 'schedule';
+
+export interface PublishingHistoryItem {
+  id: string;
+  source: PublishingSource;
+  platform: string;
+  title?: string;
+  caption?: string;
+  remoteId?: string;
+  permalink?: string;
+  status: string;
+  error?: string;
+  createdAt: string;
+  publishedAt?: string;
+}
+
+export interface PublishingHistorySummary {
+  total: number;
+  published: number;
+  failed: number;
+  inProgress: number;
+}
+
+export const publishingHistory = (
+  brandId: string,
+  opts?: { platform?: string; status?: string }
+) => {
+  const params = new URLSearchParams({ brandId });
+  if (opts?.platform && opts.platform !== 'all') params.set('platform', opts.platform);
+  if (opts?.status && opts.status !== 'all') params.set('status', opts.status);
+  return get<{ items: PublishingHistoryItem[]; summary: PublishingHistorySummary }>(
+    `/api/publishing/history?${params.toString()}`
+  );
+};
+
 /* ------------------------------------------------------------------ */
 /* YouTube video publishing                                            */
 /* ------------------------------------------------------------------ */

@@ -1,6 +1,6 @@
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { auth } from '../auth';
-import { LogOut, LayoutDashboard, Settings, PenTool, Calendar, BarChart3, Menu, X, ChevronLeft, ChevronRight, Briefcase, User, Plug, Bot, Layers, Bookmark, Film, Folder, Megaphone, Instagram, MessageSquare, Cpu, UserCheck, Image, FileText, ShieldCheck, Bell, ScrollText, Search } from 'lucide-react';
+import { LogOut, LayoutDashboard, Settings, PenTool, Calendar, BarChart3, Menu, X, ChevronLeft, ChevronRight, Briefcase, User, Plug, Bot, Layers, Bookmark, Film, Folder, Megaphone, Instagram, MessageSquare, Cpu, UserCheck, Image, FileText, ShieldCheck, Bell, ScrollText, Search, History } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useState, useEffect, useRef } from 'react';
 import { BrandSelector } from './BrandSelector';
@@ -56,6 +56,7 @@ export function Layout() {
         { name: 'Media Vault', path: '/media-library', icon: Folder },
         { name: 'Trends Vault', path: '/trends-vault', icon: Bookmark },
         { name: 'Content Schedule', path: '/schedule', icon: Calendar },
+        { name: 'Publishing History', path: '/publishing', icon: History },
         { name: 'Analytics', path: '/analytics', icon: BarChart3 },
       ]
     },

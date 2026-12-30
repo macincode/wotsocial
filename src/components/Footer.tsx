@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-const GITHUB_URL = 'https://github.com/LeninPrakash41/wotsocial';
+const GITHUB_URL = 'https://github.com/macincode/wotsocial';
 
 export function Footer() {
   return (
@@ -45,7 +45,7 @@ export function Footer() {
           <div className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-3">Resources</div>
           <div className="mt-2 flex flex-col gap-3 text-sm">
             <Link to="/docs" className="text-ink-2 hover:text-ink">Docs</Link>
-            <a href={GITHUB_URL} className="text-ink-2 hover:text-ink" target="_blank" rel="noreferrer">Github</a>
+            <a href={GITHUB_URL} className="text-ink-2 hover:text-ink" target="_blank" rel="noreferrer">GitHub</a>
             <Link to="/changelog" className="text-ink-2 hover:text-ink">Changelog</Link>
             <Link to="/contact" className="text-ink-2 hover:text-ink">Contact/Support</Link>
           </div>

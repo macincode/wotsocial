@@ -39,6 +39,23 @@ export function Integrations() {
     if (cKey) setClaudeKey(cKey);
   }, []);
 
+  useEffect(() => {
+    const scrollToHash = () => {
+      const id = window.location.hash.replace('#', '');
+      if (id !== 'wordpress' && id !== 'shopify') return;
+      window.requestAnimationFrame(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    };
+    scrollToHash();
+    const timer = window.setTimeout(scrollToHash, 80);
+    window.addEventListener('hashchange', scrollToHash);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('hashchange', scrollToHash);
+    };
+  }, []);
+
   const loadSocial = async (brandId: string) => {
     if (!brandId) {
       setStatus({});

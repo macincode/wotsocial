@@ -44,6 +44,7 @@ import { LeadManagementStudio } from './pages/LeadManagementStudio';
 import { GoogleAds } from './pages/GoogleAds';
 import { Governance } from './pages/Governance';
 import { Notifications } from './pages/Notifications';
+import { PublishingHistory } from './pages/PublishingHistory';
 import { Login } from './pages/Login';
 import { Audit } from './pages/Audit';
 
@@ -99,6 +100,7 @@ export default function App() {
             <Route path="/audit" element={<Audit />} />
             <Route path="/generate" element={<ContentGenerator />} />
             <Route path="/schedule" element={<Scheduler />} />
+            <Route path="/publishing" element={<PublishingHistory />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/governance" element={<Governance />} />
             <Route path="/notifications" element={<Notifications />} />

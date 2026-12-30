@@ -29,6 +29,7 @@ import googleAdsRoutes from './googleAdsRoutes';
 import videoPlatformRoutes from './videoPlatformRoutes';
 import videoGenRoutes from './videoGenRoutes';
 import videoPipelineRoutes from './videoPipelineRoutes';
+import publishingHistoryRoutes from './publishingHistoryRoutes';
 import authRoutes from './authRoutes';
 import notificationRoutes from './notificationRoutes';
 import socialConnectionRoutes from './socialConnectionRoutes';
@@ -125,6 +126,7 @@ export const createApiApp = (): Express => {
   app.use('/api/video', videoPlatformRoutes);
   app.use('/api/video-gen', videoGenRoutes);
   app.use('/api/video-pipeline', videoPipelineRoutes);
+  app.use('/api/publishing', publishingHistoryRoutes);
   app.use('/api/notifications', notificationReadLimiter, notificationRoutes);
 
   // The local media driver's objects are fetched anonymously by the

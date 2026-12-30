@@ -4,8 +4,10 @@ import { BrandSelector } from '../components/BrandSelector';
 import { PageHeader } from '../components/ui';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
-  ArrowRight, Calendar, PenTool, Settings, BarChart3, TrendingUp, Bot, Sparkles, Bookmark, Film, Folder, Layers, Globe, ShieldCheck, Megaphone, Instagram, MessageSquare, Cpu, UserCheck 
+  ArrowRight, Calendar, PenTool, Settings, BarChart3, TrendingUp, Bot, Sparkles, Bookmark, Film, Folder, Layers, Globe, ShieldCheck, Megaphone, Instagram, MessageSquare, Cpu, UserCheck, Store
 } from 'lucide-react';
+import { contentApi } from '../services/studioApi';
+import { hostnameOf } from '../lib/url';
 
 export function Dashboard() {
   const navigate = useNavigate();
@@ -15,6 +17,8 @@ export function Dashboard() {
   // Widget States
   const [savedTrends, setSavedTrends] = useState<SavedTrend[]>([]);
   const [mediaAssets, setMediaAssets] = useState<MediaAsset[]>([]);
+  const [wordpress, setWordpress] = useState<any>(null);
+  const [shopify, setShopify] = useState<any>(null);
 
   const loadBrandData = async (brandId?: string) => {
     try {
@@ -42,6 +46,15 @@ export function Dashboard() {
 
         const allMedia = getMediaAssets();
         setMediaAssets(allMedia.filter(m => !m.brandId || m.brandId === brandData.id));
+
+        try {
+          const connections = await contentApi.connections(brandData.id);
+          setWordpress(connections.wordpress);
+          setShopify(connections.shopify);
+        } catch {
+          setWordpress(null);
+          setShopify(null);
+        }
       }
     } catch (error) {
       console.error("Error fetching brand for dashboard:", error);
@@ -251,6 +264,46 @@ export function Dashboard() {
               >
                 <Bookmark className="w-3.5 h-3.5 text-warn" /> Explore Trends Vault
               </button>
+            </div>
+
+            {/* WordPress and Shopify shortcuts */}
+            <div className="bg-surface border border-line rounded-2xl p-6 shadow-sm space-y-4">
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <div className="flex items-center gap-2">
+                  <Globe className="w-5 h-5 text-accent" />
+                  <h3 className="font-bold text-sm text-ink">Content sources</h3>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Link
+                  to="/integrations#wordpress"
+                  className="rounded-xl border border-line bg-sunk p-4 hover:border-accent/40 transition-colors"
+                >
+                  <div className="flex items-center gap-2 text-xs font-bold text-ink">
+                    <Globe className="w-4 h-4 text-accent" />
+                    WordPress
+                  </div>
+                  <p className="mt-1 text-[11px] text-ink-3">
+                    {wordpress
+                      ? hostnameOf(wordpress.siteUrl) || 'Connected'
+                      : 'Connect a site for Blog Studio'}
+                  </p>
+                </Link>
+                <Link
+                  to="/integrations#shopify"
+                  className="rounded-xl border border-line bg-sunk p-4 hover:border-accent/40 transition-colors"
+                >
+                  <div className="flex items-center gap-2 text-xs font-bold text-ink">
+                    <Store className="w-4 h-4 text-accent" />
+                    Shopify
+                  </div>
+                  <p className="mt-1 text-[11px] text-ink-3">
+                    {shopify
+                      ? hostnameOf(shopify.siteUrl || shopify.identifier) || 'Connected'
+                      : 'Connect a store for Poster Studio'}
+                  </p>
+                </Link>
+              </div>
             </div>
 
             {/* Media Library Widget Card */}
