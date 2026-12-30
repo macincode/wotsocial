@@ -72,17 +72,19 @@ export function Login() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="field">
               <label htmlFor="login-email">Email Address</label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3" />
+              <div className="relative flex gap-4">
+
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3" /> 
                 <input
                   id="login-email"
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="input pl-12 pr-12"
+                  className="input  !pl-11"
                   placeholder="admin@wotsocial.com"
                 />
+                
               </div>
             </div>
 
@@ -96,7 +98,7 @@ export function Login() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="input pl-12"
+                  className="input !pl-11 !pr-12"
                   placeholder="••••••••••••"
                 />
 

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 
 const STEPS = [
-  'Install Node.js 18 or newer.',
+  'Install Node.js >=22 or newer.',
   'Copy .env.example to .env.',
   'Run npm install.',
   'Run npm run dev.',
