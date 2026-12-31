@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   getBrands, getBrandById, Brand, InstagramAccount,
-  InstagramDMAutomation, getMediaAssets, MediaAsset
+  InstagramDMAutomation, MediaAsset
 } from '../dbAdapter';
 import { BrandSelector } from '../components/BrandSelector';
 import { PhoneFrame, MediaSlot, PreviewSurface, TabNav, PageHeader } from '../components/ui';
@@ -18,6 +18,7 @@ import {
   CheckCircle2, Film, Image as ImageIcon, Send, ArrowRight, Eye, Users, 
   TrendingUp, ShieldCheck, Tag, Copy, Check, Heart, Play, CornerDownRight
 } from 'lucide-react';
+import { getBrandMediaForPicker } from '../services/mediaLibrary';
 
 export function InstagramStudio() {
   const navigate = useNavigate();
@@ -114,13 +115,14 @@ export function InstagramStudio() {
         setInsights(null);
         setRecentMedia([]);
       }
-
-      const assets = getMediaAssets().filter(a => !a.brandId || a.brandId === currentBrand?.id);
+      
+      const assets = await getBrandMediaForPicker(currentBrand.id);
       setMediaAssets(assets);
-      if (assets.length > 0 && !mediaUrl) {
-        setMediaUrl(assets[0].url);
-        setMediaType(assets[0].type);
-      }
+
+if (assets.length > 0 && !mediaUrl) {
+  setMediaUrl(assets[0].url);
+  setMediaType(assets[0].type);
+   }
     } catch (err) {
       setBanner({ kind: 'error', message: `Failed to load the Instagram Studio: ${describeError(err)}` });
     } finally {
@@ -576,7 +578,7 @@ export function InstagramStudio() {
                         mediaUrl === a.url ? 'ring-2 ring-blush border-blush' : 'border-line'
                       }`}
                     >
-                      {a.type === 'image' ? <img src={a.url} className="w-full h-full object-cover" /> : <video src={a.url} className="w-full h-full object-cover" />}
+                      {a.type === 'image' ? <img src={a.previewUrl || a.url} className="w-full h-full object-cover" /> : <video src={a.previewUrl || a.url} className="w-full h-full object-cover" />}
                     </div>
                   ))}
                 </div>

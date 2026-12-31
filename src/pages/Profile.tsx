@@ -73,7 +73,8 @@ export function Profile() {
         ]);
         setBrandCount(brands.length);
         setPostCount(posts.length);
-        setTrendCount(getSavedTrends().length);
+        const trendLists = await Promise.all(brands.map(brand => getSavedTrends(brand.id).catch(() => [])));
+        setTrendCount(trendLists.reduce((sum, list) => sum + list.length, 0));
         setHasGemini(!!localStorage.getItem('gemini_api_key'));
         setHasClaude(!!localStorage.getItem('claude_api_key'));
         if (policy) setPolicyText(`Use at least ${policy.minLength} characters. ${policy.requirement}`);

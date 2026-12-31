@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { getBrands, getBrandById, getSavedTrends, getMediaAssets, Brand, SavedTrend, MediaAsset } from '../dbAdapter';
+import { getBrands, getBrandById, getSavedTrends, Brand, SavedTrend, MediaAsset } from '../dbAdapter';
 import { BrandSelector } from '../components/BrandSelector';
 import { PageHeader } from '../components/ui';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   ArrowRight, Calendar, PenTool, Settings, BarChart3, TrendingUp, Bot, Sparkles, Bookmark, Film, Folder, Layers, Globe, ShieldCheck, Megaphone, Instagram, MessageSquare, Cpu, UserCheck 
 } from 'lucide-react';
-
+import { getBrandMediaForPicker } from '../services/mediaLibrary';
 export function Dashboard() {
   const navigate = useNavigate();
   const [brand, setBrand] = useState<Brand | null>(null);
@@ -37,11 +37,10 @@ export function Dashboard() {
         setBrand(brandData);
 
         // Load Trends & Media Assets for this brand
-        const allTrends = getSavedTrends();
-        setSavedTrends(allTrends.filter(t => !t.brandId || t.brandId === brandData.id));
+        setSavedTrends(await getSavedTrends(brandData.id));
 
-        const allMedia = getMediaAssets();
-        setMediaAssets(allMedia.filter(m => !m.brandId || m.brandId === brandData.id));
+        const allMedia = await getBrandMediaForPicker(brandData.id);
+        setMediaAssets(allMedia);
       }
     } catch (error) {
       console.error("Error fetching brand for dashboard:", error);
@@ -272,9 +271,9 @@ export function Dashboard() {
                   {mediaAssets.slice(0, 4).map((a) => (
                     <div key={a.id} className="h-16 bg-sunk rounded-xl overflow-hidden border border-line">
                       {a.type === 'image' ? (
-                        <img src={a.url} alt={a.title} className="w-full h-full object-cover" />
+                        <img src={a.previewUrl || a.url} alt={a.title} className="w-full h-full object-cover" />
                       ) : (
-                        <video src={a.url} className="w-full h-full object-cover" />
+                        <video src={a.previewUrl || a.url} className="w-full h-full object-cover" />
                       )}
                     </div>
                   ))}

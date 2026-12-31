@@ -11,13 +11,43 @@ import {
   putMedia, deleteMedia, decodeDataUrl, MediaError, storageDriver,
   publicReachability, checkStorage, mediaLimits
 } from './mediaStore';
-import { saveRow, selectRows, q, ensureStoreReady, timestamp, num } from './store';
+import { saveRow, selectRows, q, ensureStoreReady, timestamp, num, parseJson, stringifyJson } from './store';
 import { asyncHandler, badRequest, notFound, requireParam, currentUserId, HttpError } from './http';
 import { requireOwnedBrand, audit } from './authMiddleware';
 import { randomId } from './crypto';
 import { logger } from './logging';
 
 const router = Router();
+
+const DEFAULT_FOLDERS: Record<string, string> = {
+  imported: 'Imported',
+  mcp: 'Imported',
+  'ai-generated': 'AI'
+};
+
+const defaultFolder = (source?: string) => {
+  if (!source) return 'Uploads';
+  if (DEFAULT_FOLDERS[source]) return DEFAULT_FOLDERS[source];
+  if (source.includes('generated')) return 'AI';
+  return 'Uploads';
+};
+
+const normalizeTags = (value: unknown): string[] => {
+  const raw = Array.isArray(value) ? value : typeof value === 'string' ? parseJson<unknown[]>(value, []) : [];
+  const tags: string[] = [];
+  for (const item of raw) {
+    const tag = String(item || '').trim().slice(0, 40);
+    if (!tag || tags.includes(tag)) continue;
+    tags.push(tag);
+    if (tags.length >= 20) break;
+  }
+  return tags;
+};
+
+const normalizeFolder = (value: unknown, source?: string) => {
+  const folder = String(value || '').trim().slice(0, 40);
+  return folder || defaultFolder(source);
+};
 
 const rowToAsset = (row: any) => ({
   id: row.id,
@@ -29,6 +59,8 @@ const rowToAsset = (row: any) => ({
   mimeType: row.mime_type,
   bytes: num(row.bytes),
   storageKey: row.storage_key,
+  tags: normalizeTags(row.tags),
+  folder: normalizeFolder(row.folder, row.source),
   createdAt: row.created_at
 });
 
@@ -89,6 +121,13 @@ router.post('/', asyncHandler(async (req: Request, res: Response) => {
     'media_assets', 'brand_id = $1 AND storage_key = $2', [brandId, stored.key]
   );
   const id = existing[0]?.id || randomId('media');
+  const source = String(req.body?.source || existing[0]?.source || 'ai-generated');
+  const tags = req.body?.tags !== undefined
+    ? normalizeTags(req.body.tags)
+    : normalizeTags(existing[0]?.tags);
+  const folder = req.body?.folder !== undefined
+    ? normalizeFolder(req.body.folder, source)
+    : normalizeFolder(existing[0]?.folder, source);
 
   await saveRow('media_assets', {
     id,
@@ -97,10 +136,12 @@ router.post('/', asyncHandler(async (req: Request, res: Response) => {
     title,
     url: stored.url,
     type: stored.kind,
-    source: req.body?.source || 'ai-generated',
+    source,
     mime_type: stored.contentType,
     bytes: String(stored.bytes),
     storage_key: stored.key,
+    tags: stringifyJson(tags),
+    folder,
     created_at: existing[0]?.created_at || timestamp()
   });
 
@@ -112,12 +153,43 @@ router.post('/', asyncHandler(async (req: Request, res: Response) => {
   const reach = publicReachability();
   res.json({
     success: true,
-    asset: { id, brandId, title, url: stored.url, type: stored.kind, mimeType: stored.contentType, bytes: stored.bytes, storageKey: stored.key },
+    asset: {
+      id, brandId, title, url: stored.url, type: stored.kind, mimeType: stored.contentType,
+      bytes: stored.bytes, storageKey: stored.key, source, tags, folder,
+      createdAt: existing[0]?.created_at || timestamp()
+    },
     deduplicated: Boolean(existing.length),
     // Surfaced so the caller can warn before a publish that is bound to fail.
     publiclyReachable: reach.reachable,
     reason: reach.reason
   });
+}));
+
+router.patch('/:id', asyncHandler(async (req: Request, res: Response) => {
+  await ensureStoreReady();
+  const rows = await selectRows<any>('media_assets', 'id = $1', [req.params.id]);
+  if (!rows.length) throw notFound('That asset does not exist.');
+
+  const asset = rows[0];
+  req.body = { ...(req.body || {}), brandId: asset.brand_id };
+  await requireOwnedBrand(req);
+
+  const tags = req.body?.tags !== undefined ? normalizeTags(req.body.tags) : normalizeTags(asset.tags);
+  const folder = req.body?.folder !== undefined
+    ? normalizeFolder(req.body.folder, asset.source)
+    : normalizeFolder(asset.folder, asset.source);
+
+  await q(
+    'UPDATE media_assets SET tags = $1, folder = $2 WHERE id = $3',
+    [stringifyJson(tags), folder, asset.id]
+  );
+
+  audit(req, {
+    action: 'media.update', targetType: 'media', targetId: asset.id, brandId: asset.brand_id,
+    detail: { tags, folder }
+  });
+
+  res.json({ success: true, asset: rowToAsset({ ...asset, tags: stringifyJson(tags), folder }) });
 }));
 
 router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
@@ -178,11 +250,18 @@ router.post('/import', asyncHandler(async (req: Request, res: Response) => {
     title: String(req.body?.title || sourceUrl.split('/').pop() || 'Imported asset').slice(0, 200),
     url: stored.url, type: stored.kind, source: 'imported',
     mime_type: stored.contentType, bytes: String(stored.bytes),
-    storage_key: stored.key, created_at: timestamp()
+    storage_key: stored.key, tags: stringifyJson([]), folder: 'Imported',
+    created_at: timestamp()
   });
 
   audit(req, { action: 'media.import', targetType: 'media', targetId: id, brandId, detail: { sourceUrl } });
-  res.json({ success: true, asset: { id, url: stored.url, type: stored.kind, bytes: stored.bytes } });
+  res.json({
+    success: true,
+    asset: {
+      id, url: stored.url, type: stored.kind, bytes: stored.bytes,
+      source: 'imported', tags: [], folder: 'Imported', storageKey: stored.key
+    }
+  });
 }));
 
 export default router;

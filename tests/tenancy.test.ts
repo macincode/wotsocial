@@ -72,6 +72,7 @@ describe('reads against another tenant brand', () => {
     ['leads', '/api/crm/leads'],
     ['connections', '/api/crm/connections'],
     ['media library', '/api/media'],
+    ['saved trends', '/api/trends'],
     ['meta connection', '/api/meta/connection'],
     ['meta campaigns', '/api/meta/campaigns'],
     ['instagram connection', '/api/instagram/connection'],
@@ -209,6 +210,27 @@ describe('media objects', () => {
     expect(a.body.asset.storageKey).toContain(aliceBrand);
     expect(b.body.asset.storageKey).toContain(bobBrand);
     expect(a.body.asset.storageKey).not.toBe(b.body.asset.storageKey);
+  });
+});
+
+describe('saved trends', () => {
+  it('does not let another tenant delete a saved trend', async () => {
+    const saved = await api(h, '/api/trends', {
+      method: 'POST', token: alice.token,
+      body: {
+        brandId: aliceBrand,
+        title: 'Alice private trend',
+        description: 'Only Alice should see this hook.',
+        type: 'trend'
+      }
+    });
+    expect(saved.status).toBe(200);
+
+    const attempt = await api(h, `/api/trends/${saved.body.trend.id}`, { method: 'DELETE', token: bob.token });
+    expect(attempt.status).toBe(404);
+
+    const stillListed = await api(h, `/api/trends?brandId=${aliceBrand}`, { token: alice.token });
+    expect(stillListed.body.trends.some((t: any) => t.id === saved.body.trend.id)).toBe(true);
   });
 });
 

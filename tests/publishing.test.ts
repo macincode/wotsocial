@@ -120,6 +120,28 @@ describe('media hosting', () => {
     const list = await api(h, `/api/media?brandId=${brandId}`, { token: user.token });
     expect(list.body.assets.some((a: any) => a.title === 'Listed')).toBe(true);
   });
+
+  it('persists tags and folders on the asset record', async () => {
+    const uploaded = await api(h, '/api/media', {
+      method: 'POST', token: user.token,
+      body: { brandId, dataUrl: TINY_PNG, title: 'Tagged', source: 'upload', folder: 'Uploads' }
+    });
+    expect(uploaded.status).toBe(200);
+    expect(uploaded.body.asset.folder).toBe('Uploads');
+
+    const patched = await api(h, `/api/media/${uploaded.body.asset.id}`, {
+      method: 'PATCH', token: user.token,
+      body: { tags: ['hero', 'launch'], folder: 'Campaigns' }
+    });
+    expect(patched.status).toBe(200);
+    expect(patched.body.asset.tags).toEqual(['hero', 'launch']);
+    expect(patched.body.asset.folder).toBe('Campaigns');
+
+    const list = await api(h, `/api/media?brandId=${brandId}`, { token: user.token });
+    const stored = list.body.assets.find((a: any) => a.id === uploaded.body.asset.id);
+    expect(stored.tags).toEqual(['hero', 'launch']);
+    expect(stored.folder).toBe('Campaigns');
+  });
 });
 
 /* ------------------------------------------------------------------ */

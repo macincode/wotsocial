@@ -24,6 +24,7 @@ import crmRoutes from './crmRoutes';
 import agentRoutes from './agentRoutes';
 import contentRoutes from './contentRoutes';
 import mediaRoutes from './mediaRoutes';
+import trendRoutes from './trendRoutes';
 import governanceRoutes from './governanceRoutes';
 import googleAdsRoutes from './googleAdsRoutes';
 import videoPlatformRoutes from './videoPlatformRoutes';
@@ -75,6 +76,13 @@ export const createApiApp = (): Express => {
   // shared upstream JSON parser would have already consumed.
   app.use('/api/webhooks', webhookRoutes);
 
+  // Media uploads arrive as JSON data URLs, which are larger than the file
+  // itself. Parse those bodies here, then keep the 10MB ceiling for every
+  // other route. The media routes themselves stay behind requireAuth below.
+  const mediaMaxBytes = Number(process.env.MEDIA_MAX_BYTES || 100 * 1024 * 1024);
+  const mediaJsonLimit = Math.ceil(mediaMaxBytes * 4 / 3) + 1024 * 1024;
+  app.use('/api/media', express.json({ limit: mediaJsonLimit }));
+
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true }));
 
@@ -118,6 +126,7 @@ export const createApiApp = (): Express => {
   app.use('/api/mcp', mcpRoutes);
   app.use('/api/crm', crmRoutes);
   app.use('/api/media', mediaRoutes);
+  app.use('/api/trends', trendRoutes);
   app.use('/api/agents', agentRoutes);
   app.use('/api/content', contentRoutes);
   app.use('/api/governance', governanceRoutes);

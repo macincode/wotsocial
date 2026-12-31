@@ -26,6 +26,7 @@ describe('the unauthenticated boundary', () => {
     ['GET', '/api/agents'],
     ['GET', '/api/posts'],
     ['GET', '/api/media?brandId=anything'],
+    ['GET', '/api/trends?brandId=anything'],
     ['GET', '/api/crm/leads?brandId=anything'],
     ['GET', '/api/meta/connection?brandId=anything'],
     ['POST', '/api/mcp/keys'],

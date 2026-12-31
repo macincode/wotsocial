@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   getBrands, getBrandById, Brand,
-  WhatsAppCampaign, WhatsAppTemplate, getMediaAssets, MediaAsset
+  WhatsAppCampaign, WhatsAppTemplate, MediaAsset
 } from '../dbAdapter';
 import { BrandSelector } from '../components/BrandSelector';
 import { PhoneFrame, TabNav, PageHeader } from '../components/ui';
@@ -15,6 +15,7 @@ import {
   CheckCircle2, Phone, ShieldCheck, FileText, Image as ImageIcon, Video, 
   ExternalLink, Users, TrendingUp, Check, DollarSign, Layers, Tag
 } from 'lucide-react';
+import { getBrandMediaForPicker } from '../services/mediaLibrary';
 
 export function WhatsAppStudio() {
   const navigate = useNavigate();
@@ -167,7 +168,7 @@ export function WhatsAppStudio() {
         setCampaigns([]);
       }
 
-      const assets = getMediaAssets().filter(a => !a.brandId || a.brandId === currentBrand?.id);
+      const assets = await getBrandMediaForPicker(currentBrand.id);
       setMediaAssets(assets);
     } catch (err) {
       setBanner({ kind: 'error', message: `Failed to load the WhatsApp Studio: ${describeError(err)}` });

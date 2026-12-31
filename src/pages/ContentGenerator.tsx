@@ -783,15 +783,23 @@ export function ContentGenerator() {
 
                   <button
                     type="button"
-                    onClick={(e) => {
+                    onClick={async (e) => {
                       e.stopPropagation();
-                      saveTrendToVault({
-                        title: s.title,
-                        description: s.description,
-                        type: s.type || 'trend',
-                        brandId: brand?.id
-                      });
-                      alert(`Saved "${s.title}" to your Saved Trends Vault!`);
+                      if (!brand?.id) {
+                        alert('Select a brand before saving a trend.');
+                        return;
+                      }
+                      try {
+                        await saveTrendToVault({
+                          title: s.title,
+                          description: s.description,
+                          type: s.type || 'trend',
+                          brandId: brand.id
+                        });
+                        alert(`Saved "${s.title}" to your Saved Trends Vault!`);
+                      } catch (err) {
+                        alert(err instanceof Error ? err.message : 'Could not save that trend.');
+                      }
                     }}
                     className="p-1 rounded text-ink-4 hover:text-warn hover:bg-warn-soft transition-colors"
                     title="Bookmark / Save Trend to Vault"

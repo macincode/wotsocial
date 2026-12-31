@@ -43,7 +43,7 @@ export interface Post {
 
 export interface SavedTrend {
   id: string;
-  brandId?: string;
+  brandId: string;
   title: string;
   description: string;
   type: 'trend' | 'news' | 'holiday' | 'topic';
@@ -56,6 +56,7 @@ export interface MediaAsset {
   brandId?: string;
   title: string;
   url: string;
+  previewUrl?: string;
   type: 'image' | 'video';
   source?: 'upload' | 'ai-generated';
   createdAt: string;
@@ -141,36 +142,89 @@ export const deleteMediaAsset = (id: string): void => {
   } catch (e) {}
 };
 
-export const getSavedTrends = (): SavedTrend[] => {
+const trendApi = async (url: string, options?: RequestInit): Promise<any> => {
+  const res = await authFetch(url, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...(options?.headers || {}) }
+  });
+  const text = await res.text();
+  let body: any = {};
+  if (text) {
+    try { body = JSON.parse(text); } catch {
+      throw new Error(`Unexpected trends response (HTTP ${res.status}).`);
+    }
+  }
+  if (!res.ok) throw new Error(body?.error || `Trends request failed with HTTP ${res.status}`);
+  return body;
+};
+
+const importLegacyTrends = async (brandId: string): Promise<void> => {
+  let items: any[] = [];
   try {
     const raw = localStorage.getItem(SAVED_TRENDS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    console.error("Error reading saved trends:", e);
-    return [];
+    items = raw ? JSON.parse(raw) : [];
+  } catch {
+    localStorage.removeItem(SAVED_TRENDS_KEY);
+    return;
   }
+  if (!Array.isArray(items) || items.length === 0) return;
+
+  const remaining: any[] = [];
+  for (const item of items) {
+    const itemBrand = item?.brandId || brandId;
+    if (itemBrand !== brandId) {
+      remaining.push(item);
+      continue;
+    }
+    if (!item?.title || !item?.description) continue;
+    try {
+      await trendApi('/api/trends', {
+        method: 'POST',
+        body: JSON.stringify({
+          brandId,
+          title: item.title,
+          description: item.description,
+          type: item.type || 'trend',
+          category: item.category
+        })
+      });
+    } catch (err) {
+      remaining.push(item);
+      console.warn('Could not import a locally saved trend:', err);
+    }
+  }
+
+  if (remaining.length) localStorage.setItem(SAVED_TRENDS_KEY, JSON.stringify(remaining));
+  else localStorage.removeItem(SAVED_TRENDS_KEY);
 };
 
-export const saveTrendToVault = (trend: Omit<SavedTrend, 'id' | 'savedAt'>): SavedTrend => {
-  const existing = getSavedTrends();
-  const duplicate = existing.find(t => t.title.toLowerCase() === trend.title.toLowerCase());
-  if (duplicate) return duplicate;
-
-  const newTrend: SavedTrend = {
-    ...trend,
-    id: 'trend_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
-    savedAt: new Date().toISOString()
-  };
-
-  const updated = [newTrend, ...existing];
-  localStorage.setItem(SAVED_TRENDS_KEY, JSON.stringify(updated));
-  return newTrend;
+export const getSavedTrends = async (brandId: string): Promise<SavedTrend[]> => {
+  if (!brandId) return [];
+  await importLegacyTrends(brandId);
+  const data = await trendApi(`/api/trends?brandId=${encodeURIComponent(brandId)}`);
+  return Array.isArray(data?.trends) ? data.trends : [];
 };
 
-export const removeSavedTrend = (id: string): void => {
-  const existing = getSavedTrends();
-  const updated = existing.filter(t => t.id !== id);
-  localStorage.setItem(SAVED_TRENDS_KEY, JSON.stringify(updated));
+export const saveTrendToVault = async (
+  trend: Omit<SavedTrend, 'id' | 'savedAt' | 'brandId'> & { brandId?: string }
+): Promise<SavedTrend> => {
+  if (!trend.brandId) throw new Error('Select a brand before saving a trend.');
+  const data = await trendApi('/api/trends', {
+    method: 'POST',
+    body: JSON.stringify({
+      brandId: trend.brandId,
+      title: trend.title,
+      description: trend.description,
+      type: trend.type || 'trend',
+      category: trend.category
+    })
+  });
+  if (!data?.trend) throw new Error('The server did not return the saved trend.');
+  return data.trend;
+};
+
+export const removeSavedTrend = async (id: string): Promise<void> => {
+  await trendApi(`/api/trends/${encodeURIComponent(id)}`, { method: 'DELETE' });
 };
 
 // Date Sync Helpers (Preserves local datetime-local selection)

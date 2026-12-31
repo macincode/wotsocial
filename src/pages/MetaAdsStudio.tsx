@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   getBrands, getBrandById, Brand, MetaAdAccount, MetaCampaign,
-  getMediaAssets, MediaAsset
+  MediaAsset
 } from '../dbAdapter';
 import { BrandSelector } from '../components/BrandSelector';
 import { MediaSlot, TabNav, PageHeader } from '../components/ui';
@@ -18,6 +18,7 @@ import {
   TrendingUp, Activity, Filter, Info, UserCheck
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { getBrandMediaForPicker } from '../services/mediaLibrary';
 
 export function MetaAdsStudio() {
   const navigate = useNavigate();
@@ -192,7 +193,7 @@ export function MetaAdsStudio() {
         setCampaigns([]);
       }
 
-      const assets = getMediaAssets().filter(a => !a.brandId || a.brandId === currentBrand?.id);
+      const assets = await getBrandMediaForPicker(currentBrand.id);
       setMediaAssets(assets);
       if (assets.length > 0 && !mediaUrl) {
         setMediaUrl(assets[0].url);
@@ -727,9 +728,9 @@ export function MetaAdsStudio() {
                         }`}
                       >
                         {asset.type === 'image' ? (
-                          <img src={asset.url} alt={asset.title} className="w-full h-full object-cover" />
+                          <img src={asset.previewUrl || asset.url} alt={asset.title} className="w-full h-full object-cover" />
                         ) : (
-                          <video src={asset.url} className="w-full h-full object-cover" />
+                          <video src={asset.previewUrl || asset.url} className="w-full h-full object-cover" />
                         )}
                       </div>
                     ))}

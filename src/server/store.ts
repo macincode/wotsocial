@@ -296,10 +296,25 @@ const DDL = [
      mime_type TEXT,
      bytes TEXT,
      storage_key TEXT,
+     tags TEXT,
+     folder TEXT,
      created_at TEXT
    )`,
   `CREATE INDEX IF NOT EXISTS idx_media_brand ON media_assets (brand_id)`,
   `CREATE INDEX IF NOT EXISTS idx_media_key ON media_assets (storage_key)`,
+
+  `CREATE TABLE IF NOT EXISTS saved_trends (
+     id TEXT PRIMARY KEY,
+     user_id TEXT,
+     brand_id TEXT,
+     title TEXT,
+     description TEXT,
+     type TEXT,
+     category TEXT,
+     saved_at TEXT
+   )`,
+  `CREATE INDEX IF NOT EXISTS idx_trends_brand ON saved_trends (brand_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_trends_user_brand ON saved_trends (user_id, brand_id)`,
 
   `CREATE TABLE IF NOT EXISTS mcp_tool_calls (
      id TEXT PRIMARY KEY,
@@ -665,6 +680,11 @@ const DDL = [
   `CREATE INDEX IF NOT EXISTS idx_notif_user ON notifications (user_id, created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_notif_brand ON notifications (brand_id, created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_notif_read ON notifications (read_at)`
+   
+   
+
+
+
 ];
 
 /**

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
-  getBrands, getBrandById, Brand, getMediaAssets, MediaAsset 
+  getBrands, getBrandById, Brand, MediaAsset 
 } from '../dbAdapter';
+import { getBrandMediaForPicker } from '../services/mediaLibrary';
 import { MCPLogEvent, MCP_SERVER_PATH } from '../services/mcpBridge';
 import { mcpApi, describeError } from '../services/integrationsApi';
 import { BrandSelector } from '../components/BrandSelector';
@@ -81,7 +82,7 @@ export function MCPConnectorStudio() {
 
       await refreshLogs();
 
-      const allMedia = getMediaAssets();
+      const allMedia = currentBrand ? await getBrandMediaForPicker(currentBrand.id) : [];
       setIngestedAssets(allMedia);
     } catch (err) {
       setBanner({ kind: 'error', message: `Failed to load the MCP Studio: ${describeError(err)}` });
@@ -203,7 +204,7 @@ export function MCPConnectorStudio() {
     } finally {
       setExecuting(false);
       await refreshLogs();
-      setIngestedAssets(getMediaAssets());
+      setIngestedAssets(brand ? await getBrandMediaForPicker(brand.id) : []);
     }
   };
 
@@ -398,9 +399,9 @@ export function MCPConnectorStudio() {
                     <div>
                       <div className="h-44 bg-ink overflow-hidden relative">
                         {asset.type === 'image' ? (
-                          <img src={asset.url} alt={asset.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                          <img src={asset.previewUrl || asset.url} alt={asset.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                         ) : (
-                          <video src={asset.url} controls className="w-full h-full object-cover" />
+                          <video src={asset.previewUrl || asset.url} controls className="w-full h-full object-cover" />
                         )}
                         <span className="absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wider bg-accent text-accent-contrast px-2 py-0.5 rounded">
                           Claude MCP Ingest

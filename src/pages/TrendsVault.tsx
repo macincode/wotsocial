@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getSavedTrends, removeSavedTrend, SavedTrend, getBrands, Brand } from '../dbAdapter';
+import { getSavedTrends, removeSavedTrend, SavedTrend } from '../dbAdapter';
 import { BrandSelector } from '../components/BrandSelector';
 import { 
   TrendingUp, Bookmark, Trash2, PenTool, Repeat, Search, Sparkles, PartyPopper, Calendar, ArrowRight, Layers 
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useActiveBrandId } from '../hooks/useActiveBrandId';
-import { PageHeader } from '../components/ui';
+import { Banner, PageHeader } from '../components/ui';
 
 export function TrendsVault() {
   const navigate = useNavigate();
@@ -16,24 +16,42 @@ export function TrendsVault() {
   const [filterType, setFilterType] = useState<string>('all');
   const navbarBrandId = useActiveBrandId();
   const [selectedBrandId, setSelectedBrandId] = useState<string>(localStorage.getItem('activeBrandId') || '');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const loadTrends = () => {
-    const list = getSavedTrends();
-    setTrends(list);
+  const loadTrends = async (brandId = selectedBrandId) => {
+    if (!brandId) {
+      setTrends([]);
+      return;
+    }
+    try {
+      setLoading(true);
+      setError('');
+      setTrends(await getSavedTrends(brandId));
+    } catch (err) {
+      setTrends([]);
+      setError(err instanceof Error ? err.message : 'Failed to load saved trends.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
-    loadTrends();
-  }, []);
+    loadTrends(selectedBrandId);
+  }, [selectedBrandId]);
 
   useEffect(() => {
     if (navbarBrandId) setSelectedBrandId(navbarBrandId);
   }, [navbarBrandId]);
 
-  const handleRemove = (id: string, title: string) => {
+  const handleRemove = async (id: string, title: string) => {
     if (!window.confirm(`Remove "${title}" from your Saved Trends Vault?`)) return;
-    removeSavedTrend(id);
-    setTrends(trends.filter(t => t.id !== id));
+    try {
+      await removeSavedTrend(id);
+      setTrends(previous => previous.filter(trend => trend.id !== id));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not remove that trend.');
+    }
   };
 
   const filteredTrends = trends.filter(t => {
@@ -70,6 +88,8 @@ export function TrendsVault() {
         }
       />
 
+      {error && <Banner kind="error" message={error} onDismiss={() => setError('')} />}
+
       {/* Filter & Search Bar */}
       <div className="bg-surface border border-line rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative w-full sm:w-80">
@@ -104,7 +124,11 @@ export function TrendsVault() {
       </div>
 
       {/* Trends Grid */}
-      {filteredTrends.length === 0 ? (
+      {loading ? (
+        <div className="bg-surface border border-line rounded-2xl p-12 text-center text-sm font-semibold text-ink-3">
+          Loading saved trends…
+        </div>
+      ) : filteredTrends.length === 0 ? (
         <div className="bg-surface border border-line rounded-2xl p-12 text-center shadow-sm space-y-4">
           <div className="w-16 h-16 bg-warn-soft rounded-full flex items-center justify-center mx-auto text-warn">
             <Bookmark className="w-8 h-8" />
